@@ -41,12 +41,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
         internal static Panel Header(Label title, Label subtitle, Control trailing = null)
         {
-            var header = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(28, 12, 24, 10) };
+            var header = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(28, 10, 24, 10) };
             var layout = Table(2);
             layout.ColumnStyles[0] = new ColumnStyle(SizeType.Percent, 100);
             layout.ColumnStyles[1] = new ColumnStyle(SizeType.Absolute, trailing == null ? 0 : 225);
             layout.RowCount = 2;
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             title.AutoSize = false; title.Dock = DockStyle.Fill; title.Margin = Padding.Empty;
             title.Font = new Font("Segoe UI", 14.5F, FontStyle.Bold); title.ForeColor = UITheme.DarkNavy;

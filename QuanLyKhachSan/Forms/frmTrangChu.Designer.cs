@@ -1,4 +1,4 @@
-﻿namespace Quản_Lý_Khách_Sạn.Forms
+namespace Quản_Lý_Khách_Sạn.Forms
 {
     partial class frmTrangChu
     {
@@ -54,7 +54,7 @@
             pnlSidebar.Location = new Point(0, 0);
             pnlSidebar.Margin = new Padding(4, 4, 4, 4);
             pnlSidebar.Name = "pnlSidebar";
-            pnlSidebar.Size = new Size(300, 1050);
+            pnlSidebar.Size = new Size(276, 1050);
             pnlSidebar.TabIndex = 0;
             pnlSidebar.Paint += pnlSidebar_Paint;
             // 
@@ -219,7 +219,7 @@
             pnlLogo.Location = new Point(0, 0);
             pnlLogo.Margin = new Padding(4, 4, 4, 4);
             pnlLogo.Name = "pnlLogo";
-            pnlLogo.Size = new Size(300, 94);
+            pnlLogo.Size = new Size(276, 84);
             pnlLogo.TabIndex = 0;
             // 
             // lblHotelSub
@@ -252,10 +252,10 @@
             pnlHeader.Controls.Add(lblUserGreeting);
             pnlHeader.Controls.Add(lblTitleSection);
             pnlHeader.Dock = DockStyle.Top;
-            pnlHeader.Location = new Point(300, 0);
+            pnlHeader.Location = new Point(276, 0);
             pnlHeader.Margin = new Padding(4, 4, 4, 4);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(1500, 75);
+            pnlHeader.Size = new Size(1500, 72);
             pnlHeader.TabIndex = 1;
             pnlHeader.Paint += pnlHeader_Paint;
             // 
@@ -297,8 +297,7 @@
             // 
             // frmTrangChu
             // 
-            AutoScaleDimensions = new SizeF(10F, 25F);
-            AutoScaleMode = AutoScaleMode.Font;
+            AutoScaleMode = AutoScaleMode.None;
             BackColor = Color.FromArgb(244, 246, 249);
             ClientSize = new Size(1800, 1050);
             Controls.Add(pnlContent);

@@ -24,7 +24,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             var root = LeTanUi.Table();
             var header = LeTanUi.Header(lblTieuDe, lblMoTa, btnThemKhachHang);
             lblTieuDe.Font = new Font("Segoe UI", 14.5F, FontStyle.Bold);
-            LeTanUi.Row(root, header, 84);
+            LeTanUi.Row(root, header, 90);
 
             var left = LeTanUi.Table();
             LeTanUi.Row(left, TaoTheDanhSach());

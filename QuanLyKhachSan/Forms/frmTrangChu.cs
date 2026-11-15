@@ -46,11 +46,11 @@ namespace Quản_Lý_Khách_Sạn.Forms
             lblTitleSection.UseMnemonic = false; // hiển thị đúng ký tự '&' trong tiêu đề
 
             // 1. NÂNG CẤP LOGO THƯƠNG HIỆU TRÊN SIDEBAR & CHUẨN HÓA KÍCH THƯỚC KHUNG (CHỐNG LỆCH DPI)
-            pnlSidebar.Width = 260;
-            pnlLogo.Height = 82;
-            pnlHeader.Height = 68;
+            pnlSidebar.Width = 276;
+            pnlLogo.Height = 84;
+            pnlHeader.Height = 72;
 
-            lblHotelName.Location = new Point(68, 19);
+            lblHotelName.Location = new Point(68, 18);
             lblHotelName.Font = new Font("Segoe UI", 11.5F, FontStyle.Bold);
             lblHotelName.ForeColor = Color.White;
             lblHotelSub.Location = new Point(69, 46);
@@ -179,17 +179,17 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             pnlHeader.Controls.Add(lblBreadcrumb);
 
-            lblTitleSection.Location = new Point(38, 30);
+            lblTitleSection.Location = new Point(38, 31);
             lblTitleSection.Font = new Font("Segoe UI", 12.5F, FontStyle.Bold);
             lblTitleSection.ForeColor = UITheme.DarkNavy;
+            lblTitleSection.AutoSize = true;
 
             btnKhoaManHinh = new Button
             {
                 Name = "btnKhoaManHinh",
                 Text = "🔒 Khóa máy (Ctrl+L)",
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Size = new Size(176, 36),
-                Location = new Point(pnlHeader.Width - 196, 16),
+                Size = new Size(192, 36),
                 BackColor = Color.FromArgb(248, 250, 252),
                 ForeColor = Color.FromArgb(30, 41, 59),
                 FlatStyle = FlatStyle.Flat,
@@ -206,8 +206,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Name = "btnDoiMK",
                 Text = "🔑 Đổi MK",
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Size = new Size(104, 36),
-                Location = new Point(pnlHeader.Width - 308, 16),
+                Size = new Size(112, 36),
                 BackColor = Color.FromArgb(248, 250, 252),
                 ForeColor = Color.FromArgb(30, 41, 59),
                 FlatStyle = FlatStyle.Flat,
@@ -223,8 +222,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             {
                 Name = "lblClock",
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(pnlHeader.Width - 715, 12),
-                Size = new Size(395, 20),
+                Size = new Size(400, 20),
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = UITheme.PrimaryOrange,
                 TextAlign = ContentAlignment.MiddleRight,
@@ -232,14 +230,15 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
 
             lblUserGreeting.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblUserGreeting.Location = new Point(pnlHeader.Width - 715, 34);
-            lblUserGreeting.Size = new Size(395, 22);
+            lblUserGreeting.Size = new Size(400, 24);
             lblUserGreeting.Font = new Font("Segoe UI", 9.25F, FontStyle.Bold);
             lblUserGreeting.ForeColor = UITheme.DarkNavy;
 
             pnlHeader.Controls.Add(lblClock);
             pnlHeader.Controls.Add(btnKhoaManHinh);
             pnlHeader.Controls.Add(btnDoiMK);
+            pnlHeader.SizeChanged += (_, __) => CapNhatBoCucHeader();
+            DpiChanged += (_, __) => CapNhatBoCucHeader();
 
             timerClock = new System.Windows.Forms.Timer { Interval = 1000 };
             timerClock.Tick += (_, __) =>
@@ -250,14 +249,38 @@ namespace Quản_Lý_Khách_Sạn.Forms
             timerClock.Start();
 
             ApDungPhanQuyen();
+            CapNhatBoCucHeader();
 
             // 5. HIỆU ỨNG ENTRANCE ANIMATION KHI ĐĂNG NHẬP VÀO TRANG CHỦ (60FPS HARDWARE + STAGGERED CASCADE)
             Opacity = 0.02;
             Shown += frmTrangChu_Shown;
         }
 
+        private void CapNhatBoCucHeader()
+        {
+            if (IsDisposed || pnlHeader == null || btnKhoaManHinh == null || btnDoiMK == null) return;
+
+            // Đo chính xác độ rộng chữ theo DPI hiện tại để nút không bao giờ bị cắt hoặc xuống dòng
+            int lockW = Math.Max(184, TextRenderer.MeasureText(btnKhoaManHinh.Text, btnKhoaManHinh.Font).Width + 28);
+            int passW = Math.Max(108, TextRenderer.MeasureText(btnDoiMK.Text, btnDoiMK.Font).Width + 26);
+
+            btnKhoaManHinh.Size = new Size(lockW, 38);
+            btnDoiMK.Size = new Size(passW, 38);
+
+            int rightEdge = pnlHeader.ClientSize.Width - 20;
+            int btnTop = Math.Max(12, (pnlHeader.ClientSize.Height - 38) / 2);
+
+            btnKhoaManHinh.Location = new Point(rightEdge - lockW, btnTop);
+            btnDoiMK.Location = new Point(btnKhoaManHinh.Left - passW - 10, btnTop);
+
+            int infoW = Math.Max(220, Math.Min(420, btnDoiMK.Left - 380));
+            lblClock.SetBounds(btnDoiMK.Left - infoW - 16, 13, infoW, 20);
+            lblUserGreeting.SetBounds(btnDoiMK.Left - infoW - 16, 35, infoW, 24);
+        }
+
         private void frmTrangChu_Shown(object sender, EventArgs e)
         {
+            CapNhatBoCucHeader();
             var navButtons = pnlSidebar.Controls
                 .OfType<Button>()
                 .Where(b => b.Visible && b != btnDangXuat)
