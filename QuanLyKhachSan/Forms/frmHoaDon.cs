@@ -728,8 +728,11 @@ namespace Quản_Lý_Khách_Sạn.Forms
             txtTienGiamGia.Text = "0";
             txtTienDV.Text = "0";
             dtChiTietTam.Rows.Clear();
-            TaiDanhSachDatPhong();
-            cboDatPhong_SelectedIndexChanged(null, null);
+            if (cardRight.Visible)
+            {
+                TaiDanhSachDatPhong();
+                cboDatPhong_SelectedIndexChanged(null, null);
+            }
             txtTimKiem.Clear();
             dgvHoaDon.ClearSelection();
 
