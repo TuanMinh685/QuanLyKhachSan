@@ -141,6 +141,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnPhuongThucTT.FlatAppearance.BorderSize = 0;
             btnPhuongThucTT.Click += (_, __) => MoPhuongThucTT();
+            pnlSidebar.Controls.Add(btnPhuongThucTT);
+            pnlSidebar.Controls.SetChildIndex(btnPhuongThucTT, pnlSidebar.Controls.GetChildIndex(btnVoucher));
 
             // Menu "Loại phòng & giá" (Admin): đặt ngay dưới "Quản lý phòng"
             btnLoaiPhong = new Button
