@@ -25,11 +25,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
             DungGiaoDien();
         }
 
-        // ============================================================
-        //  GIAO DIỆN ĐĂNG NHẬP: bố cục 2 cột (ảnh khách sạn | biểu mẫu trắng).
-        //  Chỉ phần dựng giao diện thay đổi; logic đăng nhập ở các hàm bên dưới giữ nguyên.
-        //  Muốn dùng ảnh khách sạn thật: chép đè file Resources\login_hero.jpg (nên ~1000x1200 px).
-        // ============================================================
+        // Bố cục đăng nhập 2 cột: ảnh khách sạn bên trái và biểu mẫu bên phải
+        // Ảnh nền lấy từ Resources\login_hero.jpg
         private void DungGiaoDien()
         {
             // Quy mọi kích thước về 96 DPI rồi tự nhân theo mức phóng to của Windows (100%/125%/150%).
@@ -52,7 +49,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             var xam = Color.FromArgb(100, 116, 139);
             const int rongND = 340;   // bề rộng khối nội dung bên phải
 
-            // ---- Cột phải: biểu mẫu (nền trắng) ----
+            // Cột phải: biểu mẫu (nền trắng)
             var pnlPhai = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
 
             var noiDung = new FlowLayoutPanel
@@ -200,7 +197,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlPhai.Resize += (_, __) => CanGiua();
             noiDung.SizeChanged += (_, __) => CanGiua();
 
-            // ---- Cột trái: ảnh khách sạn ----
+            // Cột trái: ảnh khách sạn
             var pnlAnh = new AnhNenPanel(TaiAnhNen()) { Dock = DockStyle.Left, Width = 440 };
 
             // QUAN TRỌNG: control Fill phải nằm ở vị trí 0 của Controls (thêm TRƯỚC) để được xếp bố cục SAU
@@ -211,12 +208,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
             AcceptButton = btnDangNhap;
             ActiveControl = txtTenDangNhap;
 
-            // Hiệu ứng Entrance Animation (Fade-In + Slide-Up Cubic Ease-Out 60FPS)
+            // Hiệu ứng hiện dần khi mở form đăng nhập
             Opacity = 0.0;
             Shown += (_, __) =>
             {
                 int step = 0;
-                const int totalSteps = 16; // ~240ms
+                const int totalSteps = 16;
                 var tmrIntro = new System.Windows.Forms.Timer { Interval = 15 };
                 tmrIntro.Tick += (s, e) =>
                 {
@@ -228,7 +225,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     }
                     step++;
                     double t = Math.Min(1.0, (double)step / totalSteps);
-                    double easeOut = 1.0 - Math.Pow(1.0 - t, 3); // Cubic Ease-Out
+                    double easeOut = 1.0 - Math.Pow(1.0 - t, 3);
                     Opacity = easeOut;
                     _animOffsetY = (int)Math.Round(22 * (1.0 - easeOut));
                     CanGiua();
@@ -544,7 +541,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 return;
             }
 
-            // 1. Kiểm tra trạng thái khóa Brute-force
+            // 1. Kiểm tra trạng thái tạm khóa khi nhập sai nhiều lần
             var trangThaiKhoa = BaoMatHelper.KiemTraKhoaDangNhap(user);
             if (trangThaiKhoa.BiKhoa)
             {
@@ -556,13 +553,34 @@ namespace Quản_Lý_Khách_Sạn.Forms
             {
                 using var conn = DatabaseHelper.GetConnection();
                 conn.Open();
-                using var cmd = new SqlCommand("SELECT MatKhau, VaiTro, MaNhanVien FROM TaiKhoan WHERE TenDangNhap=@user", conn);
-                cmd.Parameters.AddWithValue("@user", txtTenDangNhap.Text.Trim());
                 string storedPassword = null;
                 string role = null;
                 int? maNhanVien = null;
-                using (var reader = cmd.ExecuteReader())
+                try
                 {
+                    using var cmd = new SqlCommand("SELECT MatKhau, VaiTro, MaNhanVien FROM fn_XacThucDangNhap(@user)", conn);
+                    cmd.Parameters.AddWithValue("@user", txtTenDangNhap.Text.Trim());
+                    using var reader = cmd.ExecuteReader();
+                    if (reader.Read())
+                    {
+                        storedPassword = Convert.ToString(reader["MatKhau"]);
+                        role = Convert.ToString(reader["VaiTro"]);
+                        if (reader["MaNhanVien"] != DBNull.Value)
+                            maNhanVien = Convert.ToInt32(reader["MaNhanVien"]);
+                    }
+                }
+                catch (Npgsql.PostgresException ex) when (ex.SqlState == "42883")
+                {
+                    const string sqlFallback = @"
+                        SELECT tk.MatKhau, tk.VaiTro, tk.MaNhanVien
+                        FROM TaiKhoan tk
+                        LEFT JOIN NhanVien nv ON nv.MaNhanVien = tk.MaNhanVien
+                        WHERE tk.TenDangNhap = @user
+                          AND (tk.MaNhanVien IS NULL OR nv.TrangThai = 'Đang làm việc')
+                        LIMIT 1";
+                    using var cmd = new SqlCommand(sqlFallback, conn);
+                    cmd.Parameters.AddWithValue("@user", txtTenDangNhap.Text.Trim());
+                    using var reader = cmd.ExecuteReader();
                     if (reader.Read())
                     {
                         storedPassword = Convert.ToString(reader["MatKhau"]);
@@ -578,7 +596,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     return;
                 }
 
-                // 2. Xác thực mật khẩu qua BaoMatHelper (hỗ trợ hash mạnh + auto upgrade plaintext cũ)
+                // 2. Xác thực mật khẩu qua BaoMatHelper
                 bool hopLe = BaoMatHelper.KiemTraVaNangCap(pass, storedPassword, user, out bool daNangCap);
                 if (!hopLe)
                 {
@@ -594,11 +612,11 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Session.VaiTro = role ?? "LeTan";
                 Session.MaNhanVien = maNhanVien;
 
-                // Hiệu ứng chuyển cảnh mượt mà sang Trang chủ (Pro Max Exit Animation)
+                // Hiệu ứng mờ dần trước khi chuyển sang màn hình chính
                 _dangChuyenCanh = true;
                 btnDangNhap.Enabled = false;
                 btnDangNhap.BackColor = Color.FromArgb(22, 163, 74);
-                btnDangNhap.Text = "✓ XÁC THỰC THÀNH CÔNG — ĐANG MỞ...";
+                SvgIconHelper.SetButton(btnDangNhap, "check", "XÁC THỰC THÀNH CÔNG — ĐANG MỞ...", 16, Color.White);
                 lblLoi.ForeColor = Color.FromArgb(22, 163, 74);
                 lblLoi.Text = $"Xin chào {user}! Đang khởi tạo không gian làm việc...";
 

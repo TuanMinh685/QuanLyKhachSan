@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-// using Microsoft.Data.SqlClient; // migrated to Supabase Npgsql
 using Quản_Lý_Khách_Sạn.Models;
 
 namespace Quản_Lý_Khách_Sạn.DAL
@@ -33,7 +32,6 @@ namespace Quản_Lý_Khách_Sạn.DAL
             return list;
         }
 
-        // Bổ sung hàm GetById(int)
         public Voucher GetById(int id)
         {
             string sql = "SELECT * FROM Voucher WHERE MaVoucher = @Id LIMIT 1";
@@ -57,7 +55,6 @@ namespace Quản_Lý_Khách_Sạn.DAL
             return null;
         }
 
-        // Hỗ trợ kiểu nullable int?
         public Voucher GetById(int? id)
         {
             if (!id.HasValue) return null;
@@ -66,7 +63,7 @@ namespace Quản_Lý_Khách_Sạn.DAL
 
         public bool GiamSoLuong(int maVoucher)
         {
-            // Ngăn chặn trừ kép 2 lần: chỉ trừ ở tầng C# nếu trigger trg_XuLyVoucherHoaDon chưa được bật trên PostgreSQL
+            // Trừ số lượng voucher nếu cơ sở dữ liệu chưa bật trigger tự động
             string sql = @"
                 UPDATE Voucher
                 SET SoLuong = SoLuong - 1,
@@ -99,13 +96,13 @@ namespace Quản_Lý_Khách_Sạn.DAL
         {
             if (string.IsNullOrWhiteSpace(code)) return null;
 
-            string sql = "SELECT * FROM Voucher WHERE Code = @code LIMIT 1";
+            string sql = "SELECT * FROM Voucher WHERE UPPER(btrim(Code)) = UPPER(btrim(@code)) LIMIT 1";
             try
             {
                 using (SqlConnection conn = DatabaseHelper.GetConnection())
                 using (SqlCommand cmd = new SqlCommand(sql, conn))
                 {
-                    cmd.Parameters.AddWithValue("@code", code);
+                    cmd.Parameters.AddWithValue("@code", code.Trim());
                     conn.Open();
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
@@ -129,29 +126,34 @@ namespace Quản_Lý_Khách_Sạn.DAL
                 using (SqlConnection conn = DatabaseHelper.GetConnection())
                 using (SqlCommand cmd = new SqlCommand(sql, conn))
                 {
-                    cmd.Parameters.AddWithValue("@Code", (string.IsNullOrEmpty(v.Code) || v.Code == "0") ? "VC" + DateTime.Now.ToString("yyMMddHHmmss") : v.Code);
-                    cmd.Parameters.AddWithValue("@Ten", string.IsNullOrEmpty(v.TenChuongTrinh) ? "Khuyến mãi" : v.TenChuongTrinh);
+                    cmd.Parameters.AddWithValue("@Code", (string.IsNullOrEmpty(v.Code) || v.Code == "0") ? "VC" + DateTime.Now.ToString("yyMMddHHmmss") : v.Code.Trim().ToUpperInvariant());
+                    cmd.Parameters.AddWithValue("@Ten", string.IsNullOrEmpty(v.TenChuongTrinh) ? "Khuyến mãi" : v.TenChuongTrinh.Trim());
                     cmd.Parameters.AddWithValue("@GiaTri", v.GiaTri);
                     cmd.Parameters.AddWithValue("@LoaiGiam", v.LoaiGiam ?? "PhanTram");
                     cmd.Parameters.AddWithValue("@DonToiThieu", v.DonToiThieu);
-                    cmd.Parameters.AddWithValue("@NgayBD", v.NgayBatDau);
-                    cmd.Parameters.AddWithValue("@NgayKT", v.NgayHetHan);
+                    cmd.Parameters.Add(new NpgsqlParameter("@NgayBD", NpgsqlTypes.NpgsqlDbType.Date) { Value = v.NgayBatDau.Date });
+                    cmd.Parameters.Add(new NpgsqlParameter("@NgayKT", NpgsqlTypes.NpgsqlDbType.Date) { Value = v.NgayHetHan.Date });
                     cmd.Parameters.AddWithValue("@SoLuong", v.SoLuong);
                     cmd.Parameters.AddWithValue("@TrangThai", v.TrangThai);
                     conn.Open();
                     return cmd.ExecuteNonQuery() > 0;
                 }
             }
+            catch (PostgresException pex) when (pex.SqlState == "23505")
+            {
+                System.Windows.Forms.MessageBox.Show($"Mã voucher [{v.Code}] đã tồn tại trên hệ thống. Vui lòng nhập mã khác.", "Trùng mã Voucher", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Warning);
+                return false;
+            }
             catch (Exception ex)
             {
-                System.Windows.Forms.MessageBox.Show("Lỗi lưu vào SQL: " + ex.Message, "SQL Error");
+                System.Windows.Forms.MessageBox.Show("Không thể thêm mới voucher: " + ex.Message, "Lỗi CSDL", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
                 return false;
             }
         }
 
         public bool Update(Voucher v)
         {
-            string sql = @"UPDATE Voucher SET GiaTri=@GiaTri, LoaiGiam=@LoaiGiam, DonToiThieu=@DonToiThieu, 
+            string sql = @"UPDATE Voucher SET Code=@Code, TenChuongTrinh=@Ten, GiaTri=@GiaTri, LoaiGiam=@LoaiGiam, DonToiThieu=@DonToiThieu, 
                            NgayBatDau=@NgayBD, NgayHetHan=@NgayKT, SoLuong=@SoLuong, TrangThai=@TrangThai 
                            WHERE MaVoucher=@MaVoucher";
             try
@@ -160,20 +162,27 @@ namespace Quản_Lý_Khách_Sạn.DAL
                 using (SqlCommand cmd = new SqlCommand(sql, conn))
                 {
                     cmd.Parameters.AddWithValue("@MaVoucher", v.MaVoucher ?? 0);
+                    cmd.Parameters.AddWithValue("@Code", (string.IsNullOrEmpty(v.Code) || v.Code == "0") ? "VC" + DateTime.Now.ToString("yyMMddHHmmss") : v.Code.Trim().ToUpperInvariant());
+                    cmd.Parameters.AddWithValue("@Ten", string.IsNullOrEmpty(v.TenChuongTrinh) ? "Khuyến mãi" : v.TenChuongTrinh.Trim());
                     cmd.Parameters.AddWithValue("@GiaTri", v.GiaTri);
                     cmd.Parameters.AddWithValue("@LoaiGiam", v.LoaiGiam ?? "PhanTram");
                     cmd.Parameters.AddWithValue("@DonToiThieu", v.DonToiThieu);
-                    cmd.Parameters.AddWithValue("@NgayBD", v.NgayBatDau);
-                    cmd.Parameters.AddWithValue("@NgayKT", v.NgayHetHan);
+                    cmd.Parameters.Add(new NpgsqlParameter("@NgayBD", NpgsqlTypes.NpgsqlDbType.Date) { Value = v.NgayBatDau.Date });
+                    cmd.Parameters.Add(new NpgsqlParameter("@NgayKT", NpgsqlTypes.NpgsqlDbType.Date) { Value = v.NgayHetHan.Date });
                     cmd.Parameters.AddWithValue("@SoLuong", v.SoLuong);
                     cmd.Parameters.AddWithValue("@TrangThai", v.TrangThai);
                     conn.Open();
                     return cmd.ExecuteNonQuery() > 0;
                 }
             }
+            catch (PostgresException pex) when (pex.SqlState == "23505")
+            {
+                System.Windows.Forms.MessageBox.Show($"Mã voucher [{v.Code}] đã được dùng cho chương trình khác. Vui lòng chọn mã khác.", "Trùng mã Voucher", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Warning);
+                return false;
+            }
             catch (Exception ex)
             {
-                System.Windows.Forms.MessageBox.Show("Lỗi cập nhật SQL: " + ex.Message, "SQL Error");
+                System.Windows.Forms.MessageBox.Show("Không thể cập nhật voucher: " + ex.Message, "Lỗi CSDL", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
                 return false;
             }
         }
@@ -191,9 +200,14 @@ namespace Quản_Lý_Khách_Sạn.DAL
                     return cmd.ExecuteNonQuery() > 0;
                 }
             }
+            catch (PostgresException pex) when (pex.SqlState == "23503")
+            {
+                System.Windows.Forms.MessageBox.Show("Mã voucher này đã phát sinh trong lịch sử hóa đơn nên không thể xóa.\nBạn vui lòng bỏ chọn 'Kích hoạt' để ngừng áp dụng thay vì xóa.", "Đang có dữ liệu liên kết", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Warning);
+                return false;
+            }
             catch (Exception ex)
             {
-                System.Windows.Forms.MessageBox.Show("Lỗi xóa SQL: " + ex.Message, "SQL Error");
+                System.Windows.Forms.MessageBox.Show("Không thể xóa voucher: " + ex.Message, "Lỗi CSDL", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
                 return false;
             }
         }
@@ -207,33 +221,23 @@ namespace Quản_Lý_Khách_Sạn.DAL
         private Voucher MapVoucher(SqlDataReader reader)
         {
             var v = new Voucher();
-            int? maVoucher = null;
             for (int i = 0; i < reader.FieldCount; i++)
             {
                 string col = reader.GetName(i).ToLower();
                 object val = reader.GetValue(i);
                 if (val == DBNull.Value) continue;
 
-                if (col == "mavoucher") { maVoucher = Convert.ToInt32(val); v.MaVoucher = maVoucher; }
+                if (col == "mavoucher") v.MaVoucher = Convert.ToInt32(val);
                 else if (col == "code") v.Code = val.ToString() ?? "";
                 else if (col == "tenchuongtrinh") v.TenChuongTrinh = val.ToString() ?? "";
                 else if (col == "giatri") v.GiaTri = Convert.ToDecimal(val);
                 else if (col == "loaigiam") v.LoaiGiam = val.ToString() ?? "PhanTram";
                 else if (col == "dontoithieu") v.DonToiThieu = Convert.ToDecimal(val);
-                else if (col == "ngaybatdau")
-                {
-                    if (val is DateOnly d) v.NgayBatDau = d.ToDateTime(TimeOnly.MinValue);
-                    else v.NgayBatDau = Convert.ToDateTime(val);
-                }
-                else if (col == "ngayhethan")
-                {
-                    if (val is DateOnly d) v.NgayHetHan = d.ToDateTime(TimeOnly.MinValue);
-                    else v.NgayHetHan = Convert.ToDateTime(val);
-                }
+                else if (col == "ngaybatdau") v.NgayBatDau = DbSafeConvert.ToDateTime(val);
+                else if (col == "ngayhethan") v.NgayHetHan = DbSafeConvert.ToDateTime(val);
                 else if (col == "soluong") v.SoLuong = Convert.ToInt32(val);
                 else if (col == "trangthai") v.TrangThai = Convert.ToBoolean(val);
             }
-            if (maVoucher.HasValue) v.MaVoucher = maVoucher;   // Voucher.Code là số sẽ ghi đè Id -> đặt lại Id đúng
             return v;
         }
     }

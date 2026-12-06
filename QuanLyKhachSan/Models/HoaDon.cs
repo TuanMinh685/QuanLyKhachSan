@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace Quản_Lý_Khách_Sạn.Models
 {
@@ -16,5 +16,6 @@ namespace Quản_Lý_Khách_Sạn.Models
         public string MaPTTT { get; set; } = "TM";
         public int? MaVoucher { get; set; }
         public string TrangThai { get; set; } = "Đã thanh toán";
+        public string LoaiHoaDon { get; set; } = "ThanhToanPhong";
     }
 }

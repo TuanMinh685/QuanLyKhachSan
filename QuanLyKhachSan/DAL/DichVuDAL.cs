@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-// using Microsoft.Data.SqlClient; // migrated to Supabase Npgsql
 using Quản_Lý_Khách_Sạn.Models;
 
 namespace Quản_Lý_Khách_Sạn.DAL
@@ -66,14 +65,18 @@ namespace Quản_Lý_Khách_Sạn.DAL
                     return cmd.ExecuteNonQuery() > 0;
                 }
             }
+            catch (PostgresException pex) when (pex.SqlState == "23505")
+            {
+                System.Windows.Forms.MessageBox.Show($"Mã dịch vụ [{dv.MaDichVu}] đã tồn tại. Vui lòng nhập mã khác.", "Trùng mã dịch vụ", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Warning);
+                return false;
+            }
             catch (Exception ex)
             {
-                System.Windows.Forms.MessageBox.Show("Lỗi thêm dịch vụ: " + ex.Message, "SQL Error");
+                System.Windows.Forms.MessageBox.Show("Không thể thêm dịch vụ: " + ex.Message, "Lỗi CSDL", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
                 return false;
             }
         }
 
-        // Bổ sung hàm Update
         public bool Update(DichVu dv)
         {
             string sql = @"UPDATE DichVu 
@@ -96,7 +99,7 @@ namespace Quản_Lý_Khách_Sạn.DAL
             }
             catch (Exception ex)
             {
-                System.Windows.Forms.MessageBox.Show("Lỗi cập nhật dịch vụ: " + ex.Message, "SQL Error");
+                System.Windows.Forms.MessageBox.Show("Không thể cập nhật dịch vụ: " + ex.Message, "Lỗi CSDL", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
                 return false;
             }
         }
@@ -114,9 +117,14 @@ namespace Quản_Lý_Khách_Sạn.DAL
                     return cmd.ExecuteNonQuery() > 0;
                 }
             }
+            catch (PostgresException pex) when (pex.SqlState == "23503")
+            {
+                System.Windows.Forms.MessageBox.Show("Dịch vụ này đã phát sinh trên hóa đơn khách hàng nên không thể xóa.\nBạn vui lòng chuyển sang trạng thái 'Ngừng phục vụ' thay vì xóa.", "Đang có dữ liệu liên kết", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Warning);
+                return false;
+            }
             catch (Exception ex)
             {
-                System.Windows.Forms.MessageBox.Show("Lỗi xóa dịch vụ: " + ex.Message, "SQL Error");
+                System.Windows.Forms.MessageBox.Show("Không thể xóa dịch vụ: " + ex.Message, "Lỗi CSDL", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
                 return false;
             }
         }

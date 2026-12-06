@@ -234,7 +234,7 @@
             this.lblVipTitle.Name = "lblVipTitle";
             this.lblVipTitle.Size = new System.Drawing.Size(379, 32);
             this.lblVipTitle.TabIndex = 0;
-            this.lblVipTitle.Text = "🎖️ CHÍNH SÁCH KHÁCH HÀNG VIP";
+            this.lblVipTitle.Text = "CHÍNH SÁCH KHÁCH HÀNG VIP";
             // 
             // dgvLuotDat
             // 
@@ -464,7 +464,7 @@
             this.btnTabKhachHang.Name = "btnTabKhachHang";
             this.btnTabKhachHang.Size = new System.Drawing.Size(200, 34);
             this.btnTabKhachHang.TabIndex = 2;
-            this.btnTabKhachHang.Text = "👑 Top Khách Hàng VIP";
+            this.btnTabKhachHang.Text = "Top Khách Hàng VIP";
             this.btnTabKhachHang.UseVisualStyleBackColor = false;
             this.btnTabKhachHang.Click += new System.EventHandler(this.btnTabKhachHang_Click);
             this.btnTabKhachHang.Paint += new System.Windows.Forms.PaintEventHandler(this.DrawPillBorder);
@@ -481,7 +481,7 @@
             this.btnTabCongSuat.Name = "btnTabCongSuat";
             this.btnTabCongSuat.Size = new System.Drawing.Size(200, 34);
             this.btnTabCongSuat.TabIndex = 1;
-            this.btnTabCongSuat.Text = "🏨 Công Suất & Lượt Đặt";
+            this.btnTabCongSuat.Text = "Công Suất & Lượt Đặt";
             this.btnTabCongSuat.UseVisualStyleBackColor = false;
             this.btnTabCongSuat.Click += new System.EventHandler(this.btnTabCongSuat_Click);
             this.btnTabCongSuat.Paint += new System.Windows.Forms.PaintEventHandler(this.DrawPillBorder);
@@ -498,7 +498,7 @@
             this.btnTabDoanhThu.Name = "btnTabDoanhThu";
             this.btnTabDoanhThu.Size = new System.Drawing.Size(200, 34);
             this.btnTabDoanhThu.TabIndex = 0;
-            this.btnTabDoanhThu.Text = "📊 Doanh Thu & Dịch Vụ";
+            this.btnTabDoanhThu.Text = "Doanh Thu & Dịch Vụ";
             this.btnTabDoanhThu.UseVisualStyleBackColor = false;
             this.btnTabDoanhThu.Click += new System.EventHandler(this.btnTabDoanhThu_Click);
             this.btnTabDoanhThu.Paint += new System.Windows.Forms.PaintEventHandler(this.DrawPillBorder);
@@ -540,7 +540,7 @@
             this.btnXuatExcel.Name = "btnXuatExcel";
             this.btnXuatExcel.Size = new System.Drawing.Size(170, 36);
             this.btnXuatExcel.TabIndex = 5;
-            this.btnXuatExcel.Text = "📊 Xuất Báo Cáo";
+            this.btnXuatExcel.Text = "Xuất Báo Cáo";
             this.btnXuatExcel.UseVisualStyleBackColor = false;
             this.btnXuatExcel.Click += new System.EventHandler(this.btnXuatExcel_Click);
             // 

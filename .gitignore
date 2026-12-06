@@ -20,3 +20,20 @@ publish/
 # Rider/VS Code (nếu ai dùng)
 .idea/
 .vscode/
+
+# Tài liệu báo cáo Chuyên đề 1 & 2, kế hoạch phân công, biểu mẫu Word/Excel/PDF (không đưa lên Git)
+[Ww]ord/
+*.doc
+*.docx
+*.xlsx
+*.xls
+*.pdf
+~*$*
+BAO_CAO_*.md
+CHUYEN_DE_*.md
+KE_HOACH_*.md
+Logs/
+.env
+.env.local
+!*.cs
+!*.sql

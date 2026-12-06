@@ -16,6 +16,7 @@ namespace Quản_Lý_Khách_Sạn.Models
         public int SoDem => Math.Max(1, (NgayTraDuKien.Date - NgayNhanDuKien.Date).Days);
         public decimal TienPhong => TongTienDatPhong > 0 ? TongTienDatPhong : (SoDem * GiaPhongMoiDem);
         public string MaHienThi => string.IsNullOrWhiteSpace(MaDat) ? MaDatPhong.ToString() : MaDat;
+        public string HienThi => ToString();
 
         public override string ToString() => $"{MaHienThi} - Phòng {SoPhong} ({TenKhachHang})";
     }

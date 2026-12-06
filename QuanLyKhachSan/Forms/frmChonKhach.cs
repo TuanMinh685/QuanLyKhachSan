@@ -24,9 +24,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             Button btnThemKhach = new Button
             {
-                Text = "➕ Thêm khách mới",
+                Text = "Thêm khách mới",
                 Location = new Point(12, 364),
-                Size = new Size(160, 30),
+                Size = new Size(165, 30),
                 BackColor = UITheme.PrimaryOrange,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,

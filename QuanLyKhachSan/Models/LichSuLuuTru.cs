@@ -22,10 +22,10 @@ namespace Quản_Lý_Khách_Sạn.Models
         public string TrangThai { get; set; } = string.Empty;   // "Đã nhận phòng" | "Đã trả phòng"
         public decimal TongTien { get; set; }                   // = GiaPhongDem x SoDem (tiền phòng)
 
-        // ====== Thuộc tính hiển thị: DataGridView đọc trực tiếp qua DataPropertyName ======
+        // Thuộc tính hiển thị: DataGridView đọc trực tiếp qua DataPropertyName
         public string PhongHienThi => $"Phòng {SoPhong} • {TenLoaiPhong}";
         public string ThoiGianHienThi => $"{NgayNhan:dd/MM/yyyy} – {NgayTra:dd/MM/yyyy} • {SoDem} đêm";
-        public string TrangThaiHienThi => TrangThai == "Đã nhận phòng" ? "Đang lưu trú" : TrangThai;
+        public string TrangThaiHienThi => (TrangThai == "Đã nhận phòng" || TrangThai == "Đang ở") ? "Đang lưu trú" : TrangThai;
         public string TongTienHienThi => TongTien.ToString("N0", Vi) + " đ";
         public string ThucTeHienThi => !GioNhanThucTe.HasValue ? "Chưa có giờ nhận thực tế"
             : $"{GioNhanThucTe:dd/MM/yyyy HH:mm} → " + (GioTraThucTe.HasValue ? $"{GioTraThucTe:dd/MM/yyyy HH:mm}" : "Chưa trả phòng");

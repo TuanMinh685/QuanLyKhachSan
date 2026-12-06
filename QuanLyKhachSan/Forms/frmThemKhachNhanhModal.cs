@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -34,7 +34,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             BackColor = Color.White;
             Font = UITheme.MainFont;
 
-            // 1. HEADER PANEL
+            // 1. Khung tiêu đề
             pnlHeader = new Panel
             {
                 Dock = DockStyle.Top,
@@ -45,12 +45,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblTitle = new Label
             {
-                Text = "➕ KHAI BÁO HỒ SƠ KHÁCH HÀNG MỚI",
+                Text = "KHAI BÁO HỒ SƠ KHÁCH HÀNG MỚI",
                 Font = new Font("Segoe UI", 12.5F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(24, 14),
                 AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblTitle, "plus", null, 18, UITheme.PrimaryOrange);
 
             lblSubtitle = new Label
             {
@@ -72,7 +73,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlHeader.Controls.Add(lblSubtitle);
             pnlHeader.Controls.Add(pnlDivider);
 
-            // 2. FOOTER PANEL
+            // 2. Khung chân trang
             pnlFooter = new Panel
             {
                 Dock = DockStyle.Bottom,
@@ -88,9 +89,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnLuu = new Button
             {
-                Text = "💾 Lưu & Chọn khách này",
-                Size = new Size(205, 40),
-                Location = new Point(pnlFooter.Width - 325, 12),
+                Text = "Lưu & Chọn khách này",
+                Size = new Size(210, 40),
+                Location = new Point(pnlFooter.Width - 330, 12),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = UITheme.PrimaryOrange,
@@ -100,12 +101,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnLuu.FlatAppearance.BorderSize = 0;
             btnLuu.Click += (_, __) => LuuKhachHang();
+            SvgIconHelper.SetButton(btnLuu, "save", null, 16, Color.White);
 
             btnHuy = new Button
             {
-                Text = "✕ Đóng",
-                Size = new Size(95, 40),
-                Location = new Point(pnlFooter.Width - 110, 12),
+                Text = "Đóng",
+                Size = new Size(98, 40),
+                Location = new Point(pnlFooter.Width - 112, 12),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.White,
@@ -115,11 +117,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnHuy.FlatAppearance.BorderColor = UITheme.BorderColor;
             btnHuy.Click += (_, __) => Close();
+            SvgIconHelper.SetButton(btnHuy, "x", null, 15, UITheme.TextMuted);
 
             pnlFooter.Controls.Add(btnLuu);
             pnlFooter.Controls.Add(btnHuy);
 
-            // 3. BODY PANEL (Chứa đầy đủ các trường thông tin chuẩn)
+            // 3. Phần thân nhập thông tin khách hàng
             pnlBody = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -193,6 +196,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Dock = DockStyle.Fill,
                 Format = DateTimePickerFormat.Custom,
                 CustomFormat = "dd/MM/yyyy",
+                MaxDate = DateTime.Today,
                 ShowCheckBox = true,
                 Checked = false,
                 Font = new Font("Segoe UI", 9.5F)
@@ -237,7 +241,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             pnlGhiChu.Controls.Add(txtGhiChu);
 
-            // THỨ TỰ ADD CONTROL CHUẨN ĐỂ KHÔNG BỊ HEADER CHE KHUẤT
+            // Thứ tự Add và BringToFront giúp dock Fill không bị header/footer che mất
             Controls.Add(pnlBody);
             Controls.Add(pnlHeader);
             Controls.Add(pnlFooter);

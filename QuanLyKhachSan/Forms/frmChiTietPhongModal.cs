@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -37,7 +37,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             BackColor = Color.White;
             Font = UITheme.MainFont;
 
-            // 1. Header
+            // 1. Tiêu đề
             pnlHeader = new Panel
             {
                 Dock = DockStyle.Top,
@@ -47,6 +47,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             pnlHeader.Paint += (s, e) =>
             {
+                if (pnlHeader.Width <= 0) return;
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 using (var topBrush = new LinearGradientBrush(
                     new Rectangle(0, 0, Math.Max(1, pnlHeader.Width), 4),
@@ -54,22 +55,17 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 {
                     e.Graphics.FillRectangle(topBrush, 0, 0, pnlHeader.Width, 3);
                 }
-
-                using (var pillPath = UITheme.GetRoundedRectPath(new Rectangle(24, 16, 4, 42), 2))
-                using (var pillBrush = new SolidBrush(UITheme.PrimaryOrange))
-                {
-                    e.Graphics.FillPath(pillBrush, pillPath);
-                }
             };
 
             lblTitle = new Label
             {
-                Text = "🏨 CHI TIẾT BUỒNG PHÒNG & HÌNH ẢNH TIỆN NGHI",
+                Text = "CHI TIẾT BUỒNG PHÒNG & HÌNH ẢNH TIỆN NGHI",
                 Font = new Font("Segoe UI", 12.5F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(38, 14),
                 AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblTitle, "hotel", null, 18, UITheme.PrimaryOrange);
 
             lblSubtitle = new Label
             {
@@ -92,7 +88,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlHeader.Controls.Add(pnlDivider);
             Controls.Add(pnlHeader);
 
-            // 2. Footer
+            // 2. Chân trang
             pnlFooter = new Panel
             {
                 Dock = DockStyle.Bottom,
@@ -108,9 +104,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnSua = new Button
             {
-                Text = Session.LaAdmin ? "✏️ Chỉnh sửa phòng" : "🔄 Đổi trạng thái",
-                Size = new Size(168, 40),
-                Location = new Point(ClientSize.Width - 298, 12),
+                Text = Session.LaAdmin ? "Chỉnh sửa phòng" : "Đổi trạng thái",
+                Size = new Size(172, 40),
+                Location = new Point(ClientSize.Width - 302, 12),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = UITheme.PrimaryBlue,
@@ -119,6 +115,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Cursor = Cursors.Hand
             };
             btnSua.FlatAppearance.BorderSize = 0;
+            SvgIconHelper.SetButton(btnSua, Session.LaAdmin ? "edit" : "refresh", null, 16, Color.White);
             btnSua.Click += (_, __) =>
             {
                 using var modal = new frmPhongModal(_maPhong, !Session.LaAdmin);
@@ -131,7 +128,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnDong = new Button
             {
-                Text = "✕ Đóng",
+                Text = "Đóng",
                 Size = new Size(98, 40),
                 Location = new Point(ClientSize.Width - 120, 12),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
@@ -143,12 +140,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnDong.FlatAppearance.BorderColor = UITheme.BorderColor;
             btnDong.Click += (_, __) => Close();
+            SvgIconHelper.SetButton(btnDong, "x", null, 15, UITheme.TextMuted);
 
             pnlFooter.Controls.Add(btnSua);
             pnlFooter.Controls.Add(btnDong);
             Controls.Add(pnlFooter);
 
-            // 3. Body: Chia 2 cột cân đối (Trái: Khung ảnh Cover + Thẻ Quy cách giường/Ghi chú; Phải: Thông số 2x2 Card + Tiện nghi)
+            // 3. Thân form chia 2 cột: trái hiển thị ảnh và ghi chú phòng, phải hiển thị thông số và tiện nghi
             Panel pnlBody = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -157,7 +155,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 BackColor = Color.White
             };
 
-            // Cột Trái 1: Khung hình ảnh tỷ lệ chuẩn 16:11 (không còn dải xám thừa trên/dưới)
+            // Khung ảnh phòng tỷ lệ 16:11
             Panel pnlImageCard = new Panel
             {
                 Location = new Point(24, 18),
@@ -182,18 +180,19 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblLoadingHinhAnh = new Label
             {
-                Text = "🖼️ Đang tải hình ảnh phòng...",
+                Text = "Đang tải hình ảnh phòng...",
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleCenter,
                 Font = new Font("Segoe UI", 9F, FontStyle.Italic),
                 ForeColor = UITheme.TextMuted
             };
+            SvgIconHelper.SetLabel(lblLoadingHinhAnh, "image", null, 20, UITheme.TextMuted);
 
             pnlImageCard.Controls.Add(picHinhAnh);
             pnlImageCard.Controls.Add(lblLoadingHinhAnh);
             pnlBody.Controls.Add(pnlImageCard);
 
-            // Cột Trái 2: Thẻ Quy cách giường & Ghi chú vận hành đặt ngay dưới ảnh (rộng 415px, hiển thị trọn vẹn nhiều dòng)
+            // Thẻ quy cách giường và ghi chú phòng phía dưới ảnh
             Panel pnlNoteCard = new Panel
             {
                 Location = new Point(24, 316),
@@ -211,12 +210,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblMoTaTieuDe = new Label
             {
-                Text = "🛏️ QUY CÁCH GIƯỜNG & GHI CHÚ BUỒNG PHÒNG:",
+                Text = "QUY CÁCH GIƯỜNG & GHI CHÚ BUỒNG PHÒNG:",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(14, 10),
                 AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblMoTaTieuDe, "bed", null, 15, UITheme.PrimaryOrange);
             pnlNoteCard.Controls.Add(lblMoTaTieuDe);
 
             lblMoTaGiuong = new Label
@@ -241,7 +241,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlNoteCard.Controls.Add(lblGhiChu);
             pnlBody.Controls.Add(pnlNoteCard);
 
-            // Cột Phải: Thông tin định danh, Bảng 4 Thẻ Thông số 2x2 & Tiện nghi
+            // Cột phải: tên phòng, giá, 4 ô thông số 2x2 và tiện nghi
             int infoX = 462;
             int infoW = 434;
 
@@ -265,7 +265,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             pnlBody.Controls.Add(lblGiaPhong);
 
-            // Khung 4 thẻ thông số 2x2 (Loại bỏ hoàn toàn lỗi đè chữ ở mọi mức DPI)
+            // Khung 4 thẻ thông số dạng lưới 2x2
             pnlBadges = new Panel
             {
                 Location = new Point(infoX, 86),
@@ -277,12 +277,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             // Mục Tiện nghi phòng
             lblTienNghiTieuDe = new Label
             {
-                Text = "🛎️ TIỆN NGHI BUỒNG PHÒNG TIÊU CHUẨN:",
+                Text = "TIỆN NGHI BUỒNG PHÒNG TIÊU CHUẨN:",
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(infoX, 232),
                 AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblTienNghiTieuDe, "bell", null, 15, UITheme.PrimaryOrange);
             pnlBody.Controls.Add(lblTienNghiTieuDe);
 
             pnlTienNghiChips = new FlowLayoutPanel
@@ -342,7 +343,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 lblTenPhong.Text = $"PHÒNG {soPhong} • {tenLoai.ToUpper()}";
                 lblGiaPhong.Text = $"{gia:N0} đ / đêm";
 
-                // Đổ 4 thẻ thông số 2x2 chuẩn mực, không bao giờ đè chữ
+                // Đổ 4 thẻ thông số vào lưới 2x2
                 pnlBadges.Controls.Clear();
                 var gridSpecs = new TableLayoutPanel
                 {
@@ -360,12 +361,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
                 bool hoatDong = string.Equals(tinhTrang, "Hoạt động", StringComparison.OrdinalIgnoreCase);
                 Color statusColor = hoatDong ? Color.FromArgb(22, 163, 74) : Color.FromArgb(220, 38, 38);
-                string statusIcon = hoatDong ? "🟢 TRẠNG THÁI HIỆN TẠI" : "🔴 TRẠNG THÁI HIỆN TẠI";
+                string statusIconName = hoatDong ? "check-circle" : "x-circle";
 
-                gridSpecs.Controls.Add(TaoTheThongSo("🏢 TẦNG VỊ TRÍ", $"Tầng {tang} ({tang}F)", UITheme.DarkNavy, new Padding(0, 0, 6, 6)), 0, 0);
-                gridSpecs.Controls.Add(TaoTheThongSo("📐 DIỆN TÍCH PHÒNG", $"{dienTich} m²", UITheme.DarkNavy, new Padding(6, 0, 0, 6)), 1, 0);
-                gridSpecs.Controls.Add(TaoTheThongSo("👥 SỨC CHỨA TỐI ĐA", $"Tối đa {soNguoi} khách", UITheme.DarkNavy, new Padding(0, 6, 6, 0)), 0, 1);
-                gridSpecs.Controls.Add(TaoTheThongSo(statusIcon, tinhTrang, statusColor, new Padding(6, 6, 0, 0)), 1, 1);
+                gridSpecs.Controls.Add(TaoTheThongSo("layers", "TẦNG VỊ TRÍ", $"Tầng {tang} ({tang}F)", UITheme.DarkNavy, new Padding(0, 0, 6, 6)), 0, 0);
+                gridSpecs.Controls.Add(TaoTheThongSo("maximize", "DIỆN TÍCH PHÒNG", $"{dienTich} m²", UITheme.DarkNavy, new Padding(6, 0, 0, 6)), 1, 0);
+                gridSpecs.Controls.Add(TaoTheThongSo("users", "SỨC CHỨA TỐI ĐA", $"Tối đa {soNguoi} khách", UITheme.DarkNavy, new Padding(0, 6, 6, 0)), 0, 1);
+                gridSpecs.Controls.Add(TaoTheThongSo(statusIconName, "TRẠNG THÁI HIỆN TẠI", tinhTrang, statusColor, new Padding(6, 6, 0, 0)), 1, 1);
                 pnlBadges.Controls.Add(gridSpecs);
 
                 lblMoTaGiuong.Text = $"• Quy cách giường: {moTaGiuong}";
@@ -393,7 +394,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             }
         }
 
-        private static Panel TaoTheThongSo(string caption, string value, Color valueColor, Padding margin)
+        private static Panel TaoTheThongSo(string iconName, string caption, string value, Color valueColor, Padding margin)
         {
             var card = new Panel
             {
@@ -418,6 +419,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Location = new Point(12, 8),
                 AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblCaption, iconName, null, 13, valueColor == UITheme.DarkNavy ? UITheme.PrimaryBlue : valueColor);
 
             var lblValue = new Label
             {
@@ -437,7 +439,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
         {
             var lbl = new Label
             {
-                Text = "✓ " + text,
+                Text = text,
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(21, 128, 61),
                 BackColor = Color.FromArgb(220, 252, 231),
@@ -445,6 +447,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Padding = new Padding(10, 6, 10, 6),
                 Margin = new Padding(0, 0, 8, 8)
             };
+            SvgIconHelper.SetLabel(lbl, "check", null, 13, Color.FromArgb(21, 128, 61));
             lbl.Paint += (s, e) =>
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -471,7 +474,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             double scaleX = (double)targetW / src.Width;
             double scaleY = (double)targetH / src.Height;
-            double scale = Math.Max(scaleX, scaleY); // Cover (Aspect-Fill)
+            double scale = Math.Max(scaleX, scaleY); // Co giãn lấp đầy khung ảnh
 
             int drawW = (int)Math.Ceiling(src.Width * scale);
             int drawH = (int)Math.Ceiling(src.Height * scale);
@@ -506,22 +509,27 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             try
             {
-                Image rawImg = null;
+                Bitmap rawImg = null;
                 if (source.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || source.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                 {
                     byte[] bytes = await httpClient.GetByteArrayAsync(source);
+                    if (IsDisposed || !IsHandleCreated) return;
                     using var ms = new MemoryStream(bytes);
-                    rawImg = Image.FromStream(ms);
+                    using var goc = Image.FromStream(ms);
+                    rawImg = new Bitmap(goc);
                 }
                 else if (File.Exists(source))
                 {
-                    rawImg = Image.FromFile(source);
+                    using var goc = Image.FromFile(source);
+                    rawImg = new Bitmap(goc);
                 }
                 else
                 {
                     byte[] bytes = await httpClient.GetByteArrayAsync(fallbackUrl);
+                    if (IsDisposed || !IsHandleCreated) return;
                     using var ms = new MemoryStream(bytes);
-                    rawImg = Image.FromStream(ms);
+                    using var goc = Image.FromStream(ms);
+                    rawImg = new Bitmap(goc);
                 }
 
                 if (rawImg != null)
@@ -537,7 +545,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
             }
             catch
             {
-                lblLoadingHinhAnh.Text = "🏨 Khách sạn An Nhiên\n(Ảnh phòng đang được cập nhật)";
+                if (IsDisposed || !IsHandleCreated) return;
+                SvgIconHelper.SetLabel(lblLoadingHinhAnh, "hotel", "Khách sạn An Nhiên\n(Ảnh phòng đang được cập nhật)", 28, UITheme.PrimaryOrange);
                 lblLoadingHinhAnh.Visible = true;
             }
         }

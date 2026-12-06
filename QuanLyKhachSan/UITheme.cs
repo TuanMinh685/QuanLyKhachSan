@@ -7,7 +7,7 @@ namespace Quản_Lý_Khách_Sạn
 {
     public static class UITheme
     {
-        // --- 1. BẢNG MÀU CHUYÊN NGHIỆP ĐỒNG BỘ TOÀN HỆ THỐNG ---
+        // Bảng màu dùng chung trong hệ thống
         public static readonly Color PrimaryOrange = ColorTranslator.FromHtml("#EA580C");
         public static readonly Color DarkNavy = ColorTranslator.FromHtml("#0F2537");
         public static readonly Color PrimaryBlue = ColorTranslator.FromHtml("#2563EB");
@@ -18,13 +18,12 @@ namespace Quản_Lý_Khách_Sạn
         public static readonly Color BackgroundLight = ColorTranslator.FromHtml("#F8FAFC");
         public static readonly Color BorderColor = ColorTranslator.FromHtml("#E2E8F0");
         public static readonly Color TextMain = ColorTranslator.FromHtml("#1E293B");
-        public static readonly Color TextDark = ColorTranslator.FromHtml("#0F172A");
         public static readonly Color TextMuted = ColorTranslator.FromHtml("#64748B");
 
         public static readonly Font MainFont = new Font("Segoe UI", 9.5F, FontStyle.Regular);
         public static readonly Font BoldFont = new Font("Segoe UI", 9.5F, FontStyle.Bold);
 
-        // --- 2. ÁP DỤNG THEME CHO FORM (CHUẨN 4 TIÊU CHÍ: TASTE - SKILL - HALLMARK - IMPECCABLE) ---
+        // Áp dụng giao diện chuẩn cho Form và các control con
         public static void ApplyTheme(Form form)
         {
             if (form == null) return;
@@ -34,7 +33,7 @@ namespace Quản_Lý_Khách_Sạn
             DisableMnemonics(form);
             ApplyThemeToControls(form.Controls);
 
-            // HALLMARK: Tự động trang trí dải màu nhận diện thương hiệu (Top Accent Strip) cho các Form Modal tác vụ nhỏ
+            // Vẽ viền màu nhận diện trên phần đầu của các hộp thoại
             if (form.FormBorderStyle == FormBorderStyle.FixedDialog || !form.MaximizeBox)
             {
                 foreach (Control ctrl in form.Controls)
@@ -53,7 +52,7 @@ namespace Quản_Lý_Khách_Sạn
             if (sender is not Control pnl || pnl.Width <= 0) return;
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-            // Dải Gradient thương hiệu 3px trên đỉnh Modal
+            // Dải màu trên cùng của hộp thoại
             using (var brush = new LinearGradientBrush(
                 new Rectangle(0, 0, Math.Max(1, pnl.Width), 4),
                 PrimaryOrange,
@@ -63,7 +62,7 @@ namespace Quản_Lý_Khách_Sạn
                 e.Graphics.FillRectangle(brush, 0, 0, pnl.Width, 3);
             }
 
-            // Thanh nhấn dọc 4px bên trái tiêu đề
+            // Vạch nhấn dọc bên trái tiêu đề
             using (var path = GetRoundedRectPath(new Rectangle(12, 16, 4, Math.Max(16, pnl.Height - 32)), 2))
             using (var accentBrush = new SolidBrush(PrimaryOrange))
             {
@@ -72,8 +71,7 @@ namespace Quản_Lý_Khách_Sạn
         }
 
         /// <summary>
-        /// KỸ THUẬT CHẾ TÁC (SKILL): Kích hoạt bộ đệm kép DoubleBuffered đệ quy toàn bộ cây điều khiển,
-        /// xóa sổ hoàn toàn hiện tượng nhấp nháy (flicker) và xé hình khi resize hoặc đổi màn hình trong WinForms.
+        /// Bật DoubleBuffered cho control và các control con để giảm nhấp nháy khi vẽ lại giao diện.
         /// </summary>
         public static void SetDoubleBuffered(Control control)
         {
@@ -125,7 +123,7 @@ namespace Quản_Lý_Khách_Sạn
                 }
                 else if (ctrl is TextBox or ComboBox or DateTimePicker or NumericUpDown)
                 {
-                    // SKILL: Tự động gắn hiệu ứng Focus Ring cho khung chứa Input khi người dùng nhập liệu
+                    // Đổi màu nền khung nhập liệu khi đang focus
                     if (ctrl.Parent is Panel parentBox && parentBox.Height <= 90)
                     {
                         ctrl.Enter -= InputChild_FocusChanged;
@@ -168,15 +166,7 @@ namespace Quản_Lý_Khách_Sạn
             }
         }
 
-        public static void FormatButton(Button btn)
-        {
-            if (btn == null) return;
-            btn.UseMnemonic = false;
-            btn.FlatStyle = FlatStyle.Flat;
-            btn.Cursor = Cursors.Hand;
-        }
-
-        // --- 3. ĐỊNH DẠNG BẢNG DỮ LIỆU (DATAGRIDVIEW) ĐỀU, RỘNG 100% KHUNG ---
+        // Định dạng bảng DataGridView
         public static void StyleModernGrid(DataGridView dgv) => FormatDataGridView(dgv);
 
         /// <summary>
@@ -251,7 +241,7 @@ namespace Quản_Lý_Khách_Sạn
             dgv.AlternatingRowsDefaultCellStyle.SelectionBackColor = ColorTranslator.FromHtml("#FFF7ED");
             dgv.AlternatingRowsDefaultCellStyle.SelectionForeColor = ColorTranslator.FromHtml("#9A3412");
 
-            // Ngăn chặn triệt để hộp thoại lỗi mặc định DataGridView Default Error Dialog
+            // Bỏ qua hộp thoại báo lỗi mặc định của DataGridView
             dgv.DataError -= Dgv_DataError;
             dgv.DataError += Dgv_DataError;
         }
@@ -261,7 +251,7 @@ namespace Quản_Lý_Khách_Sạn
             e.ThrowException = false;
         }
 
-        // --- 4. VẼ KHUNG CARD & Ô INPUT BO GÓC MƯỢT (PRO MAX FOCUS RING & ELEVATION) ---
+        // Vẽ viền bo góc cho thẻ và ô nhập liệu
         public static void DrawCard(object sender, PaintEventArgs e, int radius = 10)
         {
             if (sender is Control ctrl && ctrl.Width > 2 && ctrl.Height > 2)
@@ -296,12 +286,16 @@ namespace Quản_Lý_Khách_Sạn
         public static GraphicsPath GetRoundedRectPath(Rectangle rect, int radius)
         {
             GraphicsPath path = new GraphicsPath();
-            if (radius <= 0)
+            if (rect.Width <= 0 || rect.Height <= 0)
+            {
+                return path;
+            }
+            float d = Math.Min(radius * 2F, Math.Min(rect.Width, rect.Height));
+            if (d <= 0F)
             {
                 path.AddRectangle(rect);
                 return path;
             }
-            float d = radius * 2F;
             path.AddArc(rect.X, rect.Y, d, d, 180, 90);
             path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90);
             path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90);

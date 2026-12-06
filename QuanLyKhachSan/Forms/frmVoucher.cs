@@ -16,7 +16,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
         private VoucherBLL voucherBLL = new VoucherBLL();
         private List<Voucher> danhSachGoc = new List<Voucher>();
 
-        // Controls giao diện nâng cấp hiện đại
+        // Các control giao diện bổ sung
         private Panel pnlHeaderLeft;
         private Label lblTitleLeft;
         private Label lblSubtitleLeft;
@@ -34,7 +34,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
         private void KhoiTaoGiaoDienNangCao()
         {
-            // 1. Tạo Header và Thẻ thống kê (Stats Pills) ở bên trái
+            // 1. Tiêu đề và các thẻ thống kê
             pnlHeaderLeft = new Panel
             {
                 Dock = DockStyle.Top,
@@ -44,12 +44,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblTitleLeft = new Label
             {
-                Text = "🏷️ CHƯƠNG TRÌNH KHUYẾN MÃI & VOUCHER",
+                Text = "CHƯƠNG TRÌNH KHUYẾN MÃI & VOUCHER",
                 Font = new Font("Segoe UI", 12.5f, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(0, 0),
                 AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblTitleLeft, "tag", null, 18, UITheme.PrimaryOrange);
+            SvgIconHelper.SetLabel(lblIconSearch, "search", "", 16, Color.FromArgb(148, 163, 184));
 
             lblSubtitleLeft = new Label
             {
@@ -71,8 +73,11 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
 
             lblPillTotal = TaoTheThongKe("Tổng: 0 mã", Color.FromArgb(241, 245, 249), UITheme.DarkNavy);
-            lblPillActive = TaoTheThongKe("🟢 Đang áp dụng: 0", Color.FromArgb(220, 252, 231), Color.FromArgb(22, 163, 74));
-            lblPillExpired = TaoTheThongKe("⏳ Hết hạn / Khóa: 0", Color.FromArgb(254, 226, 226), Color.FromArgb(220, 38, 38));
+            lblPillActive = TaoTheThongKe("Đang áp dụng: 0", Color.FromArgb(220, 252, 231), Color.FromArgb(22, 163, 74));
+            lblPillExpired = TaoTheThongKe("Hết hạn / Khóa: 0", Color.FromArgb(254, 226, 226), Color.FromArgb(220, 38, 38));
+            SvgIconHelper.SetLabel(lblPillTotal, "tag", null, 14, UITheme.DarkNavy);
+            SvgIconHelper.SetLabel(lblPillActive, "check-circle", null, 14, Color.FromArgb(22, 163, 74));
+            SvgIconHelper.SetLabel(lblPillExpired, "hourglass", null, 14, Color.FromArgb(220, 38, 38));
 
             pnlStatsPills.Controls.Add(lblPillTotal);
             pnlStatsPills.Controls.Add(lblPillActive);
@@ -84,7 +89,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             cardLeft.Controls.Add(pnlHeaderLeft);
 
-            // 1. Ẩn cardRight để cardLeft hiển thị toàn màn hình 100%
+            // 1. Ẩn cardRight để cardLeft mở rộng toàn bộ chiều ngang
             tblMainLayout.ColumnStyles[0].SizeType = SizeType.Percent;
             tblMainLayout.ColumnStyles[0].Width = 100F;
             tblMainLayout.ColumnStyles[1].SizeType = SizeType.Absolute;
@@ -92,29 +97,29 @@ namespace Quản_Lý_Khách_Sạn.Forms
             cardRight.Visible = false;
             cardLeft.Margin = new Padding(0);
 
-            // 2. Nâng cấp Toolbar trên cardLeft
+            // 2. Bố trí lại thanh công cụ trên cardLeft
             pnlSearch.Location = new Point(20, 108);
             pnlSearch.Height = 44;
             pnlSearch.Width = cardLeft.ClientSize.Width - 530;
             pnlSearch.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
             btnLuu.Parent = cardLeft;
-            btnLuu.Text = "➕ Tạo Voucher mới";
             btnLuu.Size = new Size(165, 40);
             btnLuu.Location = new Point(cardLeft.ClientSize.Width - 185, 108);
             btnLuu.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnLuu.BackColor = UITheme.PrimaryOrange;
             btnLuu.ForeColor = Color.White;
             btnLuu.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            SvgIconHelper.SetButton(btnLuu, "plus", "Tạo Voucher mới", 15, Color.White);
             btnLuu.BringToFront();
             btnLuu.Click -= btnLuu_Click;
             btnLuu.Click += (_, __) => MoModalThem();
 
             Button btnSuaVC = new Button
             {
-                Text = "✏️ Chỉnh sửa",
-                Size = new Size(115, 40),
-                Location = new Point(cardLeft.ClientSize.Width - 308, 108),
+                Text = "Chỉnh sửa",
+                Size = new Size(120, 40),
+                Location = new Point(cardLeft.ClientSize.Width - 313, 108),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = UITheme.PrimaryBlue,
@@ -125,27 +130,29 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnSuaVC.FlatAppearance.BorderSize = 0;
             btnSuaVC.Click += (_, __) => MoModalSua();
             btnSuaVC.Parent = cardLeft;
+            SvgIconHelper.SetButton(btnSuaVC, "edit", null, 15, Color.White);
             btnSuaVC.BringToFront();
 
             btnXoa.Parent = cardLeft;
-            btnXoa.Text = "🗑 Xóa";
-            btnXoa.Size = new Size(90, 40);
-            btnXoa.Location = new Point(cardLeft.ClientSize.Width - 406, 108);
+            btnXoa.Size = new Size(92, 40);
+            btnXoa.Location = new Point(cardLeft.ClientSize.Width - 413, 108);
             btnXoa.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnXoa.BackColor = Color.FromArgb(254, 242, 242);
             btnXoa.ForeColor = Color.FromArgb(220, 38, 38);
+            SvgIconHelper.SetButton(btnXoa, "trash", "Xóa", 15, Color.FromArgb(220, 38, 38));
             btnXoa.BringToFront();
 
             btnLamMoi.Parent = cardLeft;
-            btnLamMoi.Text = "🔄 Làm mới";
-            btnLamMoi.Size = new Size(95, 40);
-            btnLamMoi.Location = new Point(cardLeft.ClientSize.Width - 509, 108);
+            btnLamMoi.Size = new Size(102, 40);
+            btnLamMoi.Location = new Point(cardLeft.ClientSize.Width - 523, 108);
             btnLamMoi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnLamMoi.BackColor = Color.FromArgb(248, 250, 252);
             btnLamMoi.ForeColor = UITheme.TextMain;
+            SvgIconHelper.SetButton(btnLamMoi, "refresh", "Làm mới", 15, UITheme.TextMain);
             btnLamMoi.BringToFront();
 
             pnlGridWrapper.Location = new Point(20, 164);
+            pnlGridWrapper.Size = new Size(Math.Max(200, cardLeft.ClientSize.Width - 40), Math.Max(150, cardLeft.ClientSize.Height - 184));
             pnlGridWrapper.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
 
             cardLeft.Resize += (s, e) =>
@@ -154,7 +161,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 pnlSearch.Width = cardLeft.ClientSize.Width - 530;
             };
 
-            dgvVoucher.CellDoubleClick += (_, __) => MoModalSua();
+            dgvVoucher.CellDoubleClick += (_, e) => { if (e.RowIndex >= 0) MoModalSua(); };
             dgvVoucher.CellFormatting += DgvVoucher_CellFormatting;
         }
 
@@ -208,19 +215,6 @@ namespace Quản_Lý_Khách_Sạn.Forms
             return lbl;
         }
 
-        private void DinhDangOChuSo(TextBox tb)
-        {
-            if (tb.Focused)
-            {
-                string raw = Regex.Replace(tb.Text, @"[^\d]", "");
-                if (decimal.TryParse(raw, out decimal val))
-                {
-                    tb.Text = val.ToString("N0");
-                    tb.SelectionStart = tb.Text.Length;
-                }
-            }
-        }
-
         private void DgvVoucher_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
@@ -239,8 +233,25 @@ namespace Quản_Lý_Khách_Sạn.Forms
         private void frmVoucher_Load(object sender, EventArgs e)
         {
             UITheme.StyleModernGrid(dgvVoucher);
+            dgvVoucher.CellPainting -= DgvVoucher_CellPainting;
+            dgvVoucher.CellPainting += DgvVoucher_CellPainting;
             TaiDanhSach();
             LamMoiForm();
+        }
+
+        private void DgvVoucher_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            if (dgvVoucher.Columns[e.ColumnIndex].Name == "TrangThaiHienThi" && e.Value != null)
+            {
+                string txt = e.Value.ToString();
+                bool active = txt.Contains("áp dụng");
+                SvgIconHelper.PaintGridIconCell(
+                    e,
+                    active ? "check-circle" : "hourglass",
+                    active ? Color.FromArgb(22, 163, 74) : Color.FromArgb(220, 38, 38),
+                    txt, 14);
+            }
         }
 
         private void DrawFigmaCard(object sender, PaintEventArgs e) => UITheme.DrawCard(sender, e);
@@ -271,12 +282,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
         private void CapNhatThongKe()
         {
             int total = danhSachGoc.Count;
-            int active = danhSachGoc.Count(v => v.TrangThai && v.NgayHetHan >= DateTime.Now.Date);
+            int active = danhSachGoc.Count(v => v.TrangThai && v.SoLuong > 0 && v.NgayBatDau.Date <= DateTime.Today && v.NgayHetHan.Date >= DateTime.Today);
             int expired = total - active;
 
             lblPillTotal.Text = $"Tổng số: {total} mã";
-            lblPillActive.Text = $"🟢 Đang áp dụng: {active}";
-            lblPillExpired.Text = $"⏳ Hết hạn / Khóa: {expired}";
+            lblPillActive.Text = $"Đang áp dụng: {active}";
+            lblPillExpired.Text = $"Hết hạn / Khóa: {expired}";
         }
 
         private void HienThiLenBang(List<Voucher> danhSach)
@@ -297,6 +308,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 dgvVoucher.Columns["Code"].FillWeight = 95;
                 dgvVoucher.Columns["Code"].DefaultCellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
                 dgvVoucher.Columns["Code"].DefaultCellStyle.ForeColor = UITheme.DarkNavy;
+            }
+            if (dgvVoucher.Columns["TenChuongTrinh"] != null)
+            {
+                dgvVoucher.Columns["TenChuongTrinh"].Visible = true;
+                dgvVoucher.Columns["TenChuongTrinh"].HeaderText = "CHƯƠNG TRÌNH";
+                dgvVoucher.Columns["TenChuongTrinh"].FillWeight = 130;
             }
             if (dgvVoucher.Columns["LoaiGiamHienThi"] != null)
             {
@@ -355,7 +372,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
             }
             else
             {
-                var loc = danhSachGoc.Where(v => v.Code != null && v.Code.ToUpper().Contains(tuKhoa)).ToList();
+                var loc = danhSachGoc.Where(v =>
+                    (v.Code != null && v.Code.ToUpper().Contains(tuKhoa)) ||
+                    (v.TenChuongTrinh != null && v.TenChuongTrinh.ToUpper().Contains(tuKhoa))).ToList();
                 HienThiLenBang(loc);
             }
         }
@@ -373,13 +392,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
             txtGiaTri.Text = v.GiaTri.ToString("N0");
             txtDonToiThieu.Text = v.DonToiThieu.ToString("N0");
             txtSoLuong.Text = v.SoLuong.ToString();
-            dtpNgayBatDau.Value = v.NgayBatDau;
-            dtpNgayHetHan.Value = v.NgayHetHan;
+            DateTime bd = v.NgayBatDau.Year < 1900 ? DateTime.Today : v.NgayBatDau.Date;
+            DateTime kt = v.NgayHetHan.Year < 1900 ? DateTime.Today.AddMonths(1) : v.NgayHetHan.Date;
+            dtpNgayBatDau.Value = bd < dtpNgayBatDau.MinDate ? dtpNgayBatDau.MinDate : (bd > dtpNgayBatDau.MaxDate ? dtpNgayBatDau.MaxDate : bd);
+            dtpNgayHetHan.Value = kt < dtpNgayHetHan.MinDate ? dtpNgayHetHan.MinDate : (kt > dtpNgayHetHan.MaxDate ? dtpNgayHetHan.MaxDate : kt);
             chkTrangThai.Checked = v.TrangThai;
 
-            lblCardTitle.Text = "✏️ Cập nhật Voucher: " + v.Code;
+            SvgIconHelper.SetLabel(lblCardTitle, "edit", "Cập nhật Voucher: " + v.Code, 16, UITheme.PrimaryBlue);
             lblCardSubtitle.Text = "Đang chỉnh sửa chương trình khuyến mãi đã chọn";
-            btnLuu.Text = "💾 Cập nhật";
             btnXoa.Enabled = true;
         }
 
@@ -498,7 +518,20 @@ namespace Quản_Lý_Khách_Sạn.Forms
             }
         }
 
-        private void btnLamMoi_Click(object sender, EventArgs e) => LamMoiForm();
+        public void TaiLaiDuLieu()
+        {
+            if (IsHandleCreated && !IsDisposed)
+            {
+                TaiDanhSach();
+                LamMoiForm();
+            }
+        }
+
+        private void btnLamMoi_Click(object sender, EventArgs e)
+        {
+            TaiDanhSach();
+            LamMoiForm();
+        }
 
         private void LamMoiForm()
         {
@@ -512,9 +545,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
             dtpNgayHetHan.Value = DateTime.Now.AddMonths(1);
             chkTrangThai.Checked = true;
 
-            lblCardTitle.Text = "✨ Thêm mới Voucher";
+            SvgIconHelper.SetLabel(lblCardTitle, "sparkles", "Thêm mới Voucher", 16, UITheme.PrimaryOrange);
             lblCardSubtitle.Text = "Thiết lập chương trình chiết khấu mới cho khách lưu trú";
-            btnLuu.Text = "💾 Lưu Voucher";
+            SvgIconHelper.SetButton(btnLuu, "plus", "Tạo Voucher mới", 15, Color.White);
             btnXoa.Enabled = false;
 
             txtTimKiem.Clear();

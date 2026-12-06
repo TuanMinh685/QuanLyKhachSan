@@ -11,7 +11,7 @@ namespace Quản_Lý_Khách_Sạn.DAL
         public List<HoaDon> GetAll()
         {
             var list = new List<HoaDon>();
-            string sql = "SELECT * FROM HoaDon ORDER BY NgayThanhToan DESC";
+            string sql = "SELECT * FROM HoaDon WHERE TrangThai = 'Đã thanh toán' ORDER BY COALESCE(NgayThanhToan, NgayLap) DESC, MaHoaDon DESC";
             try
             {
                 using (NpgsqlConnection conn = DatabaseHelper.GetConnection())
@@ -41,6 +41,7 @@ namespace Quản_Lý_Khách_Sạn.DAL
                                 else if (col == "mapttt") hd.MaPTTT = val.ToString() ?? "TM";
                                 else if (col == "mavoucher") hd.MaVoucher = Convert.ToInt32(val);
                                 else if (col == "trangthai") hd.TrangThai = val.ToString() ?? "Đã thanh toán";
+                                else if (col == "loaihoadon") hd.LoaiHoaDon = val.ToString() ?? "ThanhToanPhong";
                             }
                             list.Add(hd);
                         }
@@ -54,40 +55,7 @@ namespace Quản_Lý_Khách_Sạn.DAL
             return list;
         }
 
-        public bool Insert(HoaDon hd)
-        {
-            string sql = @"INSERT INTO HoaDon (MaHoaDon, MaDatPhong, NgayLap, NgayThanhToan, TienPhong, TienDichVu, TienGiamGia, TienDatCoc, TongTien, MaPTTT, MaVoucher, TrangThai)
-                           VALUES (@MaHD, @MaDP, @NgayLap, @NgayTT, @TienPhong, @TienDV, @GiamGia, @DatCoc, @TongTien, @PTTT, @MaVoucher, @TrangThai)";
-            try
-            {
-                using (NpgsqlConnection conn = DatabaseHelper.GetConnection())
-                using (NpgsqlCommand cmd = new NpgsqlCommand(sql, conn))
-                {
-                    cmd.Parameters.AddWithValue("@MaHD", hd.MaHoaDon);
-                    cmd.Parameters.AddWithValue("@MaDP", hd.MaDatPhong ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@NgayLap", hd.NgayLap);
-                    cmd.Parameters.AddWithValue("@NgayTT", hd.NgayThanhToan);
-                    cmd.Parameters.AddWithValue("@TienPhong", hd.TienPhong);
-                    cmd.Parameters.AddWithValue("@TienDV", hd.TienDichVu);
-                    cmd.Parameters.AddWithValue("@GiamGia", hd.TienGiamGia);
-                    cmd.Parameters.AddWithValue("@DatCoc", hd.TienDatCoc);
-                    cmd.Parameters.AddWithValue("@TongTien", hd.TongTien);
-                    cmd.Parameters.AddWithValue("@PTTT", hd.MaPTTT ?? "TM");
-                    cmd.Parameters.AddWithValue("@MaVoucher", hd.MaVoucher.HasValue ? (object)hd.MaVoucher.Value : DBNull.Value);
-                    cmd.Parameters.AddWithValue("@TrangThai", hd.TrangThai ?? "Đã thanh toán");
-
-                    conn.Open();
-                    return cmd.ExecuteNonQuery() > 0;
-                }
-            }
-            catch (Exception ex)
-            {
-                System.Windows.Forms.MessageBox.Show("Lỗi lưu Hóa Đơn: " + ex.Message, "SQL Error");
-                return false;
-            }
-        }
-
-        // --- HÀM NÂNG CẤP ĐÃ ĐƯỢC KẾT NỐI VỚI STORED PROCEDURE CỦA CHUYÊN ĐỀ 1 ---
+        // Lưu hóa đơn và hoàn tất check-out qua stored procedure (có fallback nếu DB chưa có SP)
         public bool LuuHoaDonVaCheckOut(HoaDon hd, string maDatPhong, IReadOnlyList<ChiTietHoaDon> chiTiet, int? maNhanVien)
         {
             using (NpgsqlConnection conn = DatabaseHelper.GetConnection())
@@ -115,18 +83,30 @@ WHERE MaDat = @Ma OR CAST(MaDatPhong AS text) = @Ma", conn))
 
                 // 2. Chặn thanh toán trùng lặp
                 using (var duplicate = new NpgsqlCommand(@"SELECT COUNT(*) FROM HoaDon
-WHERE MaDatPhong IN (@Id, @Ma) AND TrangThai = 'Đã thanh toán'", conn))
+WHERE MaDatPhong IN (@Id, @Ma) AND TrangThai = 'Đã thanh toán' AND COALESCE(LoaiHoaDon, 'ThanhToanPhong') = 'ThanhToanPhong'", conn))
                 {
                     duplicate.Parameters.AddWithValue("@Id", id.ToString());
                     duplicate.Parameters.AddWithValue("@Ma", maDat);
                     if (Convert.ToInt32(duplicate.ExecuteScalar()) > 0)
                         throw new BLL.NghiepVuException("Đơn này đã được thanh toán. Vui lòng làm mới danh sách.");
                 }
+                if (!string.IsNullOrWhiteSpace(hd.MaHoaDon))
+                {
+                    using var chkMaHD = new NpgsqlCommand(@"
+SELECT COUNT(*) FROM HoaDon
+WHERE MaHoaDon = @MaHD
+  AND (COALESCE(MaDatPhong, '') NOT IN (@Id, @Ma) OR TrangThai = 'Đã thanh toán')", conn);
+                    chkMaHD.Parameters.AddWithValue("@MaHD", hd.MaHoaDon.Trim());
+                    chkMaHD.Parameters.AddWithValue("@Id", id.ToString());
+                    chkMaHD.Parameters.AddWithValue("@Ma", maDat);
+                    if (Convert.ToInt32(chkMaHD.ExecuteScalar()) > 0)
+                        hd.MaHoaDon = "HD" + DateTime.Now.ToString("yyMMddHHmmss") + Random.Shared.Next(10, 99);
+                }
                 hd.MaDatPhong = maDat;
 
-                // 3. Chuẩn bị mảng JSON dịch vụ phát sinh tại quầy để truyền vào Procedure (giải quyết Conflict 3)
+                // Chuẩn bị mảng JSON dịch vụ phát sinh tại quầy để truyền vào Stored Procedure
                 string dichVuJson = null;
-                if (chiTiet != null && chiTiet.Count > 0)
+                if (chiTiet != null)
                 {
                     var items = chiTiet.Select(c => new
                     {
@@ -138,7 +118,7 @@ WHERE MaDatPhong IN (@Id, @Ma) AND TrangThai = 'Đã thanh toán'", conn))
                     dichVuJson = System.Text.Json.JsonSerializer.Serialize(items);
                 }
 
-                // 4. Thực thi Stored Procedure sp_ThucHienCheckOut từ Chuyên Đề 1
+                // Gọi Stored Procedure sp_ThucHienCheckOut
                 try
                 {
                     using var cmd = new NpgsqlCommand("CALL sp_ThucHienCheckOut(@MaDP, @PTTT, @MaVC, @MaHD, @MaNV, @DV::jsonb, @GiamGia, @TongThu, @HoanCoc)", conn);
@@ -153,15 +133,15 @@ WHERE MaDatPhong IN (@Id, @Ma) AND TrangThai = 'Đã thanh toán'", conn))
                     };
                     cmd.Parameters.Add(pMaHD);
 
-                    cmd.Parameters.AddWithValue("@MaNV", maNhanVien ?? 1);
+                    cmd.Parameters.AddWithValue("@MaNV", maNhanVien.HasValue ? (object)maNhanVien.Value : DBNull.Value);
 
                     var pDV = new NpgsqlParameter("@DV", NpgsqlTypes.NpgsqlDbType.Jsonb)
                     {
-                        Value = string.IsNullOrEmpty(dichVuJson) ? DBNull.Value : (object)dichVuJson
+                        Value = dichVuJson == null ? DBNull.Value : (object)dichVuJson
                     };
                     cmd.Parameters.Add(pDV);
 
-                    cmd.Parameters.AddWithValue("@GiamGia", hd.TienGiamGia > 0 ? (object)hd.TienGiamGia : DBNull.Value);
+                    cmd.Parameters.AddWithValue("@GiamGia", hd.MaVoucher.HasValue ? DBNull.Value : (hd.TienGiamGia > 0 ? (object)hd.TienGiamGia : DBNull.Value));
 
                     var pTongThu = new NpgsqlParameter("@TongThu", NpgsqlTypes.NpgsqlDbType.Numeric)
                     {
@@ -204,23 +184,23 @@ WHERE MaDatPhong IN (@Id, @Ma) AND TrangThai = 'Đã thanh toán'", conn))
                 }
                 catch (PostgresException ex) when (ex.SqlState == "42883")
                 {
-                    // Fallback giao dịch nội bộ nếu schema chưa triển khai Stored Procedure
+                    // Xử lý trực tiếp bằng transaction C# nếu database chưa tạo Stored Procedure
                     using NpgsqlTransaction trans = conn.BeginTransaction();
                     try
                     {
                         LeTanDatPhongDAL.KhoaDatPhong(conn, trans);
                         using (var clean = new NpgsqlCommand(@"
 DELETE FROM ChiTietHoaDon WHERE MaHoaDon IN
-    (SELECT MaHoaDon FROM HoaDon WHERE MaDatPhong IN (@Id, @Ma) AND TrangThai = 'Chưa thanh toán');
-DELETE FROM HoaDon WHERE MaDatPhong IN (@Id, @Ma) AND TrangThai = 'Chưa thanh toán';", conn, trans))
+    (SELECT MaHoaDon FROM HoaDon WHERE MaDatPhong IN (@Id, @Ma) AND TrangThai = 'Chưa thanh toán' AND COALESCE(LoaiHoaDon, 'ThanhToanPhong') = 'ThanhToanPhong');
+DELETE FROM HoaDon WHERE MaDatPhong IN (@Id, @Ma) AND TrangThai = 'Chưa thanh toán' AND COALESCE(LoaiHoaDon, 'ThanhToanPhong') = 'ThanhToanPhong';", conn, trans))
                         {
                             clean.Parameters.AddWithValue("@Id", id.ToString());
                             clean.Parameters.AddWithValue("@Ma", maDat);
                             clean.ExecuteNonQuery();
                         }
 
-                        string sqlHoaDon = @"INSERT INTO HoaDon (MaHoaDon, MaDatPhong, NgayLap, NgayThanhToan, TienPhong, TienDichVu, TienGiamGia, TienDatCoc, TongTien, MaPTTT, MaVoucher, TrangThai)
-                                             VALUES (@MaHD, @MaDP, @NgayLap, @NgayTT, @TienPhong, @TienDV, @GiamGia, @DatCoc, @TongTien, @PTTT, @MaVoucher, @TrangThai)";
+                        string sqlHoaDon = @"INSERT INTO HoaDon (MaHoaDon, MaDatPhong, NgayLap, NgayThanhToan, TienPhong, TienDichVu, TienGiamGia, TienDatCoc, TongTien, MaPTTT, MaVoucher, TrangThai, LoaiHoaDon)
+                                             VALUES (@MaHD, @MaDP, @NgayLap, @NgayTT, @TienPhong, @TienDV, @GiamGia, @DatCoc, @TongTien, @PTTT, @MaVoucher, @TrangThai, 'ThanhToanPhong')";
                         using (NpgsqlCommand cmdFallback = new NpgsqlCommand(sqlHoaDon, conn, trans))
                         {
                             cmdFallback.Parameters.AddWithValue("@MaHD", hd.MaHoaDon);
@@ -284,7 +264,7 @@ VALUES (@HD, @DV, @SL, @Gia, @Tien)", conn, trans);
                         decimal hoanDu = hd.TienDatCoc - (hd.TienPhong + hd.TienDichVu - hd.TienGiamGia);
                         if (hoanDu > 0)
                             PhieuDatCocDAL.GhiPhieu(conn, trans, id, "Hoan", hoanDu, BLL.LeTanDatPhongBLL.PhuongThucGhiSoCoc(hd.MaPTTT),
-                                maNhanVien.Value, "Hoàn cọc dư khi thanh toán " + hd.MaHoaDon + " qua " + hd.MaPTTT);
+                                maNhanVien ?? 1, "Hoàn cọc dư khi thanh toán " + hd.MaHoaDon + " qua " + hd.MaPTTT);
                         trans.Commit();
                         return true;
                     }

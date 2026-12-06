@@ -16,6 +16,8 @@
     <PackageReference Include="Npgsql" Version="10.0.3" />
     <!-- Ảnh nền màn hình đăng nhập (thay bằng ảnh khách sạn thật: chép đè file này, giữ nguyên tên) -->
     <EmbeddedResource Include="Resources\login_hero.jpg" LogicalName="login_hero.jpg" />
+    <!-- Bộ biểu tượng vector SVG dùng chung cho toàn bộ giao diện -->
+    <EmbeddedResource Include="Resources\Icons\*.svg" />
   </ItemGroup>
 
 </Project>

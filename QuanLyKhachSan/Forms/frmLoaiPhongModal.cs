@@ -31,10 +31,15 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             if (_maLoai > 0)
             {
-                lblTitle.Text = "✏️ CẬP NHẬT LOẠI PHÒNG";
-                btnLuu.Text = "💾 Cập nhật";
+                SvgIconHelper.SetLabel(lblTitle, "edit", "CẬP NHẬT LOẠI PHÒNG", 18, UITheme.PrimaryBlue);
                 btnLuu.BackColor = UITheme.PrimaryBlue;
+                SvgIconHelper.SetButton(btnLuu, "save", "Cập nhật", 16, Color.White);
                 TaiThongTin();
+            }
+            else
+            {
+                SvgIconHelper.SetLabel(lblTitle, "plus", "THÊM LOẠI PHÒNG MỚI", 18, UITheme.PrimaryOrange);
+                SvgIconHelper.SetButton(btnLuu, "save", "Lưu loại phòng", 16, Color.White);
             }
         }
 
@@ -50,7 +55,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             BackColor = Color.White;
             Font = UITheme.MainFont;
 
-            // ===== Header =====
+            // 1. Tiêu đề
             var pnlHeader = new Panel
             {
                 Dock = DockStyle.Top,
@@ -60,7 +65,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             lblTitle = new Label
             {
-                Text = "➕ THÊM LOẠI PHÒNG MỚI",
+                Text = "THÊM LOẠI PHÒNG MỚI",
                 Font = new Font("Segoe UI", 12.5F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 AutoSize = true,
@@ -91,7 +96,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlHeader.Controls.Add(pnlTieuDe);
             pnlHeader.Controls.Add(pnlDivider);
 
-            // ===== Footer: nút tự giãn theo chữ, bám mép phải =====
+            // 2. Chân trang: nút tự giãn theo chữ, bám mép phải
             var pnlFooter = new Panel
             {
                 Dock = DockStyle.Bottom,
@@ -107,10 +112,10 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnLuu = new Button
             {
-                Text = "💾 Lưu loại phòng",
+                Text = "Lưu loại phòng",
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                MinimumSize = new Size(150, 40),
+                MinimumSize = new Size(155, 40),
                 Padding = new Padding(10, 0, 10, 0),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = UITheme.PrimaryOrange,
@@ -125,10 +130,10 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnHuy = new Button
             {
-                Text = "✕ Đóng",
+                Text = "Đóng",
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                MinimumSize = new Size(95, 40),
+                MinimumSize = new Size(98, 40),
                 Padding = new Padding(10, 0, 10, 0),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.White,
@@ -140,6 +145,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnHuy.FlatAppearance.BorderColor = UITheme.BorderColor;
             btnHuy.Click += (_, __) => Close();
+            SvgIconHelper.SetButton(btnHuy, "x", null, 15, UITheme.TextMuted);
 
             var flowNut = new FlowLayoutPanel
             {
@@ -155,7 +161,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             flowNut.Controls.Add(btnLuu);
             pnlFooter.Controls.Add(flowNut);
 
-            // ===== Body =====
+            // Phần thân biểu mẫu
             var pnlBody = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -213,7 +219,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             y += gap;
             var lblGoiY = new Label
             {
-                Text = "💡 Giá mới chỉ áp dụng cho các lượt đặt phòng tạo SAU này. " +
+                Text = "Giá mới chỉ áp dụng cho các lượt đặt phòng tạo SAU này. " +
                        "Các đơn đã đặt vẫn giữ nguyên giá lúc đặt.",
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Italic),
                 ForeColor = UITheme.TextMuted,
@@ -221,6 +227,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 MaximumSize = new Size(468, 0),
                 Location = new Point(28, y + 4)
             };
+            SvgIconHelper.SetLabel(lblGoiY, "lightbulb", null, 14, UITheme.PrimaryOrange);
             pnlBody.Controls.Add(lblGoiY);
 
             // Thứ tự Add: header, footer, rồi body. Body (Fill) phải được đưa lên TRÊN CÙNG
@@ -263,7 +270,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             return pnl;
         }
 
-        // ================= DỮ LIỆU =================
+        // DỮ LIỆU
 
         private void TaiThongTin()
         {

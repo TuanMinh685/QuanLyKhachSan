@@ -51,7 +51,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             BackColor = Color.White;
             Font = UITheme.MainFont;
 
-            // 1. Header
+            // 1. Tiêu đề
             pnlHeader = new Panel
             {
                 Dock = DockStyle.Top,
@@ -62,12 +62,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblTitle = new Label
             {
-                Text = "💳 LẬP HÓA ĐƠN & THANH TOÁN TRẢ PHÒNG",
+                Text = "LẬP HÓA ĐƠN & THANH TOÁN TRẢ PHÒNG",
                 Font = new Font("Segoe UI", 13F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(24, 14),
                 AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblTitle, "credit-card", null, 18, UITheme.PrimaryOrange);
 
             lblSubtitle = new Label
             {
@@ -90,7 +91,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlHeader.Controls.Add(pnlDivider);
             Controls.Add(pnlHeader);
 
-            // 2. Footer
+            // 2. Chân trang
             pnlFooter = new Panel
             {
                 Dock = DockStyle.Bottom,
@@ -106,8 +107,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnVNPAYQR = new Button
             {
-                Text = "⚡ VNPAY-QR",
-                Size = new Size(110, 40),
+                Text = "VNPAY-QR",
+                Size = new Size(112, 40),
                 Location = new Point(24, 14),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(0, 91, 170),
@@ -117,12 +118,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnVNPAYQR.FlatAppearance.BorderSize = 0;
             btnVNPAYQR.Click += btnVNPAYQR_Click;
+            SvgIconHelper.SetButton(btnVNPAYQR, "zap", null, 15, Color.White);
 
             btnMoMo = new Button
             {
-                Text = "🟣 MoMo",
-                Size = new Size(95, 40),
-                Location = new Point(135, 14),
+                Text = "MoMo",
+                Size = new Size(96, 40),
+                Location = new Point(142, 14),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(165, 0, 100),
                 ForeColor = Color.White,
@@ -131,12 +133,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnMoMo.FlatAppearance.BorderSize = 0;
             btnMoMo.Click += btnMoMo_Click;
+            SvgIconHelper.SetButton(btnMoMo, "wallet", null, 15, Color.White);
 
             btnApplePay = new Button
             {
-                Text = "🍎 Apple Pay",
-                Size = new Size(110, 40),
-                Location = new Point(236, 14),
+                Text = "Apple Pay",
+                Size = new Size(114, 40),
+                Location = new Point(244, 14),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(28, 28, 30),
                 ForeColor = Color.White,
@@ -145,12 +148,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnApplePay.FlatAppearance.BorderSize = 0;
             btnApplePay.Click += btnApplePay_Click;
+            SvgIconHelper.SetButton(btnApplePay, "smartphone", null, 15, Color.White);
 
             btnInHoaDon = new Button
             {
-                Text = "🖨️ In biên lai",
-                Size = new Size(110, 40),
-                Location = new Point(352, 14),
+                Text = "In biên lai",
+                Size = new Size(114, 40),
+                Location = new Point(364, 14),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.White,
                 ForeColor = UITheme.DarkNavy,
@@ -159,12 +163,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnInHoaDon.FlatAppearance.BorderColor = UITheme.BorderColor;
             btnInHoaDon.Click += btnInHoaDon_Click;
+            SvgIconHelper.SetButton(btnInHoaDon, "printer", null, 15, UITheme.DarkNavy);
 
             btnXacNhan = new Button
             {
-                Text = "💳 Xác nhận thu & Trả phòng",
-                Size = new Size(220, 40),
-                Location = new Point(pnlFooter.Width - 365, 14),
+                Text = "Xác nhận thu & Trả phòng",
+                Size = new Size(225, 40),
+                Location = new Point(pnlFooter.Width - 370, 14),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = UITheme.PrimaryOrange,
@@ -174,12 +179,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnXacNhan.FlatAppearance.BorderSize = 0;
             btnXacNhan.Click += btnXacNhan_Click;
+            SvgIconHelper.SetButton(btnXacNhan, "credit-card", null, 16, Color.White);
 
             btnHuy = new Button
             {
-                Text = "✕ Đóng",
-                Size = new Size(95, 40),
-                Location = new Point(pnlFooter.Width - 130, 14),
+                Text = "Đóng",
+                Size = new Size(98, 40),
+                Location = new Point(pnlFooter.Width - 132, 14),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.White,
@@ -189,6 +195,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnHuy.FlatAppearance.BorderColor = UITheme.BorderColor;
             btnHuy.Click += (_, __) => Close();
+            SvgIconHelper.SetButton(btnHuy, "x", null, 15, UITheme.TextMuted);
 
             pnlFooter.Controls.Add(btnVNPAYQR);
             pnlFooter.Controls.Add(btnMoMo);
@@ -198,7 +205,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlFooter.Controls.Add(btnHuy);
             Controls.Add(pnlFooter);
 
-            // 3. Body Content Panel
+            // 3. Khung nội dung chính
             Panel pnlBody = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -281,9 +288,10 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlTienDVWrap.Controls.Add(txtTienDV);
 
             // Dòng 3: Bảng dịch vụ phát sinh
-            lblDichVuSection = TaoNhan(pnlBody, "🛎️ THÊM DỊCH VỤ SỬ DỤNG (Ăn uống, giặt ủi, đưa đón...):", 24, 150);
+            lblDichVuSection = TaoNhan(pnlBody, "THÊM DỊCH VỤ SỬ DỤNG (Ăn uống, giặt ủi, đưa đón...):", 24, 150);
             lblDichVuSection.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             lblDichVuSection.ForeColor = UITheme.DarkNavy;
+            SvgIconHelper.SetLabel(lblDichVuSection, "bell", null, 15, UITheme.PrimaryOrange);
 
             var pnlDvWrap = TaoBox(pnlBody, 24, 174, 340, 36);
             cboDichVu = new ComboBox
@@ -298,8 +306,10 @@ namespace Quản_Lý_Khách_Sạn.Forms
             nudSoLuongDV = new NumericUpDown
             {
                 Location = new Point(374, 176),
-                Size = new Size(60, 32),
-                Minimum = 1,
+                Size = new Size(64, 32),
+                DecimalPlaces = 1,
+                Increment = 0.5M,
+                Minimum = 0.5M,
                 Maximum = 100,
                 Value = 1,
                 Font = new Font("Segoe UI", 10F),
@@ -309,9 +319,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnThemDV = new Button
             {
-                Text = "➕ Thêm DV",
+                Text = "Thêm DV",
                 Location = new Point(444, 174),
-                Size = new Size(110, 36),
+                Size = new Size(112, 36),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(241, 245, 249),
                 ForeColor = UITheme.DarkNavy,
@@ -320,6 +330,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnThemDV.FlatAppearance.BorderColor = UITheme.BorderColor;
             btnThemDV.Click += btnThemDV_Click;
+            SvgIconHelper.SetButton(btnThemDV, "plus", null, 14, UITheme.DarkNavy);
             pnlBody.Controls.Add(btnThemDV);
 
             // Grid chi tiết dịch vụ
@@ -344,18 +355,20 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             Label lblHintXoaDV = new Label
             {
-                Text = "💡 Nhấp đúp chuột vào 1 dòng dịch vụ trong bảng trên để hủy/xóa bớt",
+                Text = "Nhấp đúp chuột vào 1 dòng dịch vụ trong bảng trên để hủy/xóa bớt",
                 Font = new Font("Segoe UI", 8F, FontStyle.Italic),
                 ForeColor = UITheme.TextMuted,
                 Location = new Point(24, 352),
                 AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblHintXoaDV, "lightbulb", null, 13, UITheme.PrimaryOrange);
             pnlBody.Controls.Add(lblHintXoaDV);
 
             // Dòng 4: Voucher & PTTT
-            lblVoucherSection = TaoNhan(pnlBody, "🏷️ MÃ ƯU ĐÃI (VOUCHER):", 24, 380);
+            lblVoucherSection = TaoNhan(pnlBody, "MÃ ƯU ĐÃI (VOUCHER):", 24, 380);
             lblVoucherSection.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             lblVoucherSection.ForeColor = UITheme.DarkNavy;
+            SvgIconHelper.SetLabel(lblVoucherSection, "tag", null, 15, UITheme.PrimaryOrange);
 
             var pnlVoucherWrap = TaoBox(pnlBody, 24, 404, 210, 36);
             txtVoucherCode = new TextBox
@@ -370,9 +383,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnGoiYVoucher = new Button
             {
-                Text = "💡 Gợi ý",
+                Text = "Gợi ý",
                 Location = new Point(240, 404),
-                Size = new Size(80, 36),
+                Size = new Size(84, 36),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(254, 243, 199),
                 ForeColor = Color.FromArgb(180, 83, 9),
@@ -381,15 +394,16 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnGoiYVoucher.FlatAppearance.BorderColor = Color.FromArgb(253, 230, 138);
             btnGoiYVoucher.Click += btnGoiYVoucher_Click;
+            SvgIconHelper.SetButton(btnGoiYVoucher, "lightbulb", null, 14, Color.FromArgb(180, 83, 9));
             pnlBody.Controls.Add(btnGoiYVoucher);
 
             cmsVoucher = new ContextMenuStrip();
 
             btnApDungVoucher = new Button
             {
-                Text = "✓ Áp dụng",
-                Location = new Point(326, 404),
-                Size = new Size(95, 36),
+                Text = "Áp dụng",
+                Location = new Point(330, 404),
+                Size = new Size(98, 36),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(220, 252, 231),
                 ForeColor = Color.FromArgb(22, 163, 74),
@@ -398,6 +412,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnApDungVoucher.FlatAppearance.BorderColor = Color.FromArgb(187, 247, 208);
             btnApDungVoucher.Click += btnApDungVoucher_Click;
+            SvgIconHelper.SetButton(btnApDungVoucher, "check", null, 14, Color.FromArgb(22, 163, 74));
             pnlBody.Controls.Add(btnApDungVoucher);
 
             TaoNhan(pnlBody, "Tiền giảm voucher (- VNĐ)", 435, 380);
@@ -468,6 +483,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlBody.Controls.Add(pnlTongTienBox);
 
             Controls.Add(pnlBody);
+            pnlBody.BringToFront();
         }
 
         private static Label TaoNhan(Control parent, string text, int x, int y)
@@ -513,7 +529,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
         {
             try
             {
-                var list = ptttDAL.GetAll();
+                var list = ptttDAL.GetAll().FindAll(x => x.KichHoat);
                 cboPTTT.DataSource = list;
                 cboPTTT.DisplayMember = "TenPhuongThuc";
                 cboPTTT.ValueMember = "MaPhuongThuc";
@@ -614,12 +630,15 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     tongDV += Convert.ToDecimal(r["Thành Tiền"]);
                 }
                 txtTienDV.Text = tongDV.ToString("N0");
+                CapNhatLaiGiamGiaVoucherNeuCo();
             }
             else
             {
                 txtTienPhong.Text = "0";
                 txtTienCoc.Text = "0";
                 txtTienDV.Text = "0";
+                maVoucherDaApDung = null;
+                txtTienGiamGia.Text = "0";
                 dtChiTietTam.Clear();
                 btnXacNhan.Enabled = false;
             }
@@ -662,6 +681,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 tongDV += Convert.ToDecimal(r["Thành Tiền"]);
             }
             txtTienDV.Text = tongDV.ToString("N0");
+            CapNhatLaiGiamGiaVoucherNeuCo();
             TinhTongTienTuDong();
         }
 
@@ -676,8 +696,25 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     tongDV += Convert.ToDecimal(r["Thành Tiền"]);
                 }
                 txtTienDV.Text = tongDV.ToString("N0");
+                CapNhatLaiGiamGiaVoucherNeuCo();
                 TinhTongTienTuDong();
             }
+        }
+
+        private void CapNhatLaiGiamGiaVoucherNeuCo()
+        {
+            if (!maVoucherDaApDung.HasValue) return;
+            var v = voucherBLL.LayDanhSachVoucher().Find(x => x.MaVoucher == maVoucherDaApDung.Value);
+            if (v == null) return;
+            decimal tongTruocGiam = ParseMoney(txtTienPhong.Text) + ParseMoney(txtTienDV.Text);
+            if (v.DonToiThieu > 0 && tongTruocGiam < v.DonToiThieu)
+            {
+                maVoucherDaApDung = null;
+                txtTienGiamGia.Text = "0";
+                return;
+            }
+            decimal giamGia = Math.Round(hoaDonBLL.TinhGiamGiaVoucher(v, tongTruocGiam), 0);
+            txtTienGiamGia.Text = giamGia.ToString("N0");
         }
 
         private void btnGoiYVoucher_Click(object sender, EventArgs e)
@@ -686,7 +723,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             try
             {
                 var vouchers = voucherBLL.LayDanhSachVoucher();
-                var activeVouchers = vouchers.FindAll(v => v.TrangThai && DateTime.Now.Date <= v.NgayHetHan.Date && DateTime.Now.Date >= v.NgayBatDau.Date);
+                var activeVouchers = vouchers.FindAll(v => v.TrangThai && v.SoLuong > 0 && DateTime.Now.Date <= v.NgayHetHan.Date && DateTime.Now.Date >= v.NgayBatDau.Date);
 
                 if (activeVouchers.Count == 0)
                 {
@@ -694,7 +731,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 }
                 else
                 {
-                    decimal tienPhong = ParseMoney(txtTienPhong.Text);
+                    decimal tongTruocGiam = ParseMoney(txtTienPhong.Text) + ParseMoney(txtTienDV.Text);
                     foreach (var v in activeVouchers)
                     {
                         string giamStr = v.LoaiGiam == "PhanTram" ? $"Giảm {v.GiaTri}%" : $"Giảm {v.GiaTri:N0} đ";
@@ -703,10 +740,10 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
                         var item = new ToolStripMenuItem(itemText);
                         item.Font = new Font("Segoe UI", 9.5F);
-                        if (v.DonToiThieu > 0 && tienPhong < v.DonToiThieu)
+                        if (v.DonToiThieu > 0 && tongTruocGiam < v.DonToiThieu)
                         {
                             item.ForeColor = Color.Gray;
-                            item.ToolTipText = $"Cần tối thiểu {v.DonToiThieu:N0} đ tiền phòng";
+                            item.ToolTipText = $"Cần tối thiểu {v.DonToiThieu:N0} đ tổng tiền phòng & dịch vụ";
                         }
                         else
                         {
@@ -745,20 +782,20 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 MessageBox.Show("Mã Voucher không tồn tại!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            if (!v.TrangThai || DateTime.Now.Date < v.NgayBatDau.Date || DateTime.Now.Date > v.NgayHetHan.Date)
+            if (!v.TrangThai || v.SoLuong <= 0 || DateTime.Now.Date < v.NgayBatDau.Date || DateTime.Now.Date > v.NgayHetHan.Date)
             {
-                MessageBox.Show("Mã Voucher đã hết hạn hoặc tạm khóa!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Mã Voucher đã hết hạn, hết lượt hoặc tạm khóa!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            decimal tienPhong = ParseMoney(txtTienPhong.Text);
-            if (v.DonToiThieu > 0 && tienPhong < v.DonToiThieu)
+            decimal tongTruocGiam = ParseMoney(txtTienPhong.Text) + ParseMoney(txtTienDV.Text);
+            if (v.DonToiThieu > 0 && tongTruocGiam < v.DonToiThieu)
             {
-                MessageBox.Show($"Tiền phòng chưa đạt đơn tối thiểu ({v.DonToiThieu:N0} đ)!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show($"Tổng tiền phòng & dịch vụ chưa đạt đơn tối thiểu ({v.DonToiThieu:N0} đ)!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            decimal giamGia = hoaDonBLL.TinhGiamGiaVoucher(v, tienPhong);
+            decimal giamGia = Math.Round(hoaDonBLL.TinhGiamGiaVoucher(v, tongTruocGiam), 0);
             maVoucherDaApDung = v.MaVoucher;
             txtTienGiamGia.Text = giamGia.ToString("N0");
             TinhTongTienTuDong();
@@ -788,6 +825,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
         {
             if (cboPTTT.SelectedItem is PhuongThucThanhToanModel model)
             {
+                if (!string.IsNullOrWhiteSpace(model.MaPTTT))
+                    return model.MaPTTT.Trim().ToUpperInvariant() == "PT7" ? "POS" : model.MaPTTT.Trim().ToUpperInvariant();
                 string ten = (model.TenPhuongThuc ?? "").ToLower();
                 if (ten.Contains("momo")) return "MOMO";
                 if (ten.Contains("apple pay") || ten.Contains("contactless")) return "APPLEPAY";
@@ -799,6 +838,19 @@ namespace Quản_Lý_Khách_Sạn.Forms
             return "TM";
         }
 
+        private void ChonPhuongThucTheoMa(string ma)
+        {
+            for (int i = 0; i < cboPTTT.Items.Count; i++)
+            {
+                if (cboPTTT.Items[i] is PhuongThucThanhToanModel m &&
+                    string.Equals(m.MaPTTT?.Trim(), ma, StringComparison.OrdinalIgnoreCase))
+                {
+                    cboPTTT.SelectedIndex = i;
+                    return;
+                }
+            }
+        }
+
         private void btnVNPAYQR_Click(object sender, EventArgs e)
         {
             decimal canThu = Math.Max(0, ParseMoney(txtTienPhong.Text) + ParseMoney(txtTienDV.Text) - ParseMoney(txtTienGiamGia.Text) - ParseMoney(txtTienCoc.Text));
@@ -807,8 +859,10 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 MessageBox.Show("Số tiền cần thu bằng 0 đ, không cần mở cổng VNPAY-QR.", "Thông báo");
                 return;
             }
+            ChonPhuongThucTheoMa("VNPAY");
             using var qr = new frmVNPAYQR(txtMaHD.Text, canThu, $"THANH TOAN {txtMaHD.Text}");
-            qr.ShowDialog(this);
+            if (qr.ShowDialog(this) == DialogResult.OK)
+                MessageBox.Show("Đã chọn phương thức VNPAY-QR. Nhấn 'Xác nhận' để lưu hóa đơn.", "Thông báo");
         }
 
         private void btnMoMo_Click(object sender, EventArgs e)
@@ -819,8 +873,10 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 MessageBox.Show("Số tiền cần thu bằng 0 đ, không cần quét mã MoMo.", "Thông báo");
                 return;
             }
+            ChonPhuongThucTheoMa("MOMO");
             using var mm = new frmMoMoQR(txtMaHD.Text, canThu, $"THANH TOAN {txtMaHD.Text}");
-            mm.ShowDialog(this);
+            if (mm.ShowDialog(this) == DialogResult.OK)
+                MessageBox.Show("Đã chọn phương thức Ví MoMo. Nhấn 'Xác nhận' để lưu hóa đơn.", "Thông báo");
         }
 
         private void btnApplePay_Click(object sender, EventArgs e)
@@ -831,17 +887,19 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 MessageBox.Show("Số tiền cần thu bằng 0 đ, không cần chạm POS Apple Pay.", "Thông báo");
                 return;
             }
+            ChonPhuongThucTheoMa("APPLEPAY");
             using var ap = new frmApplePayModal(txtMaHD.Text, canThu, $"THANH TOAN {txtMaHD.Text}");
-            ap.ShowDialog(this);
+            if (ap.ShowDialog(this) == DialogResult.OK)
+                MessageBox.Show("Đã chọn phương thức Apple Pay. Nhấn 'Xác nhận' để lưu hóa đơn.", "Thông báo");
         }
 
         private void btnInHoaDon_Click(object sender, EventArgs e)
         {
             try
             {
-                PrintDocument pd = new PrintDocument();
+                using PrintDocument pd = new PrintDocument();
                 pd.PrintPage += InBienLai_PrintPage;
-                PrintPreviewDialog dlg = new PrintPreviewDialog { Document = pd, Width = 800, Height = 600 };
+                using PrintPreviewDialog dlg = new PrintPreviewDialog { Document = pd, Width = 800, Height = 600 };
                 dlg.ShowDialog(this);
             }
             catch (Exception ex)
@@ -853,19 +911,21 @@ namespace Quản_Lý_Khách_Sạn.Forms
         private void InBienLai_PrintPage(object sender, PrintPageEventArgs e)
         {
             Graphics g = e.Graphics;
-            Font fTitle = new Font("Segoe UI", 16F, FontStyle.Bold);
-            Font fSub = new Font("Segoe UI", 9F, FontStyle.Regular);
-            Font fBold = new Font("Segoe UI", 10F, FontStyle.Bold);
-            Font fRegular = new Font("Segoe UI", 10F, FontStyle.Regular);
+            using Font fTitle = new Font("Segoe UI", 16F, FontStyle.Bold);
+            using Font fSub = new Font("Segoe UI", 9F, FontStyle.Regular);
+            using Font fBold = new Font("Segoe UI", 10F, FontStyle.Bold);
+            using Font fRegular = new Font("Segoe UI", 10F, FontStyle.Regular);
+            using Font fTotal = new Font("Segoe UI", 12F, FontStyle.Bold);
+            using Font fItalic = new Font("Segoe UI", 10F, FontStyle.Italic);
 
             int x = 50;
             int y = 40;
 
-            g.DrawString("KHÁCH SẠN AN NHIÊN", fTitle, Brushes.Black, x, y);
+            g.DrawString("AN NHIÊN HOTEL", fTitle, Brushes.Black, x, y);
             y += 30;
-            g.DrawString("Địa chỉ: 123 Đường Du Lịch, Thành phố Biển", fSub, Brushes.Gray, x, y);
+            g.DrawString("Địa chỉ: 615 Âu Cơ, Phường Tân Phú, TP. Hồ Chí Minh", fSub, Brushes.Gray, x, y);
             y += 20;
-            g.DrawString("Hotline: 0901.234.567 | Hóa đơn thanh toán trả phòng", fSub, Brushes.Gray, x, y);
+            g.DrawString("Hotline: 028 3849 5555 | Hóa đơn quyết toán trả phòng", fSub, Brushes.Gray, x, y);
             y += 35;
             g.DrawLine(Pens.Black, x, y, 700, y);
             y += 15;
@@ -877,7 +937,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             if (cboDatPhong.SelectedItem is ThongTinDatPhongThanhToan dp)
             {
                 g.DrawString($"Khách hàng: {dp.TenKhachHang}", fRegular, Brushes.Black, x, y);
-                g.DrawString($"Phòng: {dp.SoPhong} ({dp.MaDat})", fRegular, Brushes.Black, 400, y);
+                g.DrawString($"Phòng: {dp.SoPhong} ({dp.MaHienThi})", fRegular, Brushes.Black, 400, y);
                 y += 25;
             }
 
@@ -896,7 +956,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             foreach (DataRow r in dtChiTietTam.Rows)
             {
                 g.DrawString(r["Tên Dịch Vụ"].ToString(), fRegular, Brushes.Black, x, y);
-                g.DrawString(r["SL"].ToString(), fRegular, Brushes.Black, 380, y);
+                g.DrawString(Convert.ToDecimal(r["SL"]).ToString("0.##"), fRegular, Brushes.Black, 380, y);
                 g.DrawString(Convert.ToDecimal(r["Đơn Giá"]).ToString("N0"), fRegular, Brushes.Black, 460, y);
                 g.DrawString(Convert.ToDecimal(r["Thành Tiền"]).ToString("N0"), fRegular, Brushes.Black, 580, y);
                 y += 20;
@@ -906,14 +966,23 @@ namespace Quản_Lý_Khách_Sạn.Forms
             g.DrawLine(Pens.Black, x, y, 700, y);
             y += 15;
 
+            decimal tienPhong = ParseMoney(txtTienPhong.Text);
+            decimal tienDV = ParseMoney(txtTienDV.Text);
+            decimal tienCoc = ParseMoney(txtTienCoc.Text);
+            decimal tienGiam = ParseMoney(txtTienGiamGia.Text);
+            decimal chenhLech = tienPhong + tienDV - tienGiam - tienCoc;
+
             g.DrawString($"Tiền thuê phòng: {txtTienPhong.Text} đ", fRegular, Brushes.Black, 400, y); y += 22;
             g.DrawString($"Tiền dịch vụ: +{txtTienDV.Text} đ", fRegular, Brushes.Black, 400, y); y += 22;
             g.DrawString($"Tiền đặt cọc: -{txtTienCoc.Text} đ", fRegular, Brushes.Black, 400, y); y += 22;
             g.DrawString($"Giảm giá voucher: -{txtTienGiamGia.Text} đ", fRegular, Brushes.Black, 400, y); y += 25;
 
-            g.DrawString($"THỰC THU: {lblTongTienHienThi.Text}", new Font("Segoe UI", 12F, FontStyle.Bold), Brushes.DarkOrange, 400, y);
+            string dongKet = chenhLech < 0
+                ? $"HOÀN CỌC DƯ: {(-chenhLech):N0} đ"
+                : $"THỰC THU TẠI QUẦY: {chenhLech:N0} đ";
+            g.DrawString(dongKet, fTotal, Brushes.DarkOrange, 400, y);
             y += 40;
-            g.DrawString("Cảm ơn Quý khách & Hẹn gặp lại!", new Font("Segoe UI", 10F, FontStyle.Italic), Brushes.Black, 250, y);
+            g.DrawString("Cảm ơn Quý khách & Hẹn gặp lại!", fItalic, Brushes.Black, 250, y);
         }
 
         private void btnXacNhan_Click(object sender, EventArgs e)
@@ -970,7 +1039,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     if (pos.ShowDialog(this) != DialogResult.OK) return;
                 }
                 if (!hoaDonBLL.ThanhToanVaTraPhong(hd, dp.MaDatPhong.ToString(), chiTiet, Session.MaNhanVien)) return;
-                // Lượt sử dụng Voucher, phiếu thu/hoàn và các dòng dịch vụ đã được xử lý đồng bộ trong cùng giao dịch ACID.
+                // Voucher, phiếu thu/hoàn và chi tiết dịch vụ đã được cập nhật trong cùng transaction.
                 MessageBox.Show($"Thanh toán hóa đơn [{hd.MaHoaDon}] thành công! Thực thu: {hd.TongTien:N0} đ" +
                     (hoanDu > 0 ? $"\nĐã hoàn cọc dư: {hoanDu:N0} đ" : ""), "Thành công");
                 DialogResult = DialogResult.OK;

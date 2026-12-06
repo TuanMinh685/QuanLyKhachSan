@@ -32,7 +32,7 @@ namespace Quản_Lý_Khách_Sạn.BLL
             return LeTanLuuTruDAL.TimDatPhong(TrangThaiCanCo(thaoTac), (tuKhoa ?? "").Trim());
         }
 
-        // ---------------- Nhận phòng ----------------
+        // Nhận phòng
         public static void NhanPhong(int maDatPhong)
         {
             DataRow r = LayDonDungTrangThai(maDatPhong, DaDat, "nhận phòng");
@@ -62,7 +62,7 @@ namespace Quản_Lý_Khách_Sạn.BLL
                     "Đơn vừa được người khác thay đổi hoặc phòng vừa có khách. Vui lòng mở lại danh sách.");
         }
 
-        // ---------------- Trả phòng ----------------
+        // Trả phòng
         public static void TraPhong(int maDatPhong)
         {
             LayDonDungTrangThai(maDatPhong, DangO, "trả phòng");
@@ -72,7 +72,7 @@ namespace Quản_Lý_Khách_Sạn.BLL
             // Việc lập hóa đơn thanh toán khi trả phòng thuộc luồng Hóa đơn của nhóm
         }
 
-        // ---------------- Hủy phòng ----------------
+        // Hủy phòng
         public static void KiemTraHoanCoc(decimal tienHoan, decimal tienCoc)
         {
             if (tienHoan < 0 || tienHoan > tienCoc || tienHoan != decimal.Truncate(tienHoan))
@@ -101,7 +101,7 @@ namespace Quản_Lý_Khách_Sạn.BLL
                 throw new NghiepVuException("Đơn vừa được người khác thay đổi. Vui lòng mở lại danh sách.");
         }
 
-        // ---------------- Dùng chung ----------------
+        // Dùng chung
         // Lấy đơn và bảo đảm nó đang ở đúng trạng thái cần cho thao tác
         private static DataRow LayDonDungTrangThai(int maDatPhong, string trangThaiCan, string tenViec)
         {

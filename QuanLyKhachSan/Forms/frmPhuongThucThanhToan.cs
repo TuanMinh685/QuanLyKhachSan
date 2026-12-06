@@ -14,7 +14,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
         private List<PhuongThucThanhToanModel> danhSachGoc = new List<PhuongThucThanhToanModel>();
         private int? maDangChon = null;
 
-        // Controls giao diện nâng cấp hiện đại
+        // Các control giao diện bổ sung
         private Panel pnlHeaderLeft;
         private Label lblTitleLeft;
         private Label lblSubtitleLeft;
@@ -32,7 +32,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
         private void KhoiTaoGiaoDienNangCao()
         {
-            // 1. Tạo Header và Thẻ thống kê (Stats Pills) ở bên trái
+            // 1. Tiêu đề và các thẻ thống kê
             pnlHeaderLeft = new Panel
             {
                 Dock = DockStyle.Top,
@@ -42,12 +42,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblTitleLeft = new Label
             {
-                Text = "💳 PHƯƠNG THỨC THANH TOÁN",
+                Text = "PHƯƠNG THỨC THANH TOÁN",
                 Font = new Font("Segoe UI", 12.5f, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(0, 0),
                 AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblTitleLeft, "credit-card", null, 18, UITheme.PrimaryOrange);
+            SvgIconHelper.SetLabel(lblIconSearch, "search", "", 16, Color.FromArgb(148, 163, 184));
 
             lblSubtitleLeft = new Label
             {
@@ -69,8 +71,11 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
 
             lblPillTotal = TaoTheThongKe("Tổng: 0 kênh", Color.FromArgb(241, 245, 249), UITheme.DarkNavy);
-            lblPillActive = TaoTheThongKe("🟢 Hoạt động: 0", Color.FromArgb(220, 252, 231), Color.FromArgb(22, 163, 74));
-            lblPillInactive = TaoTheThongKe("🔴 Tạm khóa: 0", Color.FromArgb(254, 226, 226), Color.FromArgb(220, 38, 38));
+            lblPillActive = TaoTheThongKe("Hoạt động: 0", Color.FromArgb(220, 252, 231), Color.FromArgb(22, 163, 74));
+            lblPillInactive = TaoTheThongKe("Tạm khóa: 0", Color.FromArgb(254, 226, 226), Color.FromArgb(220, 38, 38));
+            SvgIconHelper.SetLabel(lblPillTotal, "credit-card", null, 14, UITheme.DarkNavy);
+            SvgIconHelper.SetLabel(lblPillActive, "check-circle", null, 14, Color.FromArgb(22, 163, 74));
+            SvgIconHelper.SetLabel(lblPillInactive, "x-circle", null, 14, Color.FromArgb(220, 38, 38));
 
             pnlStatsPills.Controls.Add(lblPillTotal);
             pnlStatsPills.Controls.Add(lblPillActive);
@@ -82,7 +87,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             cardLeft.Controls.Add(pnlHeaderLeft);
 
-            // 1. Ẩn cardRight để cardLeft hiển thị toàn màn hình 100%
+            // 1. Ẩn cardRight để cardLeft mở rộng toàn bộ chiều ngang
             tblLayout.ColumnStyles[0].SizeType = SizeType.Percent;
             tblLayout.ColumnStyles[0].Width = 100F;
             tblLayout.ColumnStyles[1].SizeType = SizeType.Absolute;
@@ -90,29 +95,29 @@ namespace Quản_Lý_Khách_Sạn.Forms
             cardRight.Visible = false;
             cardLeft.Margin = new Padding(0);
 
-            // 2. Nâng cấp Toolbar trên cardLeft
+            // 2. Bố trí lại thanh công cụ trên cardLeft
             pnlSearch.Location = new Point(20, 108);
             pnlSearch.Height = 44;
             pnlSearch.Width = cardLeft.ClientSize.Width - 530;
             pnlSearch.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
             btnLuu.Parent = cardLeft;
-            btnLuu.Text = "➕ Thêm phương thức";
-            btnLuu.Size = new Size(170, 40);
-            btnLuu.Location = new Point(cardLeft.ClientSize.Width - 190, 108);
+            btnLuu.Size = new Size(172, 40);
+            btnLuu.Location = new Point(cardLeft.ClientSize.Width - 192, 108);
             btnLuu.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnLuu.BackColor = UITheme.PrimaryOrange;
             btnLuu.ForeColor = Color.White;
             btnLuu.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            SvgIconHelper.SetButton(btnLuu, "plus", "Thêm phương thức", 15, Color.White);
             btnLuu.BringToFront();
             btnLuu.Click -= btnLuu_Click;
             btnLuu.Click += (_, __) => MoModalThem();
 
             Button btnSuaPT = new Button
             {
-                Text = "✏️ Chỉnh sửa",
-                Size = new Size(115, 40),
-                Location = new Point(cardLeft.ClientSize.Width - 313, 108),
+                Text = "Chỉnh sửa",
+                Size = new Size(120, 40),
+                Location = new Point(cardLeft.ClientSize.Width - 320, 108),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = UITheme.PrimaryBlue,
@@ -123,27 +128,29 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnSuaPT.FlatAppearance.BorderSize = 0;
             btnSuaPT.Click += (_, __) => MoModalSua();
             btnSuaPT.Parent = cardLeft;
+            SvgIconHelper.SetButton(btnSuaPT, "edit", null, 15, Color.White);
             btnSuaPT.BringToFront();
 
             btnXoa.Parent = cardLeft;
-            btnXoa.Text = "🗑 Xóa";
-            btnXoa.Size = new Size(90, 40);
-            btnXoa.Location = new Point(cardLeft.ClientSize.Width - 411, 108);
+            btnXoa.Size = new Size(92, 40);
+            btnXoa.Location = new Point(cardLeft.ClientSize.Width - 420, 108);
             btnXoa.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnXoa.BackColor = Color.FromArgb(254, 242, 242);
             btnXoa.ForeColor = Color.FromArgb(220, 38, 38);
+            SvgIconHelper.SetButton(btnXoa, "trash", "Xóa", 15, Color.FromArgb(220, 38, 38));
             btnXoa.BringToFront();
 
             btnLamMoi.Parent = cardLeft;
-            btnLamMoi.Text = "🔄 Làm mới";
-            btnLamMoi.Size = new Size(95, 40);
-            btnLamMoi.Location = new Point(cardLeft.ClientSize.Width - 514, 108);
+            btnLamMoi.Size = new Size(102, 40);
+            btnLamMoi.Location = new Point(cardLeft.ClientSize.Width - 530, 108);
             btnLamMoi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnLamMoi.BackColor = Color.FromArgb(248, 250, 252);
             btnLamMoi.ForeColor = UITheme.TextMain;
+            SvgIconHelper.SetButton(btnLamMoi, "refresh", "Làm mới", 15, UITheme.TextMain);
             btnLamMoi.BringToFront();
 
             pnlGridWrapper.Location = new Point(20, 164);
+            pnlGridWrapper.Size = new Size(Math.Max(200, cardLeft.ClientSize.Width - 40), Math.Max(150, cardLeft.ClientSize.Height - 184));
             pnlGridWrapper.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
 
             cardLeft.Resize += (s, e) =>
@@ -152,7 +159,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 pnlSearch.Width = cardLeft.ClientSize.Width - 530;
             };
 
-            dgvPTTT.CellDoubleClick += (_, __) => MoModalSua();
+            dgvPTTT.CellDoubleClick += (_, e) => { if (e.RowIndex >= 0) MoModalSua(); };
             dgvPTTT.CellFormatting += DgvPTTT_CellFormatting;
         }
 
@@ -223,8 +230,25 @@ namespace Quản_Lý_Khách_Sạn.Forms
         private void frmPhuongThucThanhToan_Load(object sender, EventArgs e)
         {
             UITheme.StyleModernGrid(dgvPTTT);
+            dgvPTTT.CellPainting -= DgvPTTT_CellPainting;
+            dgvPTTT.CellPainting += DgvPTTT_CellPainting;
             TaiDanhSach();
             LamMoi();
+        }
+
+        private void DgvPTTT_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            if (dgvPTTT.Columns[e.ColumnIndex].Name == "TrangThaiHienThi" && e.Value != null)
+            {
+                string txt = e.Value.ToString();
+                bool active = txt.Contains("hoạt động");
+                SvgIconHelper.PaintGridIconCell(
+                    e,
+                    active ? "check-circle" : "x-circle",
+                    active ? Color.FromArgb(22, 163, 74) : Color.FromArgb(220, 38, 38),
+                    txt, 14);
+            }
         }
 
         private void DrawFigmaCard(object sender, PaintEventArgs e) => UITheme.DrawCard(sender, e);
@@ -259,8 +283,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
             int inactive = total - active;
 
             lblPillTotal.Text = $"Tổng số: {total} kênh";
-            lblPillActive.Text = $"🟢 Hoạt động: {active}";
-            lblPillInactive.Text = $"🔴 Tạm khóa: {inactive}";
+            lblPillActive.Text = $"Hoạt động: {active}";
+            lblPillInactive.Text = $"Tạm khóa: {inactive}";
         }
 
         private void HienThiLenBang(List<PhuongThucThanhToanModel> ds)
@@ -275,6 +299,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 dgvPTTT.Columns["MaPhuongThuc"].DefaultCellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
                 dgvPTTT.Columns["MaPhuongThuc"].DefaultCellStyle.ForeColor = UITheme.DarkNavy;
                 dgvPTTT.Columns["MaPhuongThuc"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            }
+            if (dgvPTTT.Columns["MaPTTT"] != null)
+            {
+                dgvPTTT.Columns["MaPTTT"].HeaderText = "MÃ HỆ THỐNG";
+                dgvPTTT.Columns["MaPTTT"].FillWeight = 65;
+                dgvPTTT.Columns["MaPTTT"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                dgvPTTT.Columns["MaPTTT"].DefaultCellStyle.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
             }
             if (dgvPTTT.Columns["TenPhuongThuc"] != null)
             {
@@ -326,9 +357,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
             txtMoTa.Text = item.MoTa;
             chkKichHoat.Checked = item.KichHoat;
 
-            lblRightTitle.Text = "✏️ Cập nhật: " + item.TenPhuongThuc;
+            SvgIconHelper.SetLabel(lblRightTitle, "edit", "Cập nhật: " + item.TenPhuongThuc, 16, UITheme.PrimaryBlue);
             lblRightSubtitle.Text = "Đang chỉnh sửa kênh thanh toán đã chọn";
-            btnLuu.Text = "💾 Cập nhật";
             btnXoa.Enabled = true;
         }
 
@@ -380,7 +410,11 @@ namespace Quản_Lý_Khách_Sạn.Forms
             }
         }
 
-        private void btnLamMoi_Click(object sender, EventArgs e) => LamMoi();
+        private void btnLamMoi_Click(object sender, EventArgs e)
+        {
+            TaiDanhSach();
+            LamMoi();
+        }
 
         private void LamMoi()
         {
@@ -390,9 +424,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
             txtMoTa.Clear();
             chkKichHoat.Checked = true;
 
-            lblRightTitle.Text = "✨ Thêm mới phương thức";
+            SvgIconHelper.SetLabel(lblRightTitle, "sparkles", "Thêm mới phương thức", 16, UITheme.PrimaryOrange);
             lblRightSubtitle.Text = "Cấu hình kênh thanh toán tiền mặt, chuyển khoản, POS...";
-            btnLuu.Text = "💾 Lưu phương thức";
+            SvgIconHelper.SetButton(btnLuu, "plus", "Thêm phương thức", 15, Color.White);
             btnXoa.Enabled = false;
 
             txtTimKiem.Clear();

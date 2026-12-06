@@ -33,11 +33,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
             GanSuKien();
         }
 
-        // =====================================================================
         // GẮN SỰ KIỆN BẰNG CODE
         // Mỗi sự kiện gỡ (-=) rồi gắn (+=): nếu Designer đã gắn sẵn (do bấm đôi)
         // thì không bị chạy 2 lần; nếu chưa gắn thì vẫn hoạt động.
-        // =====================================================================
         private void GanSuKien()
         {
             Load -= ucDatPhong_Load; Load += ucDatPhong_Load;
@@ -59,9 +57,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             cboLoaiPhong.SelectedIndexChanged -= DieuKienTimThayDoi; cboLoaiPhong.SelectedIndexChanged += DieuKienTimThayDoi;
         }
 
-        // =====================================================================
         // KHỞI TẠO
-        // =====================================================================
         private void ucDatPhong_Load(object sender, EventArgs e)
         {
             // Designer của form khác cũng chạy Load khi hiển thị control lúc thiết kế
@@ -149,9 +145,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             dgvPhong.Columns.Add(c);
         }
 
-        // =====================================================================
         // TÌM PHÒNG TRỐNG
-        // =====================================================================
         private void btnTimPhong_Click(object sender, EventArgs e)
         {
             TimPhong();
@@ -223,9 +217,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             CapNhatTomTat();
         }
 
-        // =====================================================================
         // TÓM TẮT CHI PHÍ
-        // =====================================================================
         private void dgvPhong_SelectionChanged(object sender, EventArgs e)
         {
             CapNhatTomTat();
@@ -255,8 +247,10 @@ namespace Quản_Lý_Khách_Sạn.Forms
             }
 
             // Công thức tính tiền nằm ở BLL, giao diện chỉ hiển thị
+            int nguoiLon = Math.Max(1, SoDauTien(cboNguoiLon.Text));
+            int treEm = Math.Max(0, SoDauTien(cboTreEm.Text));
             ChiPhiDatPhong cp = LeTanDatPhongBLL.TinhChiPhi(
-                Convert.ToDecimal(r["GiaMotDem"]), dtpNgayNhan.Value, dtpNgayTra.Value);
+                Convert.ToDecimal(r["GiaMotDem"]), dtpNgayNhan.Value, dtpNgayTra.Value, nguoiLon, treEm);
 
             lblDongPhong.Text = $"Phòng {r["TenLoai"]} {r["SoPhong"]}";
             lblTienPhong.Text = $"{Tien(cp.GiaMotDem)} × {cp.SoDem}";
@@ -277,7 +271,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
         {
             var r = LayPhongDangChon();
             if (r == null) return;
-            var cp = LeTanDatPhongBLL.TinhChiPhi(Convert.ToDecimal(r["GiaMotDem"]), dtpNgayNhan.Value, dtpNgayTra.Value);
+            int nguoiLon = Math.Max(1, SoDauTien(cboNguoiLon.Text));
+            int treEm = Math.Max(0, SoDauTien(cboTreEm.Text));
+            var cp = LeTanDatPhongBLL.TinhChiPhi(Convert.ToDecimal(r["GiaMotDem"]), dtpNgayNhan.Value, dtpNgayTra.Value, nguoiLon, treEm);
             try
             {
                 decimal coc = LeTanDatPhongBLL.DocTienCoc(txtTienCoc.Text);
@@ -292,9 +288,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             }
         }
 
-        // =====================================================================
         // CHỌN KHÁCH
-        // =====================================================================
         private void btnDoiKhach_Click(object sender, EventArgs e)
         {
             using (var f = new frmChonKhach())
@@ -317,9 +311,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             lblAvatar.Text = "?";
         }
 
-        // =====================================================================
         // ĐẶT PHÒNG
-        // =====================================================================
         private void btnDatPhong_Click(object sender, EventArgs e)
         {
             DataRowView r = LayPhongDangChon();
@@ -341,7 +333,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             int maPhong = Convert.ToInt32(r["MaPhong"]);
 
             ChiPhiDatPhong cp = LeTanDatPhongBLL.TinhChiPhi(
-                Convert.ToDecimal(r["GiaMotDem"]), nhan, tra);
+                Convert.ToDecimal(r["GiaMotDem"]), nhan, tra, nguoiLon, treEm);
 
             decimal tienCoc;
             try
@@ -395,10 +387,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
             finally { btnDatPhong.Enabled = true; }
         }
 
-        // =====================================================================
         // NHẬN / TRẢ / HỦY PHÒNG (chức năng 4, phần B)
         // Cả 3 nút dùng chung một quy trình: chọn đơn -> xác nhận -> gọi BLL -> làm mới.
-        // =====================================================================
         private void btnNhanPhong_Click(object sender, EventArgs e) { XuLyLuuTru(ThaoTacDatPhong.NhanPhong); }
         private void btnTraPhong_Click(object sender, EventArgs e) { XuLyLuuTru(ThaoTacDatPhong.TraPhong); }
         private void btnHuyPhong_Click(object sender, EventArgs e) { XuLyLuuTru(ThaoTacDatPhong.HuyPhong); }
@@ -419,6 +409,16 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 soPhong = f.SoPhong;
                 lyDo = f.LyDo;
                 tienCoc = f.TienCoc;
+            }
+
+            if (thaoTac == ThaoTacDatPhong.TraPhong)
+            {
+                using var fTT = new frmThanhToanModal(maDat);
+                if (fTT.ShowDialog(this) == DialogResult.OK)
+                {
+                    if (dgvPhong.DataSource != null) TimPhong();
+                }
+                return;
             }
 
             if (thaoTac == ThaoTacDatPhong.HuyPhong)
@@ -468,14 +468,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             }
         }
 
-        // Hàm trống: giữ lại phòng khi Designer đã tham chiếu (do lỡ bấm đôi vào lưới)
-        private void dgvPhong_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-        }
-
-        // =====================================================================
         // PHÍM TẮT F4 / F5 / F6
-        // =====================================================================
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if (keyData == Keys.F4) { btnDatPhong.PerformClick(); return true; }
@@ -484,9 +477,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
-        // =====================================================================
         // HÀM TIỆN ÍCH
-        // =====================================================================
         private static string Tien(decimal v)
         {
             return v.ToString("#,##0", Vi) + " đ";       // 1450000 -> "1.450.000 đ"

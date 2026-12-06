@@ -29,11 +29,11 @@ namespace Quản_Lý_Khách_Sạn.Forms
             KeyPreview = true;
             KeyDown += frmKhoaManHinhModal_KeyDown;
 
-            // Timer cho rate-limiting
+            // Bộ đếm thời gian khóa tạm khi nhập sai nhiều lần
             tmrKhoa = new System.Windows.Forms.Timer { Interval = 1000 };
             tmrKhoa.Tick += TmrKhoa_Tick;
 
-            // Card trung tâm
+            // Khung trung tâm
             pnlCard = new Panel
             {
                 Size = new Size(460, 540),
@@ -49,16 +49,16 @@ namespace Quản_Lý_Khách_Sạn.Forms
             CenterCard();
             Resize += (s, e) => CenterCard();
 
-            // 1. Icon & Header
+            // 1. Biểu tượng và tiêu đề
             lblLogo = new Label
             {
-                Text = "🔒",
-                Font = new Font("Segoe UI Emoji", 32F),
+                Text = "",
                 ForeColor = Color.FromArgb(232, 119, 26),
                 TextAlign = ContentAlignment.MiddleCenter,
                 Size = new Size(64, 60),
                 Location = new Point((pnlCard.Width - 64) / 2, 20)
             };
+            SvgIconHelper.SetLabel(lblLogo, "lock", "", 40, Color.FromArgb(232, 119, 26));
             pnlCard.Controls.Add(lblLogo);
 
             lblTieuDe = new Label
@@ -83,7 +83,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             pnlCard.Controls.Add(lblPhuDe);
 
-            // 2. User info box
+            // 2. Khung thông tin nhân viên trực
             pnlUserInfo = new Panel
             {
                 Location = new Point(32, 144),
@@ -99,13 +99,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblAvatar = new Label
             {
-                Text = "👤",
-                Font = new Font("Segoe UI Emoji", 20F),
+                Text = "",
                 ForeColor = Color.FromArgb(232, 119, 26),
                 TextAlign = ContentAlignment.MiddleCenter,
                 Size = new Size(46, 46),
                 Location = new Point(14, 20)
             };
+            SvgIconHelper.SetLabel(lblAvatar, "user", "", 28, Color.FromArgb(232, 119, 26));
             pnlUserInfo.Controls.Add(lblAvatar);
 
             lblTenNguoiDung = new Label
@@ -120,12 +120,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblVaiTro = new Label
             {
-                Text = Session.LaAdmin ? "🛡️ Quản trị viên (Admin)" : "🛎️ Nhân viên lễ tân",
+                Text = Session.LaAdmin ? "Quản trị viên (Admin)" : "Nhân viên lễ tân",
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = Session.LaAdmin ? Color.FromArgb(245, 158, 11) : Color.FromArgb(56, 189, 248),
                 Location = new Point(66, 38),
-                Size = new Size(300, 20)
+                AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblVaiTro, Session.LaAdmin ? "shield" : "bell", null, 14, lblVaiTro.ForeColor);
             pnlUserInfo.Controls.Add(lblVaiTro);
 
             lblThoiGianKhoa = new Label
@@ -138,7 +139,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             pnlUserInfo.Controls.Add(lblThoiGianKhoa);
 
-            // 3. Password input
+            // 3. Ô nhập mật khẩu mở khóa
             lblMatKhau = new Label
             {
                 Text = "MẬT KHẨU MỞ KHÓA:",
@@ -176,8 +177,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnHienPass = new Button
             {
-                Text = "👁",
-                Font = new Font("Segoe UI Emoji", 9F),
+                Text = "",
                 Location = new Point(pnlInputPass.Width - 38, 6),
                 Size = new Size(30, 30),
                 FlatStyle = FlatStyle.Flat,
@@ -186,10 +186,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Cursor = Cursors.Hand
             };
             btnHienPass.FlatAppearance.BorderSize = 0;
+            SvgIconHelper.SetButton(btnHienPass, "eye", "", 16);
             btnHienPass.Click += (s, e) =>
             {
                 txtMatKhau.UseSystemPasswordChar = !txtMatKhau.UseSystemPasswordChar;
                 btnHienPass.ForeColor = txtMatKhau.UseSystemPasswordChar ? Color.FromArgb(148, 163, 184) : Color.FromArgb(232, 119, 26);
+                btnHienPass.Invalidate();
             };
             pnlInputPass.Controls.Add(btnHienPass);
 
@@ -208,7 +210,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             // 5. Nút mở khóa
             btnMoKhoa = new Button
             {
-                Text = "🔓 MỞ KHÓA BÀN LÀM VIỆC",
+                Text = "MỞ KHÓA BÀN LÀM VIỆC",
                 Location = new Point(32, 362),
                 Size = new Size(pnlCard.Width - 64, 46),
                 BackColor = Color.FromArgb(232, 119, 26),
@@ -219,12 +221,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnMoKhoa.FlatAppearance.BorderSize = 0;
             btnMoKhoa.Click += (s, e) => XuLyMoKhoa();
+            SvgIconHelper.SetButton(btnMoKhoa, "unlock", null, 18, Color.White);
             pnlCard.Controls.Add(btnMoKhoa);
 
             // 6. Nút đổi tài khoản / đăng xuất
             btnDoiTaiKhoan = new Button
             {
-                Text = "🚪 Đổi tài khoản khác / Bàn giao ca",
+                Text = "Đổi tài khoản khác / Bàn giao ca",
                 Location = new Point(32, 422),
                 Size = new Size(pnlCard.Width - 64, 36),
                 BackColor = Color.Transparent,
@@ -234,6 +237,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Cursor = Cursors.Hand
             };
             btnDoiTaiKhoan.FlatAppearance.BorderSize = 0;
+            SvgIconHelper.SetButton(btnDoiTaiKhoan, "log-out", null, 15);
             btnDoiTaiKhoan.MouseEnter += (s, e) => btnDoiTaiKhoan.ForeColor = Color.FromArgb(248, 113, 113);
             btnDoiTaiKhoan.MouseLeave += (s, e) => btnDoiTaiKhoan.ForeColor = Color.FromArgb(148, 163, 184);
             btnDoiTaiKhoan.Click += (s, e) => XuLyDoiTaiKhoan();
@@ -241,7 +245,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             AcceptButton = btnMoKhoa;
 
-            // Kiểm tra trạng thái brute-force ngay khi hiển thị
+            // Kiểm tra trạng thái khóa tạm ngay khi hiển thị
             KiemTraTrangThaiKhoa();
         }
 
@@ -326,16 +330,24 @@ namespace Quản_Lý_Khách_Sạn.Forms
             try
             {
                 string storedPass = null;
-                string sql = "SELECT MatKhau FROM TaiKhoan WHERE TenDangNhap = @user";
                 using (var conn = DatabaseHelper.GetConnection())
                 {
                     conn.Open();
-                    using var cmd = new SqlCommand(sql, conn);
-                    cmd.Parameters.AddWithValue("@user", Session.TenDangNhap);
-                    var val = cmd.ExecuteScalar();
-                    if (val != null && val != DBNull.Value)
+                    try
                     {
-                        storedPass = val.ToString();
+                        using var cmd = new SqlCommand("SELECT MatKhau FROM fn_XacThucDangNhap(@user)", conn);
+                        cmd.Parameters.AddWithValue("@user", Session.TenDangNhap);
+                        var val = cmd.ExecuteScalar();
+                        if (val != null && val != DBNull.Value)
+                            storedPass = val.ToString();
+                    }
+                    catch (Npgsql.PostgresException ex) when (ex.SqlState == "42883")
+                    {
+                        using var cmd = new SqlCommand("SELECT MatKhau FROM TaiKhoan WHERE TenDangNhap = @user", conn);
+                        cmd.Parameters.AddWithValue("@user", Session.TenDangNhap);
+                        var val = cmd.ExecuteScalar();
+                        if (val != null && val != DBNull.Value)
+                            storedPass = val.ToString();
                     }
                 }
 

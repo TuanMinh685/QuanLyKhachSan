@@ -14,15 +14,14 @@ namespace Quản_Lý_Khách_Sạn.BLL
         private const int SaltSize = 16;
         private const int HashSize = 32;
 
-        // Lưu vết số lần thử đăng nhập thất bại theo username
-        // Key: Username lowercase, Value: (Số lần sai, Thời điểm khóa tới)
+        // Lưu số lần đăng nhập sai và thời điểm mở khóa theo tên tài khoản
         private static readonly ConcurrentDictionary<string, (int LanSai, DateTime KhoaDen)> DanhSachKhoa = new();
 
         public const int SoLanSaiToiDa = 5;
         public const int ThoiGianKhoaGiay = 60;
 
         /// <summary>
-        /// Băm mật khẩu theo chuẩn quốc tế PBKDF2-SHA256 kèm muối ngẫu nhiên (Salt)
+        /// Băm mật khẩu bằng PBKDF2-SHA256 kèm salt ngẫu nhiên
         /// </summary>
         public static string BamMatKhau(string password)
         {
@@ -40,7 +39,7 @@ namespace Quản_Lý_Khách_Sạn.BLL
         }
 
         /// <summary>
-        /// Kiểm tra mật khẩu khớp và tự động nâng cấp nếu database đang lưu dạng cũ (plaintext)
+        /// Kiểm tra mật khẩu khớp và tự động mã hóa nếu dữ liệu cũ đang lưu dạng chữ thường
         /// </summary>
         public static bool KiemTraVaNangCap(string password, string stored, string tenDangNhap, out bool daNangCap)
         {
@@ -71,7 +70,7 @@ namespace Quản_Lý_Khách_Sạn.BLL
                 }
             }
 
-            // 2. Dữ liệu cũ dạng Plaintext -> Kiểm tra và tự động nâng cấp
+            // 2. Dữ liệu cũ chưa mã hóa -> Kiểm tra và cập nhật mã băm
             if (string.Equals(password, stored, StringComparison.Ordinal))
             {
                 try
@@ -90,11 +89,18 @@ namespace Quản_Lý_Khách_Sạn.BLL
 
         private static void NangCapMatKhauDatabase(string tenDangNhap, string hashMoi)
         {
-            string sql = "UPDATE TaiKhoan SET MatKhau = @pass WHERE TenDangNhap = @user";
-            DatabaseHelper.ExecuteNonQuery(sql, new[] {
-                new SqlParameter("@pass", hashMoi),
-                new SqlParameter("@user", tenDangNhap)
-            });
+            try
+            {
+                DatabaseHelper.ExecuteNonQuery(
+                    "CALL sp_CapNhatMatKhauCaNhan(@user, @pass)",
+                    new[] { new SqlParameter("@user", tenDangNhap), new SqlParameter("@pass", hashMoi) });
+            }
+            catch (PostgresException ex) when (ex.SqlState == "42883")
+            {
+                DatabaseHelper.ExecuteNonQuery(
+                    "UPDATE TaiKhoan SET MatKhau = @pass WHERE TenDangNhap = @user",
+                    new[] { new SqlParameter("@pass", hashMoi), new SqlParameter("@user", tenDangNhap) });
+            }
             GhiNhatKy(tenDangNhap, "NANG_CAP_MAT_KHAU", "Tự động mã hóa mật khẩu theo chuẩn PBKDF2-SHA256");
         }
 
@@ -130,7 +136,7 @@ namespace Quản_Lý_Khách_Sạn.BLL
         }
 
         /// <summary>
-        /// Quản lý chống tấn công Brute-force (dò quét mật khẩu)
+        /// Kiểm tra tạm khóa khi đăng nhập sai nhiều lần liên tiếp
         /// </summary>
         public static (bool BiKhoa, int GiayConLai) KiemTraKhoaDangNhap(string username)
         {
@@ -144,7 +150,7 @@ namespace Quản_Lý_Khách_Sạn.BLL
                 }
                 else if (record.LanSai >= SoLanSaiToiDa)
                 {
-                    // Đã hết thời gian phạt -> Reset
+                    // Đã hết thời gian khóa tạm
                     DanhSachKhoa.TryRemove(key, out _);
                 }
             }
@@ -155,6 +161,10 @@ namespace Quản_Lý_Khách_Sạn.BLL
         {
             string key = (username ?? "").Trim().ToLower();
             var record = DanhSachKhoa.GetOrAdd(key, _ => (0, DateTime.MinValue));
+            if (record.LanSai >= SoLanSaiToiDa && DateTime.Now >= record.KhoaDen)
+            {
+                record = (0, DateTime.MinValue);
+            }
 
             int lanMoi = record.LanSai + 1;
             DateTime khoaDen = DateTime.MinValue;
@@ -180,13 +190,18 @@ namespace Quản_Lý_Khách_Sạn.BLL
         }
 
         /// <summary>
-        /// Ghi nhật ký bảo mật (Security Audit Trail)
+        /// Ghi nhật ký bảo mật
         /// </summary>
         public static void GhiNhatKy(string taiKhoan, string hanhDong, string chiTiet)
         {
             try
             {
-                string mayTram = Environment.MachineName;
+                string mayTram = Environment.MachineName ?? "LOCAL";
+                if (mayTram.Length > 100) mayTram = mayTram.Substring(0, 100);
+                string tkAnToan = string.IsNullOrWhiteSpace(taiKhoan) ? "N/A" : taiKhoan.Trim();
+                if (tkAnToan.Length > 50) tkAnToan = tkAnToan.Substring(0, 50);
+                string hdAnToan = string.IsNullOrWhiteSpace(hanhDong) ? "ACTION" : hanhDong.Trim();
+                if (hdAnToan.Length > 100) hdAnToan = hdAnToan.Substring(0, 100);
                 string thoiGian = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
 
                 // 1. Thử ghi vào CSDL nếu có bảng NhatKyBaoMat
@@ -196,15 +211,15 @@ namespace Quản_Lý_Khách_Sạn.BLL
                         INSERT INTO NhatKyBaoMat (TaiKhoan, HanhDong, ChiTiet, MayTram, ThoiGian)
                         VALUES (@tk, @hd, @ct, @mt, CURRENT_TIMESTAMP)";
                     DatabaseHelper.ExecuteNonQuery(sql, new[] {
-                        new SqlParameter("@tk", taiKhoan ?? "N/A"),
-                        new SqlParameter("@hd", hanhDong ?? "ACTION"),
+                        new SqlParameter("@tk", tkAnToan),
+                        new SqlParameter("@hd", hdAnToan),
                         new SqlParameter("@ct", chiTiet ?? ""),
                         new SqlParameter("@mt", mayTram)
                     });
                 }
                 catch
                 {
-                    // 2. Fallback ghi vào file audit log nội bộ để không bao giờ mất nhật ký bảo mật
+                    // Nếu chưa ghi được vào CSDL thì lưu ra file log cục bộ
                     string logDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logs");
                     if (!Directory.Exists(logDir)) Directory.CreateDirectory(logDir);
                     string logFile = Path.Combine(logDir, $"Security_{DateTime.Now:yyyyMM}.log");

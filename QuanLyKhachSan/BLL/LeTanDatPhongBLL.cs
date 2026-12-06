@@ -32,21 +32,27 @@ namespace Quản_Lý_Khách_Sạn.BLL
         public const decimal TyLeThue = 0.10m;           // thuế & phí dịch vụ 10%
         public const decimal TyLeCocToiThieu = 0.30m;    // đặt cọc tối thiểu 30%
 
-        // ---------------- Tính tiền ----------------
+        // Tính tiền
         public static int TinhSoDem(DateTime nhan, DateTime tra)
         {
             return (tra.Date - nhan.Date).Days;
         }
 
-        public static ChiPhiDatPhong TinhChiPhi(decimal giaMotDem, DateTime nhan, DateTime tra)
+        public static ChiPhiDatPhong TinhChiPhi(decimal giaMotDem, DateTime nhan, DateTime tra, int nguoiLon = 2, int treEm = 0)
         {
             int soDem = TinhSoDem(nhan, tra);
             if (soDem < 1 || giaMotDem <= 0)
                 throw new NghiepVuException("Ngày trả phải sau ngày nhận và giá phòng phải lớn hơn 0.");
             decimal tienPhong = giaMotDem * soDem;
-            decimal phuThu = 0;                                          // bản đầu chưa có quy tắc phụ thu
-            decimal thue = Math.Round((tienPhong + phuThu) * TyLeThue, 0);
+            decimal phuThuNguoiLon = nguoiLon > 2 ? (nguoiLon - 2) * 150000m * soDem : 0m;
+            decimal phuThuTreEm = treEm > 0 ? treEm * 80000m * soDem : 0m;
+            decimal phuThu = phuThuNguoiLon + phuThuTreEm;
+            decimal thue = Math.Round((tienPhong + phuThu) * TyLeThue, 0, MidpointRounding.AwayFromZero);
             decimal tong = tienPhong + phuThu + thue;
+            decimal cocGoc = tong * TyLeCocToiThieu;
+            decimal cocDeXuat = cocGoc >= 1000m
+                ? Math.Round(cocGoc / 1000m, 0, MidpointRounding.AwayFromZero) * 1000m
+                : Math.Ceiling(cocGoc);
 
             return new ChiPhiDatPhong
             {
@@ -56,11 +62,11 @@ namespace Quản_Lý_Khách_Sạn.BLL
                 PhuThu = phuThu,
                 ThueVaPhi = thue,
                 TongTien = tong,
-                CocToiThieu = Math.Ceiling(tong * TyLeCocToiThieu)
+                CocToiThieu = cocDeXuat
             };
         }
 
-        // ---------------- Kiểm tra dữ liệu ----------------
+        // Kiểm tra dữ liệu
         public static decimal DocTienCoc(string text)
         {
             string s = (text ?? "").Trim();
@@ -89,11 +95,13 @@ namespace Quản_Lý_Khách_Sạn.BLL
         public static string PhuongThucGhiSoCoc(string phuongThuc)
         {
             // Các cổng thanh toán mới dùng chung nhóm chuyển khoản/thẻ của sổ cọc.
-            string nhom = phuongThuc switch
+            string ma = (phuongThuc ?? "").Trim().ToUpperInvariant();
+            string nhom = ma switch
             {
                 "VNPAY" or "MOMO" => "CK",
-                "APPLEPAY" or "THE" => "POS",
-                _ => phuongThuc
+                "APPLEPAY" or "THE" or "PT7" => "POS",
+                _ when ma.StartsWith("PT", StringComparison.Ordinal) => "CK",
+                _ => ma
             };
             KiemTraPhuongThuc(nhom);
             return nhom;
@@ -113,7 +121,7 @@ namespace Quản_Lý_Khách_Sạn.BLL
                 throw new NghiepVuException("Ngày trả phòng phải sau ngày nhận phòng ít nhất 1 ngày.");
         }
 
-        // ---------------- Truy vấn ----------------
+        // Truy vấn
         public static DataTable LayLoaiPhong()
         {
             return LeTanDatPhongDAL.LayLoaiPhong();
@@ -135,7 +143,7 @@ namespace Quản_Lý_Khách_Sạn.BLL
             return LeTanDatPhongDAL.TimKhach((tuKhoa ?? "").Trim());
         }
 
-        // ---------------- Đặt phòng ----------------
+        // Đặt phòng
         /// <returns>Mã đặt phòng, ví dụ DP-261008-001</returns>
         public static string TaoDatPhong(int maKH, int maPhong, DateTime nhan, DateTime tra,
                                          int nguoiLon, int treEm, decimal tienCoc, string phuongThuc, int? maNhanVien, decimal giaDaXacNhan)
@@ -155,7 +163,7 @@ namespace Quản_Lý_Khách_Sạn.BLL
             if (gia.Value != giaDaXacNhan)
                 throw new NghiepVuException("Giá phòng vừa thay đổi. Hãy tìm lại phòng để xác nhận giá và tiền cọc mới.");
 
-            ChiPhiDatPhong cp = TinhChiPhi(gia.Value, nhan, tra);
+            ChiPhiDatPhong cp = TinhChiPhi(gia.Value, nhan, tra, nguoiLon, treEm);
             KiemTraTienCoc(tienCoc, cp);
 
             string maDat = LeTanDatPhongDAL.TaoDatPhong(maKH, maPhong, nhan, tra, nguoiLon, treEm,

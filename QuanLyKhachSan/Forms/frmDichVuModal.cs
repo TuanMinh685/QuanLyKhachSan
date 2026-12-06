@@ -21,18 +21,18 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             if (dichVuHienTai != null)
             {
-                lblTitle.Text = "✏️ CHỈNH SỬA DỊCH VỤ PHÒNG";
+                SvgIconHelper.SetLabel(lblTitle, "edit", "CHỈNH SỬA DỊCH VỤ PHÒNG", 18, UITheme.PrimaryBlue);
                 lblSubtitle.Text = "Cập nhật bảng giá, đơn vị tính hoặc trạng thái phục vụ";
-                btnLuu.Text = "💾 Cập nhật";
                 btnLuu.BackColor = UITheme.PrimaryBlue;
+                SvgIconHelper.SetButton(btnLuu, "save", "Cập nhật", 16, Color.White);
                 DoDuLieu(dichVuHienTai);
             }
             else
             {
-                lblTitle.Text = "➕ THÊM MỚI DỊCH VỤ PHÒNG";
+                SvgIconHelper.SetLabel(lblTitle, "plus", "THÊM MỚI DỊCH VỤ PHÒNG", 18, UITheme.PrimaryOrange);
                 lblSubtitle.Text = "Khai báo dịch vụ ăn uống, giặt ủi, đưa đón mới vào hệ thống";
-                btnLuu.Text = "💾 Lưu dịch vụ";
                 btnLuu.BackColor = UITheme.PrimaryOrange;
+                SvgIconHelper.SetButton(btnLuu, "save", "Lưu dịch vụ", 16, Color.White);
                 txtMaDV.Text = "DV" + DateTime.Now.ToString("MMddHHmm");
             }
         }
@@ -48,7 +48,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             BackColor = Color.White;
             Font = UITheme.MainFont;
 
-            // 1. Header
+            // 1. Tiêu đề
             pnlHeader = new Panel
             {
                 Dock = DockStyle.Top,
@@ -59,7 +59,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblTitle = new Label
             {
-                Text = "➕ THÊM MỚI DỊCH VỤ PHÒNG",
+                Text = "THÊM MỚI DỊCH VỤ PHÒNG",
                 Font = new Font("Segoe UI", 12.5F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(24, 14),
@@ -87,7 +87,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlHeader.Controls.Add(pnlDivider);
             Controls.Add(pnlHeader);
 
-            // 2. Footer
+            // 2. Chân trang
             pnlFooter = new Panel
             {
                 Dock = DockStyle.Bottom,
@@ -117,9 +117,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnHuy = new Button
             {
-                Text = "✕ Đóng",
-                Size = new Size(95, 40),
-                Location = new Point(pnlFooter.Width - 110, 12),
+                Text = "Đóng",
+                Size = new Size(98, 40),
+                Location = new Point(pnlFooter.Width - 112, 12),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.White,
@@ -129,12 +129,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnHuy.FlatAppearance.BorderColor = UITheme.BorderColor;
             btnHuy.Click += (_, __) => Close();
+            SvgIconHelper.SetButton(btnHuy, "x", null, 15, UITheme.TextMuted);
 
             pnlFooter.Controls.Add(btnLuu);
             pnlFooter.Controls.Add(btnHuy);
             Controls.Add(pnlFooter);
 
-            // 3. Body Content
+            // 3. Khung nội dung chính
             Panel pnlBody = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -161,8 +162,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
             y += gap;
             TaoNhan(pnlBody, "Nhóm / Loại dịch vụ *", 28, y);
             var pnlLoai = TaoBox(pnlBody, 28, y + 20, 468, 36);
-            cboLoaiDV = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5F) };
-            cboLoaiDV.Items.AddRange(new object[] { "Ăn uống", "Giặt ủi", "Đưa đón", "Giải trí & Spa", "Tiện ích khác" });
+            cboLoaiDV = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDown, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5F) };
+            NapDanhMucTuCSDL(cboLoaiDV, "LoaiDichVu", new[] { "Ăn uống", "Đồ uống", "Giặt ủi", "Đưa đón", "Di chuyển", "Thư giãn", "Giải trí & Spa", "Tiện ích", "Phụ thu", "Khác" });
             cboLoaiDV.SelectedIndex = 0;
             pnlLoai.Controls.Add(cboLoaiDV);
 
@@ -170,8 +171,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
             y += gap;
             TaoNhan(pnlBody, "Đơn vị tính *", 28, y);
             var pnlDvt = TaoBox(pnlBody, 28, y + 20, 210, 36);
-            cboDonViTinh = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5F) };
-            cboDonViTinh.Items.AddRange(new object[] { "Lon", "Chai", "Phần", "Kg", "Chuyến", "Lần", "Giờ", "Vé" });
+            cboDonViTinh = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDown, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5F) };
+            NapDanhMucTuCSDL(cboDonViTinh, "DonViTinh", new[] { "Lon", "Chai", "Ly", "Phần", "Suất", "Đĩa", "Kg", "Chuyến", "Lượt", "Lần", "Giờ", "Vé", "Bộ", "Gói", "Ngày", "Đêm" });
             cboDonViTinh.SelectedIndex = 0;
             pnlDvt.Controls.Add(cboDonViTinh);
 
@@ -196,7 +197,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             y += gap + 10;
             chkTrangThai = new CheckBox
             {
-                Text = "🟢 Đang phục vụ khách hàng (Hiển thị lúc thanh toán)",
+                Text = "Đang phục vụ khách hàng (Hiển thị lúc thanh toán)",
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(28, y),
@@ -206,6 +207,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlBody.Controls.Add(chkTrangThai);
 
             Controls.Add(pnlBody);
+            pnlBody.BringToFront();
         }
 
         private static Label TaoNhan(Control parent, string text, int x, int y)
@@ -236,16 +238,44 @@ namespace Quản_Lý_Khách_Sạn.Forms
             return pnl;
         }
 
+        private static void NapDanhMucTuCSDL(ComboBox combo, string columnName, string[] defaults)
+        {
+            var seen = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string item in defaults)
+            {
+                if (seen.Add(item)) combo.Items.Add(item);
+            }
+            try
+            {
+                var dt = DatabaseHelper.ExecuteQuery($"SELECT DISTINCT btrim({columnName}) AS Val FROM DichVu WHERE NULLIF(btrim({columnName}), '') IS NOT NULL ORDER BY Val");
+                foreach (System.Data.DataRow row in dt.Rows)
+                {
+                    string val = Convert.ToString(row["Val"])?.Trim() ?? "";
+                    if (!string.IsNullOrEmpty(val) && seen.Add(val))
+                        combo.Items.Add(val);
+                }
+            }
+            catch { }
+        }
+
         private void DoDuLieu(DichVu dv)
         {
             txtMaDV.Text = dv.MaDichVu;
             txtTenDV.Text = dv.TenDichVu;
 
-            int idxLoai = cboLoaiDV.FindStringExact(dv.LoaiDichVu);
-            cboLoaiDV.SelectedIndex = idxLoai >= 0 ? idxLoai : 0;
+            if (!string.IsNullOrWhiteSpace(dv.LoaiDichVu))
+            {
+                int idxLoai = cboLoaiDV.FindStringExact(dv.LoaiDichVu.Trim());
+                if (idxLoai < 0) idxLoai = cboLoaiDV.Items.Add(dv.LoaiDichVu.Trim());
+                cboLoaiDV.SelectedIndex = idxLoai;
+            }
 
-            int idxDvt = cboDonViTinh.FindStringExact(dv.DonViTinh);
-            cboDonViTinh.SelectedIndex = idxDvt >= 0 ? idxDvt : 0;
+            if (!string.IsNullOrWhiteSpace(dv.DonViTinh))
+            {
+                int idxDvt = cboDonViTinh.FindStringExact(dv.DonViTinh.Trim());
+                if (idxDvt < 0) idxDvt = cboDonViTinh.Items.Add(dv.DonViTinh.Trim());
+                cboDonViTinh.SelectedIndex = idxDvt;
+            }
 
             txtDonGia.Text = dv.DonGia.ToString("N0");
             chkTrangThai.Checked = dv.TrangThai;
@@ -286,10 +316,6 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     DialogResult = DialogResult.OK;
                     Close();
                 }
-                else
-                {
-                    MessageBox.Show("Không thể thêm dịch vụ. Mã dịch vụ có thể đã tồn tại.", "Lỗi CSDL", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
             }
             else
             {
@@ -298,10 +324,6 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     MessageBox.Show($"Cập nhật dịch vụ [{dv.TenDichVu}] thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     DialogResult = DialogResult.OK;
                     Close();
-                }
-                else
-                {
-                    MessageBox.Show("Không thể cập nhật dịch vụ.", "Lỗi CSDL", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }

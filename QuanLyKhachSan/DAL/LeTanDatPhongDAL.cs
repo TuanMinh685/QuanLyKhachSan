@@ -39,7 +39,24 @@ namespace Quản_Lý_Khách_Sạn.DAL
         // Phòng trống = còn hoạt động + đủ sức chứa + KHÔNG có đơn nào chồng lấn khoảng ngày
         public static DataTable TimPhongTrong(DateTime nhan, DateTime tra, int tongNguoi, int? maLoai)
         {
-            const string sql = @"
+            const string sqlFn = @"
+SELECT f.MaPhong, f.SoPhong, f.MaLoai, f.TenLoai, f.MoTaGiuong, f.DienTich, f.Tang,
+       f.GiaMotDem,
+       COUNT(*) OVER (PARTITION BY f.MaLoai) AS SoPhongConLai
+FROM fn_TimPhongTrong(@Nhan, @Tra, @TongNguoi, @MaLoai) f
+ORDER BY f.SoPhong";
+
+            try
+            {
+                return LayBang(sqlFn,
+                    new NpgsqlParameter("@Nhan", NpgsqlDbType.Date) { Value = nhan.Date },
+                    new NpgsqlParameter("@Tra", NpgsqlDbType.Date) { Value = tra.Date },
+                    new NpgsqlParameter("@TongNguoi", NpgsqlDbType.Integer) { Value = tongNguoi },
+                    new NpgsqlParameter("@MaLoai", NpgsqlDbType.Integer) { Value = (object)maLoai ?? DBNull.Value });
+            }
+            catch (PostgresException ex) when (ex.SqlState == "42883")
+            {
+                const string sql = @"
 SELECT p.MaPhong, p.SoPhong, lp.MaLoai, lp.TenLoai, p.MoTaGiuong, p.DienTich, p.Tang,
        lp.GiaMotDem,
        COUNT(*) OVER (PARTITION BY lp.MaLoai) AS SoPhongConLai
@@ -56,12 +73,12 @@ WHERE p.TinhTrang = 'Hoạt động'
                OR (d.TrangThai = 'Đang ở' AND @Nhan <= CAST(CURRENT_TIMESTAMP AS date))))
 ORDER BY p.SoPhong";
 
-            var pNhan = new NpgsqlParameter("@Nhan", NpgsqlDbType.Date) { Value = nhan.Date };
-            var pTra = new NpgsqlParameter("@Tra", NpgsqlDbType.Date) { Value = tra.Date };
-            var pNguoi = new NpgsqlParameter("@TongNguoi", NpgsqlDbType.Integer) { Value = tongNguoi };
-            var pLoai = new NpgsqlParameter("@MaLoai", NpgsqlDbType.Integer) { Value = (object)maLoai ?? DBNull.Value };
-
-            return LayBang(sql, pNhan, pTra, pNguoi, pLoai);
+                return LayBang(sql,
+                    new NpgsqlParameter("@Nhan", NpgsqlDbType.Date) { Value = nhan.Date },
+                    new NpgsqlParameter("@Tra", NpgsqlDbType.Date) { Value = tra.Date },
+                    new NpgsqlParameter("@TongNguoi", NpgsqlDbType.Integer) { Value = tongNguoi },
+                    new NpgsqlParameter("@MaLoai", NpgsqlDbType.Integer) { Value = (object)maLoai ?? DBNull.Value });
+            }
         }
 
         public static DataTable TimKhach(string tuKhoa)
@@ -69,7 +86,7 @@ ORDER BY p.SoPhong";
             const string sql = @"
 SELECT MaKH, MaKHHienThi, HoTen, SoDienThoai
 FROM KhachHang
-WHERE HoTen LIKE @k OR SoDienThoai LIKE @k OR MaKHHienThi LIKE @k
+WHERE HoTen ILIKE @k OR SoDienThoai ILIKE @k OR MaKHHienThi ILIKE @k
 ORDER BY HoTen";
             return LayBang(sql, new NpgsqlParameter("@k", "%" + tuKhoa + "%"));
         }
@@ -114,7 +131,7 @@ WHERE p.MaPhong = @MaPhong AND p.TinhTrang = 'Hoạt động'";
                         using (var check = new NpgsqlCommand(@"
 SELECT lp.GiaMotDem, lp.SoNguoiToiDa FROM Phong p
 JOIN LoaiPhong lp ON lp.MaLoai = p.MaLoai
-WHERE p.MaPhong = @Phong AND p.TinhTrang = 'Hoạt động' FOR SHARE OF p, lp", conn, tran))
+WHERE p.MaPhong = @Phong AND p.TinhTrang = 'Hoạt động' FOR SHARE OF p", conn, tran))
                         {
                             check.Parameters.Add("@Phong", NpgsqlDbType.Integer).Value = maPhong;
                             using var reader = check.ExecuteReader();

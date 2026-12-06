@@ -28,6 +28,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             filters.Controls.Add(LeTanUi.Field("Trẻ em", cboTreEm), 1, 1);
             btnTimPhong.Text = "Tìm phòng trống";
             LeTanUi.Button(btnTimPhong, UITheme.PrimaryOrange, true);
+            SvgIconHelper.SetButton(btnTimPhong, "search", null, 15, Color.White);
             btnTimPhong.Margin = new Padding(0, 26, 0, 8);
             filters.Controls.Add(btnTimPhong, 2, 1);
             foreach (Control control in filters.Controls) control.Dock = DockStyle.Fill;
@@ -51,6 +52,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
             LeTanUi.Button(btnNhanPhong, UITheme.SuccessGreen);
             LeTanUi.Button(btnTraPhong, UITheme.PrimaryBlue);
             LeTanUi.Button(btnHuyPhong, UITheme.DangerRed);
+            SvgIconHelper.SetButton(btnNhanPhong, "log-in", null, 15, UITheme.SuccessGreen);
+            SvgIconHelper.SetButton(btnTraPhong, "log-out", null, 15, UITheme.PrimaryBlue);
+            SvgIconHelper.SetButton(btnHuyPhong, "x-circle", null, 15, UITheme.DangerRed);
             var stayActions = LeTanUi.Table(3);
             stayActions.Padding = new Padding(0, 10, 0, 0);
             stayActions.Controls.Add(btnNhanPhong, 0, 0); stayActions.Controls.Add(btnTraPhong, 1, 0);
@@ -90,6 +94,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             LeTanUi.Row(details, guest, 70);
             btnDoiKhach.Text = "Chọn / đổi khách hàng";
             LeTanUi.Button(btnDoiKhach, UITheme.PrimaryBlue);
+            SvgIconHelper.SetButton(btnDoiKhach, "user", null, 15, UITheme.PrimaryBlue);
             LeTanUi.Row(details, btnDoiKhach, 40);
 
             lblDongPhong.AutoSize = false; lblDongPhong.AutoEllipsis = true;

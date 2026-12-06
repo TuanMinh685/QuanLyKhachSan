@@ -36,8 +36,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
             var footer = LeTanUi.Table(2); footer.BackColor = Color.White; footer.Padding = new Padding(24, 6, 24, 6);
             footer.ColumnStyles[0] = new ColumnStyle(SizeType.Absolute, 195);
             footer.ColumnStyles[1] = new ColumnStyle(SizeType.Percent, 100);
-            btnThemKhach.Text = "+  Thêm khách mới";
             LeTanUi.Button(btnThemKhach, UITheme.PrimaryBlue); btnThemKhach.Dock = DockStyle.Fill;
+            SvgIconHelper.SetButton(btnThemKhach, "plus", "Thêm khách mới", 15, UITheme.PrimaryBlue);
             btnThemKhach.Margin = new Padding(0, 7, 0, 7);
             LeTanUi.Button(btnChon, UITheme.PrimaryOrange, true); btnChon.Text = "Chọn khách"; btnChon.Width = 134;
             LeTanUi.Button(btnDong); btnDong.Width = 96;

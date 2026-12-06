@@ -1,10 +1,12 @@
 using System;
 using System.Data;
+using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
+using Quản_Lý_Khách_Sạn.BLL;
 using Quản_Lý_Khách_Sạn.DAL;
 
 namespace Quản_Lý_Khách_Sạn.Forms
@@ -30,22 +32,32 @@ namespace Quản_Lý_Khách_Sạn.Forms
             UITheme.StyleModernGrid(dgvCongSuat);
             UITheme.StyleModernGrid(dgvLuotDat);
             UITheme.StyleModernGrid(dgvTopKhachHang);
+            dgvTopKhachHang.CellPainting -= DgvTopKhachHang_CellPainting;
+            dgvTopKhachHang.CellPainting += DgvTopKhachHang_CellPainting;
 
-            // Nâng cấp nhãn KPI và Tabs trực quan
-            lblKpi1Title.Text = "💰 TỔNG DOANH THU";
-            lblKpi2Title.Text = "🏨 DOANH THU PHÒNG";
-            lblKpi3Title.Text = "🛎️ DOANH THU DỊCH VỤ";
-            lblKpi4Title.Text = "🧾 HÓA ĐƠN ĐÃ THU";
+            // Gán tiêu đề kèm biểu tượng SVG cho các thẻ KPI và các tab báo cáo
+            SvgIconHelper.SetLabel(lblKpi1Title, "coins", "TỔNG DOANH THU", 16, UITheme.PrimaryOrange);
+            SvgIconHelper.SetLabel(lblKpi2Title, "hotel", "DOANH THU PHÒNG", 16, UITheme.PrimaryBlue);
+            SvgIconHelper.SetLabel(lblKpi3Title, "bell", "DOANH THU DỊCH VỤ", 16, UITheme.SuccessGreen);
+            SvgIconHelper.SetLabel(lblKpi4Title, "receipt", "HÓA ĐƠN ĐÃ THU", 16, Color.FromArgb(124, 58, 237));
+            SvgIconHelper.SetLabel(lblVipTitle, "award", "CHÍNH SÁCH KHÁCH HÀNG VIP", 18, Color.FromArgb(180, 83, 9));
 
-            btnTabDoanhThu.Text = "📊 Doanh Thu & Dịch Vụ";
-            btnTabCongSuat.Text = "🏨 Công Suất & Lượt Đặt";
-            btnTabKhachHang.Text = "👑 Khách Hàng VIP";
+            SvgIconHelper.SetButton(btnTabDoanhThu, "bar-chart", "Doanh Thu & Dịch Vụ", 16);
+            SvgIconHelper.SetButton(btnTabCongSuat, "hotel", "Công Suất & Lượt Đặt", 16);
+            SvgIconHelper.SetButton(btnTabKhachHang, "crown", "Khách Hàng VIP", 16);
 
-            btnLoc.Text = "🔍 Lọc dữ liệu";
-            btnXuatExcel.Text = "📥 Xuất Excel";
+            SvgIconHelper.SetButton(btnLoc, "search", "Lọc dữ liệu", 15, Color.White);
+            SvgIconHelper.SetButton(btnXuatExcel, "download", "Xuất Excel", 15, UITheme.DarkNavy);
 
             dtpTuNgay.Value = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
             dtpDenNgay.Value = DateTime.Now;
+
+            pnlChartCongSuat.Location = new Point(18, 50);
+            pnlChartCongSuat.Size = new Size(cardGridRight.Width - 36, cardGridRight.Height - 68);
+            pnlChartCongSuat.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            pnlChartCongSuat.Paint -= pnlChartCongSuat_Paint;
+            pnlChartCongSuat.Paint += pnlChartCongSuat_Paint;
+            pnlChartCongSuat.Resize += (_, __) => pnlChartCongSuat.Invalidate();
 
             SwitchTab(0);
             NapDuLieuBaoCao();
@@ -65,7 +77,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
         {
             currentTabIndex = tabIndex;
 
-            // Reset tab button colors
+            // Đặt lại màu nút chuyển tab
             Color activeBg = UITheme.PrimaryOrange;
             Color inactiveBg = Color.White;
             Color activeFg = Color.White;
@@ -101,6 +113,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 dgvDoanhThu.Visible = false;
                 dgvCongSuat.Visible = true;
                 dgvTopKhachHang.Visible = false;
+                DinhDangBangCongSuat();
 
                 lblTopDvTitle.Text = "Biểu Đồ Trực Quan Tỷ Lệ Lấp Đầy & Đặt Phòng";
                 dgvTopDichVu.Visible = false;
@@ -117,6 +130,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 dgvDoanhThu.Visible = false;
                 dgvCongSuat.Visible = false;
                 dgvTopKhachHang.Visible = true;
+                DinhDangBangTopKhachHang();
 
                 lblTopDvTitle.Text = "Chính Sách Khách Hàng VIP & Thân Thiết";
                 dgvTopDichVu.Visible = false;
@@ -166,12 +180,19 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 // 2. Danh sách Hóa đơn
                 DataTable dtHD = baoCaoDAL.LayDanhSachHoaDonTheoNgay(tu, den);
                 dgvDoanhThu.DataSource = dtHD;
+                string[] cotTienHoaDon = { "Tiền Phòng", "Tiền DV", "Giảm Giá", "Thực Thu", "Tiền Cọc", "Thu Tại Quầy" };
+                foreach (string tenCot in cotTienHoaDon)
+                {
+                    if (dgvDoanhThu.Columns[tenCot] != null)
+                    {
+                        dgvDoanhThu.Columns[tenCot].DefaultCellStyle.Format = "N0";
+                        dgvDoanhThu.Columns[tenCot].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                    }
+                }
                 if (dgvDoanhThu.Columns["Thực Thu"] != null)
                 {
-                    dgvDoanhThu.Columns["Thực Thu"].DefaultCellStyle.Format = "N0";
                     dgvDoanhThu.Columns["Thực Thu"].DefaultCellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
                     dgvDoanhThu.Columns["Thực Thu"].DefaultCellStyle.ForeColor = UITheme.PrimaryOrange;
-                    dgvDoanhThu.Columns["Thực Thu"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
                 }
 
                 // 3. Top Dịch vụ Doanh thu cao
@@ -187,12 +208,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 // 4. Công suất sử dụng phòng
                 _dtCongSuat = baoCaoDAL.LayCongSuatPhong();
                 dgvCongSuat.DataSource = _dtCongSuat;
-                if (dgvCongSuat.Columns["Công Suất"] != null)
-                {
-                    dgvCongSuat.Columns["Công Suất"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-                    dgvCongSuat.Columns["Công Suất"].DefaultCellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-                    dgvCongSuat.Columns["Công Suất"].DefaultCellStyle.ForeColor = Color.FromArgb(16, 185, 129);
-                }
+                DinhDangBangCongSuat();
 
                 // 5. Thống kê lượt đặt & hủy
                 _dtLuotDat = baoCaoDAL.LayLuotDatPhong(tu, den);
@@ -211,13 +227,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 // 6. Top khách hàng VIP
                 DataTable dtTopKH = baoCaoDAL.LayThongKeKhachHang();
                 dgvTopKhachHang.DataSource = dtTopKH;
-                if (dgvTopKhachHang.Columns["Tổng Chi Tiêu"] != null)
-                {
-                    dgvTopKhachHang.Columns["Tổng Chi Tiêu"].DefaultCellStyle.Format = "N0";
-                    dgvTopKhachHang.Columns["Tổng Chi Tiêu"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-                    dgvTopKhachHang.Columns["Tổng Chi Tiêu"].DefaultCellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-                    dgvTopKhachHang.Columns["Tổng Chi Tiêu"].DefaultCellStyle.ForeColor = UITheme.PrimaryOrange;
-                }
+                DinhDangBangTopKhachHang();
+                UITheme.DongBoCanLeTieuDe(dgvDoanhThu);
+                UITheme.DongBoCanLeTieuDe(dgvTopDichVu);
 
                 if (pnlChartCongSuat.Visible)
                 {
@@ -228,6 +240,56 @@ namespace Quản_Lý_Khách_Sạn.Forms
             {
                 MessageBox.Show("Lỗi lấy báo cáo: " + ex.Message, "Thông báo lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void DinhDangBangCongSuat()
+        {
+            if (dgvCongSuat.Columns["Công Suất"] != null)
+            {
+                dgvCongSuat.Columns["Công Suất"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                dgvCongSuat.Columns["Công Suất"].DefaultCellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+                dgvCongSuat.Columns["Công Suất"].DefaultCellStyle.ForeColor = Color.FromArgb(16, 185, 129);
+            }
+            UITheme.DongBoCanLeTieuDe(dgvCongSuat);
+        }
+
+        private void DinhDangBangTopKhachHang()
+        {
+            if (dgvTopKhachHang.Columns["Tổng Chi Tiêu"] != null)
+            {
+                dgvTopKhachHang.Columns["Tổng Chi Tiêu"].DefaultCellStyle.Format = "N0";
+                dgvTopKhachHang.Columns["Tổng Chi Tiêu"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                dgvTopKhachHang.Columns["Tổng Chi Tiêu"].DefaultCellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+                dgvTopKhachHang.Columns["Tổng Chi Tiêu"].DefaultCellStyle.ForeColor = UITheme.PrimaryOrange;
+            }
+            UITheme.DongBoCanLeTieuDe(dgvTopKhachHang);
+        }
+
+        private void DgvTopKhachHang_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            if (dgvTopKhachHang.Columns[e.ColumnIndex].Name != "Hạng VIP" || e.Value == null) return;
+
+            string hang = e.Value.ToString();
+            string iconName = "user";
+            Color iconColor = UITheme.TextMuted;
+            if (hang.Contains("Kim Cương"))
+            {
+                iconName = "crown";
+                iconColor = Color.FromArgb(79, 70, 229);
+            }
+            else if (hang.Contains("Vàng"))
+            {
+                iconName = "award";
+                iconColor = Color.FromArgb(217, 119, 6);
+            }
+            else if (hang.Contains("Thân thiết"))
+            {
+                iconName = "sparkles";
+                iconColor = Color.FromArgb(22, 163, 74);
+            }
+
+            SvgIconHelper.PaintGridIconCell(e, iconName, iconColor, hang);
         }
 
         private void pnlChartCongSuat_Paint(object sender, PaintEventArgs e)
@@ -253,17 +315,18 @@ namespace Quản_Lý_Khách_Sạn.Forms
             {
                 int y = 8;
 
-                // --- PHẦN 1: TỶ LỆ LẤP ĐẦY PHÒNG ---
-                g.DrawString("📊 TỶ LỆ LẤP ĐẦY THEO HẠNG PHÒNG", fTitle, bNavy, 5, y);
+                // PHẦN 1: TỶ LỆ LẤP ĐẦY PHÒNG
+                SvgIconHelper.Draw(g, "bar-chart", new Rectangle(5, y + 1, 18, 18), UITheme.PrimaryOrange);
+                g.DrawString("TỶ LỆ LẤP ĐẦY THEO HẠNG PHÒNG", fTitle, bNavy, 28, y);
                 y += 26;
 
                 if (_dtCongSuat != null && _dtCongSuat.Rows.Count > 0)
                 {
                     Color[] barColors = {
-                        Color.FromArgb(2, 132, 199),   // Sky blue
-                        Color.FromArgb(234, 88, 12),   // Orange
-                        Color.FromArgb(16, 185, 129),  // Emerald Green
-                        Color.FromArgb(147, 51, 234)   // Purple
+                        Color.FromArgb(2, 132, 199),
+                        Color.FromArgb(234, 88, 12),
+                        Color.FromArgb(16, 185, 129),
+                        Color.FromArgb(147, 51, 234)
                     };
 
                     int colorIdx = 0;
@@ -280,7 +343,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                         g.DrawString(statStr, fBold, bGray, w - statW - 10, y);
                         y += 20;
 
-                        // Progress Bar
+                        // Thanh tiến độ tỷ lệ phòng
                         int barW = w - 15;
                         int barH = 16;
                         var trackRect = new Rectangle(5, y, barW, barH);
@@ -316,11 +379,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 }
                 y += 14;
 
-                // --- PHẦN 2: BIỂU ĐỒ CỘT LƯỢT ĐẶT & HỦY PHÒNG ---
-                g.DrawString("📈 LƯỢT ĐẶT VÀ HỦY GẦN ĐÂY", fTitle, bNavy, 5, y);
+                // PHẦN 2: BIỂU ĐỒ CỘT LƯỢT ĐẶT & HỦY PHÒNG
+                SvgIconHelper.Draw(g, "trending-up", new Rectangle(5, y + 1, 18, 18), UITheme.PrimaryBlue);
+                g.DrawString("LƯỢT ĐẶT VÀ HỦY GẦN ĐÂY", fTitle, bNavy, 28, y);
                 y += 22;
 
-                // Legend
+                // Chú thích màu biểu đồ
                 using (Brush bDat = new SolidBrush(Color.FromArgb(16, 185, 129)))
                 using (Brush bHuy = new SolidBrush(Color.FromArgb(239, 68, 68)))
                 {
@@ -411,21 +475,25 @@ namespace Quản_Lý_Khách_Sạn.Forms
             {
                 DataGridView activeGrid;
                 string tabName;
+                string tenBaoCaoHienThi;
 
                 if (currentTabIndex == 0)
                 {
                     activeGrid = dgvDoanhThu;
                     tabName = "DoanhThu";
+                    tenBaoCaoHienThi = "BÁO CÁO CHI TIẾT DOANH THU & HÓA ĐƠN THANH TOÁN";
                 }
                 else if (currentTabIndex == 1)
                 {
                     activeGrid = dgvCongSuat;
                     tabName = "CongSuatPhong";
+                    tenBaoCaoHienThi = "BÁO CÁO PHÂN TÍCH CÔNG SUẤT KHAI THÁC PHÒNG";
                 }
                 else
                 {
                     activeGrid = dgvTopKhachHang;
                     tabName = "TopKhachHang";
+                    tenBaoCaoHienThi = "BẢNG XẾP HẠNG KHÁCH HÀNG THÂN THIẾT (VIP)";
                 }
 
                 if (activeGrid.Rows.Count == 0)
@@ -434,35 +502,71 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     return;
                 }
 
-                SaveFileDialog sfd = new SaveFileDialog();
-                sfd.Filter = "CSV File (*.csv)|*.csv";
-                sfd.FileName = $"BaoCao_{tabName}_{DateTime.Now:yyyyMMdd_HHmm}.csv";
+                DateTime tu = dtpTuNgay.Value.Date;
+                DateTime den = dtpDenNgay.Value.Date;
 
-                if (sfd.ShowDialog() == DialogResult.OK)
+                using (SaveFileDialog sfd = new SaveFileDialog())
                 {
-                    StringBuilder sb = new StringBuilder();
-                    for (int i = 0; i < activeGrid.Columns.Count; i++)
-                    {
-                        sb.Append(activeGrid.Columns[i].HeaderText + (i == activeGrid.Columns.Count - 1 ? "" : ","));
-                    }
-                    sb.AppendLine();
+                    sfd.Title = "Xuất báo cáo quản trị An Nhiên Hotel";
+                    sfd.Filter = "Excel Workbook (*.xlsx)|*.xlsx|CSV UTF-8 (*.csv)|*.csv";
+                    sfd.DefaultExt = "xlsx";
+                    sfd.FilterIndex = 1;
+                    sfd.FileName = $"BaoCao_{tabName}_{DateTime.Now:yyyyMMdd_HHmm}.xlsx";
 
-                    foreach (DataGridViewRow row in activeGrid.Rows)
+                    if (sfd.ShowDialog() == DialogResult.OK)
                     {
-                        for (int i = 0; i < activeGrid.Columns.Count; i++)
+                        Cursor.Current = Cursors.WaitCursor;
+
+                        DataTable dtKpi = baoCaoDAL.LayTongQuanDoanhThu(tu, den);
+                        DataTable dtHDExcel = baoCaoDAL.LayDanhSachHoaDonXuatExcel(tu, den);
+                        DataTable dtTopDV = baoCaoDAL.LayTopDichVuSuDungNhieu(tu, den);
+                        DataTable dtCSExcel = baoCaoDAL.LayCongSuatPhongXuatExcel();
+                        DataTable dtLuotDat = baoCaoDAL.LayLuotDatPhong(tu, den);
+                        DataTable dtVipExcel = baoCaoDAL.LayKhachHangVipXuatExcel();
+
+                        string ext = Path.GetExtension(sfd.FileName)?.ToLowerInvariant() ?? ".xlsx";
+                        if (ext == ".csv")
                         {
-                            string val = row.Cells[i].Value?.ToString() ?? "";
-                            sb.Append($"\"{val.Replace("\"", "\"\"")}\"" + (i == activeGrid.Columns.Count - 1 ? "" : ","));
+                            DataTable dtCsv = currentTabIndex == 0 ? dtHDExcel : (currentTabIndex == 1 ? dtCSExcel : dtVipExcel);
+                            ExcelExportHelper.XuatBaoCaoCsvDayDu(sfd.FileName, tu, den, tenBaoCaoHienThi, dtKpi, dtCsv);
                         }
-                        sb.AppendLine();
-                    }
+                        else
+                        {
+                            ExcelExportHelper.XuatBaoCaoXlsx(
+                                sfd.FileName,
+                                tu,
+                                den,
+                                currentTabIndex,
+                                dtKpi,
+                                dtHDExcel,
+                                dtTopDV,
+                                dtCSExcel,
+                                dtLuotDat,
+                                dtVipExcel);
+                        }
 
-                    File.WriteAllText(sfd.FileName, sb.ToString(), new UTF8Encoding(true));
-                    MessageBox.Show($"Xuất báo cáo [{tabName}] thành công!\nFile đã được mã hóa UTF-8 chuẩn mở trực tiếp bằng Microsoft Excel không lỗi font tiếng Việt.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        Cursor.Current = Cursors.Default;
+
+                        DialogResult moFile = MessageBox.Show(
+                            $"Xuất báo cáo Excel chuẩn thành công!\n\n" +
+                            $"• Đường dẫn: {sfd.FileName}\n" +
+                            $"• Bao gồm 3 Sheet chuyên nghiệp: Doanh thu & Hóa đơn (19 cột chi tiết), Công suất & Lượt đặt, Khách hàng VIP.\n" +
+                            $"• Đã định dạng sẵn độ rộng cột, tiền tệ VNĐ và bảng tổng kết.\n\n" +
+                            $"Bạn có muốn mở file báo cáo ngay bây giờ không?",
+                            "Xuất báo cáo thành công",
+                            MessageBoxButtons.YesNo,
+                            MessageBoxIcon.Information);
+
+                        if (moFile == DialogResult.Yes)
+                        {
+                            Process.Start(new ProcessStartInfo(sfd.FileName) { UseShellExecute = true });
+                        }
+                    }
                 }
             }
             catch (Exception ex)
             {
+                Cursor.Current = Cursors.Default;
                 MessageBox.Show("Lỗi xuất file: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }

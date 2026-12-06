@@ -189,7 +189,7 @@
             lblIconSearch.Name = "lblIconSearch";
             lblIconSearch.Size = new Size(26, 38);
             lblIconSearch.TabIndex = 0;
-            lblIconSearch.Text = "🔍";
+            lblIconSearch.Text = "";
             lblIconSearch.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // cardRight

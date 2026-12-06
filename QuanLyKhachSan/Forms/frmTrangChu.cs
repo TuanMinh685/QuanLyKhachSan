@@ -20,12 +20,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
         private frmVoucher manHinhVoucher;
         private frmBaoCao manHinhBaoCao;
         private frmTaiKhoan manHinhTaiKhoan;
+        private frmNhanVien manHinhNhanVien;
         private frmLoaiPhong manHinhLoaiPhong;
         private frmPhuongThucThanhToan manHinhPhuongThucTT;
 
         private Button nutDangChon = null;
         private Button btnBanLamViec;
         private Button btnTaiKhoan;
+        private Button btnNhanVien;
         private Button btnPhuongThucTT;
         private Button btnLoaiPhong;
         private Button btnKhoaManHinh;
@@ -37,6 +39,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
         private float _headerSweepProgress = 1.0f;
         private float _activePillScale = 1.0f;
         private bool _daChayIntro = false;
+        private readonly Dictionary<Button, string> _sidebarIcons = new Dictionary<Button, string>();
 
         public frmTrangChu()
         {
@@ -45,7 +48,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             UITheme.DisableMnemonics(this);
             lblTitleSection.UseMnemonic = false; // hiển thị đúng ký tự '&' trong tiêu đề
 
-            // 1. NÂNG CẤP LOGO THƯƠNG HIỆU TRÊN SIDEBAR & CHUẨN HÓA KÍCH THƯỚC KHUNG (CHỐNG LỆCH DPI)
+            // Thiết lập logo và kích thước thanh bên, thanh tiêu đề
             pnlSidebar.Width = 276;
             pnlLogo.Height = 84;
             pnlHeader.Height = 72;
@@ -59,11 +62,11 @@ namespace Quản_Lý_Khách_Sạn.Forms
             lblHotelSub.Text = "HOSPITALITY PMS PRO";
             pnlLogo.Paint += PnlLogo_Paint;
 
-            // 2. KHỞI TẠO CÁC NÚT ĐIỀU HƯỚNG BỔ SUNG
+            // Khởi tạo các nút menu bổ sung theo vai trò
             btnBanLamViec = new Button
             {
                 Name = "btnBanLamViec",
-                Text = "⊞  Bàn làm việc lễ tân",
+                Text = "Bàn làm việc lễ tân",
                 Dock = DockStyle.Top,
                 Height = 52,
                 Cursor = Cursors.Hand,
@@ -72,7 +75,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 ForeColor = Color.FromArgb(203, 213, 225),
                 BackColor = Color.FromArgb(15, 37, 55),
                 TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(26, 0, 0, 0),
+                Padding = new Padding(52, 0, 0, 0),
                 UseMnemonic = false
             };
             btnBanLamViec.FlatAppearance.BorderSize = 0;
@@ -83,7 +86,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnTaiKhoan = new Button
             {
                 Name = "btnTaiKhoan",
-                Text = "🛡️  Tài khoản & Phân quyền",
+                Text = "Tài khoản & Phân quyền",
                 Dock = DockStyle.Top,
                 Height = 52,
                 Cursor = Cursors.Hand,
@@ -92,7 +95,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 ForeColor = Color.FromArgb(203, 213, 225),
                 BackColor = Color.FromArgb(15, 37, 55),
                 TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(26, 0, 0, 0),
+                Padding = new Padding(52, 0, 0, 0),
                 UseMnemonic = false
             };
             btnTaiKhoan.FlatAppearance.BorderSize = 0;
@@ -100,10 +103,10 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlSidebar.Controls.Add(btnTaiKhoan);
             pnlSidebar.Controls.SetChildIndex(btnTaiKhoan, 1);
 
-            btnPhuongThucTT = new Button
+            btnNhanVien = new Button
             {
-                Name = "btnPhuongThucTT",
-                Text = "💳  Phương thức TT",
+                Name = "btnNhanVien",
+                Text = "Nhân viên",
                 Dock = DockStyle.Top,
                 Height = 52,
                 Cursor = Cursors.Hand,
@@ -112,7 +115,27 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 ForeColor = Color.FromArgb(203, 213, 225),
                 BackColor = Color.FromArgb(15, 37, 55),
                 TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(26, 0, 0, 0),
+                Padding = new Padding(52, 0, 0, 0),
+                UseMnemonic = false
+            };
+            btnNhanVien.FlatAppearance.BorderSize = 0;
+            btnNhanVien.Click += (_, __) => MoNhanVien();
+            pnlSidebar.Controls.Add(btnNhanVien);
+            pnlSidebar.Controls.SetChildIndex(btnNhanVien, pnlSidebar.Controls.GetChildIndex(btnTaiKhoan));
+
+            btnPhuongThucTT = new Button
+            {
+                Name = "btnPhuongThucTT",
+                Text = "Phương thức TT",
+                Dock = DockStyle.Top,
+                Height = 52,
+                Cursor = Cursors.Hand,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(203, 213, 225),
+                BackColor = Color.FromArgb(15, 37, 55),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(52, 0, 0, 0),
                 UseMnemonic = false,
                 Visible = false
             };
@@ -123,7 +146,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnLoaiPhong = new Button
             {
                 Name = "btnLoaiPhong",
-                Text = "🏷️  Loại phòng & giá",
+                Text = "Loại phòng & giá",
                 Dock = DockStyle.Top,
                 Height = 52,
                 Cursor = Cursors.Hand,
@@ -132,7 +155,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 ForeColor = Color.FromArgb(203, 213, 225),
                 BackColor = Color.FromArgb(15, 37, 55),
                 TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(26, 0, 0, 0),
+                Padding = new Padding(52, 0, 0, 0),
                 UseMnemonic = false
             };
             btnLoaiPhong.FlatAppearance.BorderSize = 0;
@@ -140,14 +163,28 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlSidebar.Controls.Add(btnLoaiPhong);
             pnlSidebar.Controls.SetChildIndex(btnLoaiPhong, pnlSidebar.Controls.GetChildIndex(btnPhong));
 
-            // 3. ĐỒNG BỘ PRO MAX NAV INDICATOR CHO TOÀN BỘ NÚT MENU SIDEBAR
+            // Đăng ký biểu tượng SVG cho từng mục điều hướng thanh bên
+            _sidebarIcons[btnBanLamViec] = "dashboard";
+            _sidebarIcons[btnPhong] = "door";
+            _sidebarIcons[btnLoaiPhong] = "tag";
+            _sidebarIcons[btnDatPhong] = "calendar";
+            _sidebarIcons[btnKhachHang] = "user";
+            _sidebarIcons[btnDichVu] = "bell";
+            _sidebarIcons[btnHoaDon] = "credit-card";
+            _sidebarIcons[btnVoucher] = "award";
+            _sidebarIcons[btnBaoCao] = "bar-chart";
+            _sidebarIcons[btnNhanVien] = "users";
+            _sidebarIcons[btnTaiKhoan] = "shield";
+            _sidebarIcons[btnPhuongThucTT] = "wallet";
+
+            // Cấu hình sự kiện vẽ biểu tượng SVG và vạch đánh dấu cho các nút menu sidebar
             foreach (Control ctrl in pnlSidebar.Controls)
             {
                 if (ctrl is Button btn && btn != btnDangXuat)
                 {
                     btn.UseMnemonic = false;
                     btn.Height = 52;
-                    btn.Padding = new Padding(26, 0, 0, 0);
+                    btn.Padding = new Padding(52, 0, 0, 0);
                     btn.FlatAppearance.BorderSize = 0;
                     btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(20, 47, 69);
                     btn.FlatAppearance.MouseDownBackColor = Color.FromArgb(26, 58, 84);
@@ -156,14 +193,16 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 }
             }
 
+            btnDangXuat.Padding = new Padding(52, 0, 0, 0);
             btnDangXuat.FlatAppearance.MouseOverBackColor = Color.FromArgb(30, 41, 59);
             btnDangXuat.Paint += (s, e) =>
             {
                 using var pen = new Pen(Color.FromArgb(30, 58, 82), 1f);
                 e.Graphics.DrawLine(pen, 20, 0, btnDangXuat.Width - 20, 0);
+                SvgIconHelper.Draw(e.Graphics, "log-out", new Rectangle(24, (btnDangXuat.Height - 18) / 2, 18, 18), btnDangXuat.ForeColor);
             };
 
-            // 4. THIẾT KẾ HEADER TRUNG TÂM HIỆN ĐẠI (BREADCRUMB + ĐỒNG HỒ THỜI GIAN THỰC + NÚT BẢO MẬT)
+            // Khởi tạo thanh tiêu đề, đồng hồ và các nút thao tác nhanh
             KeyPreview = true;
             KeyDown += frmTrangChu_KeyDown;
 
@@ -187,7 +226,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnKhoaManHinh = new Button
             {
                 Name = "btnKhoaManHinh",
-                Text = "🔒 Khóa máy (Ctrl+L)",
+                Text = "Khóa máy (Ctrl+L)",
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 Size = new Size(192, 36),
                 BackColor = Color.FromArgb(248, 250, 252),
@@ -200,11 +239,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnKhoaManHinh.MouseEnter += (s, e) => btnKhoaManHinh.BackColor = Color.FromArgb(226, 232, 240);
             btnKhoaManHinh.MouseLeave += (s, e) => btnKhoaManHinh.BackColor = Color.FromArgb(248, 250, 252);
             btnKhoaManHinh.Click += (s, e) => MoKhoaManHinh();
+            SvgIconHelper.SetButton(btnKhoaManHinh, "lock", null, 15, UITheme.DarkNavy);
 
             btnDoiMK = new Button
             {
                 Name = "btnDoiMK",
-                Text = "🔑 Đổi MK",
+                Text = "Đổi MK",
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 Size = new Size(112, 36),
                 BackColor = Color.FromArgb(248, 250, 252),
@@ -217,6 +257,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnDoiMK.MouseEnter += (s, e) => btnDoiMK.BackColor = Color.FromArgb(226, 232, 240);
             btnDoiMK.MouseLeave += (s, e) => btnDoiMK.BackColor = Color.FromArgb(248, 250, 252);
             btnDoiMK.Click += (s, e) => MoDoiMatKhau();
+            SvgIconHelper.SetButton(btnDoiMK, "key", null, 15, UITheme.PrimaryOrange);
 
             lblClock = new Label
             {
@@ -226,8 +267,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = UITheme.PrimaryOrange,
                 TextAlign = ContentAlignment.MiddleRight,
-                Text = "🕒 " + DateTime.Now.ToString("HH:mm:ss  •  dd/MM/yyyy")
+                Text = DateTime.Now.ToString("HH:mm:ss  •  dd/MM/yyyy")
             };
+            SvgIconHelper.SetLabel(lblClock, "clock", null, 14, UITheme.PrimaryOrange);
 
             lblUserGreeting.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblUserGreeting.Size = new Size(400, 24);
@@ -244,14 +286,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
             timerClock.Tick += (_, __) =>
             {
                 if (!IsDisposed && lblClock != null)
-                    lblClock.Text = "🕒 " + DateTime.Now.ToString("HH:mm:ss  •  dd/MM/yyyy");
+                    lblClock.Text = DateTime.Now.ToString("HH:mm:ss  •  dd/MM/yyyy");
             };
             timerClock.Start();
 
             ApDungPhanQuyen();
             CapNhatBoCucHeader();
 
-            // 5. HIỆU ỨNG ENTRANCE ANIMATION KHI ĐĂNG NHẬP VÀO TRANG CHỦ (60FPS HARDWARE + STAGGERED CASCADE)
+            // Hiệu ứng hiển thị mượt khi vừa mở trang chủ
             Opacity = 0.02;
             Shown += frmTrangChu_Shown;
         }
@@ -260,9 +302,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
         {
             if (IsDisposed || pnlHeader == null || btnKhoaManHinh == null || btnDoiMK == null) return;
 
-            // Đo chính xác độ rộng chữ theo DPI hiện tại để nút không bao giờ bị cắt hoặc xuống dòng
-            int lockW = Math.Max(184, TextRenderer.MeasureText(btnKhoaManHinh.Text, btnKhoaManHinh.Font).Width + 28);
-            int passW = Math.Max(108, TextRenderer.MeasureText(btnDoiMK.Text, btnDoiMK.Font).Width + 26);
+            // Đo độ rộng nút theo DPI hiện tại (đã cộng phần biểu tượng SVG) để không bị cắt chữ
+            int lockW = Math.Max(192, TextRenderer.MeasureText(btnKhoaManHinh.Text, btnKhoaManHinh.Font).Width + 50);
+            int passW = Math.Max(118, TextRenderer.MeasureText(btnDoiMK.Text, btnDoiMK.Font).Width + 48);
 
             btnKhoaManHinh.Size = new Size(lockW, 38);
             btnDoiMK.Size = new Size(passW, 38);
@@ -290,10 +332,10 @@ namespace Quản_Lý_Khách_Sạn.Forms
             Color bgDark = Color.FromArgb(15, 37, 55);
             Color fgNormal = Color.FromArgb(203, 213, 225);
 
-            // Đặt trạng thái khởi đầu của hiệu ứng Staggered Cascade
+            // Trạng thái ban đầu trước khi chạy hiệu ứng mở trang chủ
             foreach (var btn in navButtons)
             {
-                btn.Padding = new Padding(58, 0, 0, 0);
+                btn.Padding = new Padding(84, 0, 0, 0);
                 btn.ForeColor = bgDark;
             }
             lblBreadcrumb.Location = new Point(76, 13);
@@ -303,7 +345,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             manHinhBanLamViec?.CapNhatKhungHinhIntro(0, 24);
 
             int step = 0;
-            const int totalSteps = 24; // ~360ms ở 60FPS
+            const int totalSteps = 24;
             var tmrIntro = new System.Windows.Forms.Timer { Interval = 15 };
             tmrIntro.Tick += (s, ev) =>
             {
@@ -316,12 +358,10 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
                 step++;
                 double t = Math.Min(1.0, (double)step / totalSteps);
-                double easeOut = 1.0 - Math.Pow(1.0 - t, 3); // Cubic Ease-Out
+                double easeOut = 1.0 - Math.Pow(1.0 - t, 3);
 
-                // 1) Fade-In toàn cửa sổ (GPU DWM Compositor)
                 Opacity = Math.Max(0.02, easeOut);
 
-                // 2) Trượt tiêu đề Header & Dải sáng Shimmer
                 int headerX = 38 + (int)Math.Round(38 * (1.0 - easeOut));
                 lblBreadcrumb.Location = new Point(headerX, 13);
                 lblTitleSection.Location = new Point(headerX, 30);
@@ -329,7 +369,6 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 _activePillScale = (float)(0.1 + 0.9 * easeOut);
                 pnlHeader.Invalidate();
 
-                // 3) Staggered Cascade cho từng nút Menu trên Sidebar từ trên xuống
                 for (int i = 0; i < navButtons.Count; i++)
                 {
                     var btn = navButtons[i];
@@ -338,7 +377,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     double tBtn = Math.Clamp((step - startStep) / duration, 0.0, 1.0);
                     double easeBtn = 1.0 - Math.Pow(1.0 - tBtn, 3);
 
-                    int padLeft = 26 + (int)Math.Round(32 * (1.0 - easeBtn));
+                    int padLeft = 52 + (int)Math.Round(32 * (1.0 - easeBtn));
                     btn.Padding = new Padding(padLeft, 0, 0, 0);
 
                     Color targetFg = ReferenceEquals(btn, nutDangChon) ? Color.White : fgNormal;
@@ -346,7 +385,6 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     btn.Invalidate();
                 }
 
-                // 4) Hiệu ứng nổi tuần tự 4 thẻ Quick Actions trên Bàn làm việc Lễ tân
                 manHinhBanLamViec?.CapNhatKhungHinhIntro(step, totalSteps);
 
                 if (step >= totalSteps)
@@ -358,7 +396,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     lblTitleSection.Location = new Point(38, 30);
                     foreach (var btn in navButtons)
                     {
-                        btn.Padding = new Padding(26, 0, 0, 0);
+                        btn.Padding = new Padding(52, 0, 0, 0);
                         btn.ForeColor = ReferenceEquals(btn, nutDangChon) ? Color.White : fgNormal;
                         btn.Invalidate();
                     }
@@ -388,7 +426,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             _timerTabAnim?.Dispose();
 
             int step = 0;
-            const int totalSteps = 10; // ~150ms phản hồi tức thì
+            const int totalSteps = 10;
             _headerSweepProgress = 0.0f;
             _activePillScale = 0.2f;
             lblTitleSection.Location = new Point(58, 30);
@@ -428,12 +466,21 @@ namespace Quản_Lý_Khách_Sạn.Forms
             _timerTabAnim.Start();
         }
 
+        public bool DangXuat { get; private set; }
+
         private void frmTrangChu_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Control && e.KeyCode == Keys.L)
             {
                 e.SuppressKeyPress = true;
                 MoKhoaManHinh();
+            }
+            else if (ReferenceEquals(manHinhHienTai, manHinhBanLamViec))
+            {
+                if (e.Control && e.KeyCode == Keys.N) { e.SuppressKeyPress = true; MoDatPhong(); }
+                else if (e.Control && e.KeyCode == Keys.F) { e.SuppressKeyPress = true; MoKhachHang(); }
+                else if (e.KeyCode == Keys.F5) { e.SuppressKeyPress = true; ThucHienNhanPhong(); }
+                else if (e.KeyCode == Keys.F6) { e.SuppressKeyPress = true; ThucHienTraPhong(); }
             }
         }
 
@@ -442,6 +489,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             using var f = new frmKhoaManHinhModal();
             if (f.ShowDialog(this) == DialogResult.Abort)
             {
+                DangXuat = true;
                 Close();
             }
         }
@@ -456,12 +504,17 @@ namespace Quản_Lý_Khách_Sạn.Forms
         {
             bool admin = Quản_Lý_Khách_Sạn.Session.LaAdmin;
             btnTaiKhoan.Visible = admin;
-            btnPhuongThucTT.Visible = false; // Tinh gọn menu: Phương thức TT tích hợp sẵn trong màn hình Hóa đơn
+            btnNhanVien.Visible = admin;
+            btnPhuongThucTT.Visible = admin;
             btnLoaiPhong.Visible = admin;
             btnVoucher.Visible = admin;
             btnBaoCao.Visible = admin;
-            lblUserGreeting.Text = (admin ? "🛡️ Quản trị viên (Admin)" : "🛎️ Ca trực Lễ tân") +
-                "  •  " + Quản_Lý_Khách_Sạn.Session.TenDangNhap;
+            SvgIconHelper.SetLabel(
+                lblUserGreeting,
+                admin ? "shield" : "bell",
+                (admin ? "Quản trị viên (Admin)" : "Ca trực Lễ tân") + "  •  " + Quản_Lý_Khách_Sạn.Session.TenDangNhap,
+                15,
+                admin ? UITheme.PrimaryOrange : UITheme.PrimaryBlue);
         }
 
         private bool YeuCauAdmin()
@@ -516,44 +569,54 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
         private void MoDanhSachPhong()
         {
-            if (manHinhPhong == null || manHinhPhong.IsDisposed)
+            bool daMo = manHinhPhong != null && !manHinhPhong.IsDisposed;
+            if (!daMo)
                 manHinhPhong = new frmDanhSachPhong();
 
             HienThiManHinh(manHinhPhong, btnPhong, "DANH SÁCH & TRẠNG THÁI PHÒNG");
+            if (daMo) manHinhPhong.TaiLaiDuLieu();
         }
 
         private void MoDichVu()
         {
-            if (manHinhDichVu == null || manHinhDichVu.IsDisposed)
+            bool daMo = manHinhDichVu != null && !manHinhDichVu.IsDisposed;
+            if (!daMo)
                 manHinhDichVu = new frmDichVu();
 
             HienThiManHinh(manHinhDichVu, btnDichVu, "DANH MỤC DỊCH VỤ PHÒNG");
+            if (daMo) manHinhDichVu.TaiLaiDuLieu();
         }
 
         private void MoHoaDon()
         {
-            if (manHinhHoaDon == null || manHinhHoaDon.IsDisposed)
+            bool daMo = manHinhHoaDon != null && !manHinhHoaDon.IsDisposed;
+            if (!daMo)
                 manHinhHoaDon = new frmHoaDon();
 
             HienThiManHinh(manHinhHoaDon, btnHoaDon, "HÓA ĐƠN & THANH TOÁN TRẢ PHÒNG");
+            if (daMo) manHinhHoaDon.TaiLaiDuLieu();
         }
 
         private void MoVoucher()
         {
             if (!YeuCauAdmin()) return;
-            if (manHinhVoucher == null || manHinhVoucher.IsDisposed)
+            bool daMo = manHinhVoucher != null && !manHinhVoucher.IsDisposed;
+            if (!daMo)
                 manHinhVoucher = new frmVoucher();
 
             HienThiManHinh(manHinhVoucher, btnVoucher, "QUẢN LÝ MÃ GIẢM GIÁ (VOUCHER)");
+            if (daMo) manHinhVoucher.TaiLaiDuLieu();
         }
 
         private void MoBaoCao()
         {
             if (!YeuCauAdmin()) return;
-            if (manHinhBaoCao == null || manHinhBaoCao.IsDisposed)
+            bool daMo = manHinhBaoCao != null && !manHinhBaoCao.IsDisposed;
+            if (!daMo)
                 manHinhBaoCao = new frmBaoCao();
 
             HienThiManHinh(manHinhBaoCao, btnBaoCao, "BÁO CÁO DOANH THU & THỐNG KÊ");
+            if (daMo) manHinhBaoCao.TaiLaiDuLieu();
         }
 
         private void MoTaiKhoan()
@@ -563,6 +626,17 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 manHinhTaiKhoan = new frmTaiKhoan();
 
             HienThiManHinh(manHinhTaiKhoan, btnTaiKhoan, "QUẢN LÝ TÀI KHOẢN & PHÂN QUYỀN");
+        }
+
+        private void MoNhanVien()
+        {
+            if (!YeuCauAdmin()) return;
+            if (manHinhNhanVien == null || manHinhNhanVien.IsDisposed)
+                manHinhNhanVien = new frmNhanVien();
+            else
+                manHinhNhanVien.TaiLaiDuLieu();
+
+            HienThiManHinh(manHinhNhanVien, btnNhanVien, "QUẢN LÝ NHÂN VIÊN");
         }
 
         private void MoLoaiPhong()
@@ -594,7 +668,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     try
                     {
                         LeTanLuuTruBLL.NhanPhong(f.MaDatPhong);
-                        MessageBox.Show($"🎉 Nhận phòng thành công!\nKhách hàng {f.TenKhach} đã nhận phòng {f.SoPhong}.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show($"Nhận phòng thành công!\nKhách hàng {f.TenKhach} đã nhận phòng {f.SoPhong}.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         manHinhBanLamViec?.TaiDuLieuHoatDong();
                         manHinhPhong?.TaiLaiDuLieu();
                     }
@@ -646,12 +720,6 @@ namespace Quản_Lý_Khách_Sạn.Forms
             }
         }
 
-        // Các form khác vẫn gọi qua hàm cũ của trang chủ.
-        private void MoFormCon(Form formCon, Button nutMenu, string tieuDe)
-        {
-            HienThiManHinh(formCon, nutMenu, tieuDe);
-        }
-
         private void HienThiManHinh(Control manHinh, Button nutMenu, string tieuDe)
         {
             if (ReferenceEquals(manHinhHienTai, manHinh))
@@ -682,7 +750,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
                 if (manHinhCu != null && !manHinhCu.IsDisposed)
                 {
-                    // Tối ưu đa nhiệm Pro Max: Ẩn màn hình cũ, giữ nguyên bộ nhớ & trạng thái làm việc (không Dispose)
+                    // Ẩn màn hình cũ thay vì đóng để chuyển qua lại nhanh hơn và giữ trạng thái đang nhập
                     manHinhCu.Hide();
                 }
 
@@ -767,11 +835,21 @@ namespace Quản_Lý_Khách_Sạn.Forms
         {
             if (sender is not Button btn) return;
             bool active = ReferenceEquals(btn, nutDangChon);
-            if (!active) return;
 
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-            // Thanh chỉ báo trạng thái đang chọn (Active Left Pill Bar) co giãn mượt theo _activePillScale
+            if (_sidebarIcons.TryGetValue(btn, out string iconName))
+            {
+                int iconX = Math.Max(22, btn.Padding.Left - 28);
+                Color iconColor = active
+                    ? (_daChayIntro ? Color.FromArgb(251, 146, 60) : btn.ForeColor)
+                    : btn.ForeColor;
+                SvgIconHelper.Draw(e.Graphics, iconName, new Rectangle(iconX, (btn.Height - 18) / 2, 18, 18), iconColor);
+            }
+
+            if (!active) return;
+
+            // Thanh đánh dấu mục đang chọn bên trái nút menu
             int fullH = Math.Max(16, btn.Height - 20);
             int curH = Math.Max(6, (int)Math.Round(fullH * _activePillScale));
             int topY = (btn.Height - curH) / 2;
@@ -782,7 +860,6 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 e.Graphics.FillPath(pillBrush, pillPath);
             }
 
-            // Dấu mũi tên điều hướng bên phải trượt êm vào vị trí
             int chevronOffset = (int)Math.Round(10 * (1.0f - _activePillScale));
             using (var chevronFont = new Font("Segoe UI", 11F, FontStyle.Bold))
             {
@@ -801,7 +878,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-            // Dải sáng Shimmer chạy ngang đỉnh Header khi khởi chạy hoặc chuyển Tab
+            // Vạch sáng chạy ngang đỉnh header khi mở hoặc đổi mục
             if (_headerSweepProgress > 0.0f && _headerSweepProgress < 1.0f && pnlHeader.Width > 10)
             {
                 int sweepWidth = Math.Max(4, (int)Math.Round(pnlHeader.Width * _headerSweepProgress));
@@ -816,7 +893,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 }
             }
 
-            // Thanh nhấn dọc màu cam bên trái tiêu đề trang co giãn mượt
+            // Thanh nhấn dọc bên trái tiêu đề trang
             int fullAccentH = Math.Max(20, pnlHeader.Height - 32);
             int curAccentH = Math.Max(8, (int)Math.Round(fullAccentH * _activePillScale));
             int accentTop = (pnlHeader.Height - curAccentH) / 2;
@@ -874,6 +951,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             if (MessageBox.Show("Bạn có muốn đăng xuất khỏi hệ thống?", "Xác nhận",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
+                DangXuat = true;
                 Quản_Lý_Khách_Sạn.Session.DangXuat();
                 this.Close(); // Program sẽ mở lại màn hình đăng nhập sau khi trang chủ đóng.
             }

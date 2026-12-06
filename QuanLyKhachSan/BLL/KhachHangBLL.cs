@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-// using Microsoft.Data.SqlClient; // migrated to Supabase Npgsql
 using Quản_Lý_Khách_Sạn.DAL;
 using Quản_Lý_Khách_Sạn.Models;
 
@@ -23,7 +22,7 @@ namespace Quản_Lý_Khách_Sạn.BLL
     /// </summary>
     public class KhachHangBLL
     {
-        // ====== Hằng số quy tắc nghiệp vụ (đổi 1 chỗ, áp dụng toàn hệ thống) ======
+        // Hằng số quy tắc nghiệp vụ (đổi 1 chỗ, áp dụng toàn hệ thống)
         public const int SO_DONG_TOI_DA = 50;            // số hồ sơ nạp lên lưới mỗi lần
         public const int TUOI_TOI_THIEU = 18;            // khách đứng tên đặt phòng phải đủ tuổi
         private const string MSG_TRUNG_GIAY_TO = "Số giấy tờ đã tồn tại trong hồ sơ khách hàng khác.";
@@ -36,9 +35,7 @@ namespace Quản_Lý_Khách_Sạn.BLL
 
         private readonly KhachHangDAL dal = new KhachHangDAL();
 
-        // ==================================================================
         // TRUY VẤN (chỉ chuyển tiếp, kèm chuẩn hóa tham số)
-        // ==================================================================
         public List<KhachHang> TimKiem(string tuKhoa, string nhom)
         {
             return dal.TimKiem(tuKhoa, nhom, SO_DONG_TOI_DA);
@@ -58,16 +55,22 @@ namespace Quản_Lý_Khách_Sạn.BLL
             return chuan != null && dal.TonTaiSoGiayTo(chuan, maHienTai);
         }
 
-        // ==================================================================
         // THÊM MỚI
-        // ==================================================================
         public KetQuaLuu Them(KhachHang kh)
         {
             var kq = new KetQuaLuu();
 
             ChuanHoa(kh);                                   // bước 1: làm sạch dữ liệu
             KiemTraHopLe(kh, kq.LoiTheoTruong);             // bước 2: kiểm tra quy tắc (không cần chạm DB)
-            KiemTraTrungGiayToTruocKhiLuu(kh, kq);          // bước 3: kiểm tra quy tắc cần DB
+            try
+            {
+                KiemTraTrungGiayToTruocKhiLuu(kh, kq);          // bước 3: kiểm tra quy tắc cần DB
+            }
+            catch (Exception ex)
+            {
+                kq.ThongBao = "Lỗi cơ sở dữ liệu: " + ex.Message;
+                return kq;
+            }
 
             if (kq.LoiTheoTruong.Count > 0)
             {
@@ -83,9 +86,11 @@ namespace Quản_Lý_Khách_Sạn.BLL
             }
             catch (Exception ex) when (ex is PostgresException pe && pe.SqlState == "23505" || ex.Message.Contains("23505") || ex.Message.Contains("duplicate"))
             {
-                // Hai lễ tân cùng lưu 1 giấy tờ trong cùng 1 giây: bước 3 chưa kịp thấy trùng,
-                // nhưng unique index của CSDL là "chốt chặn cuối" và ném lỗi trùng.
-                kq.LoiTheoTruong["SoGiayTo"] = MSG_TRUNG_GIAY_TO;
+                string detail = (ex as PostgresException)?.ConstraintName ?? ex.Message;
+                if (detail.IndexOf("sodienthoai", StringComparison.OrdinalIgnoreCase) >= 0)
+                    kq.LoiTheoTruong["DienThoai"] = "Số điện thoại này đã được đăng ký cho hồ sơ khách hàng khác.";
+                else
+                    kq.LoiTheoTruong["SoGiayTo"] = MSG_TRUNG_GIAY_TO;
                 kq.ThongBao = "Vui lòng kiểm tra lại các trường được đánh dấu.";
             }
             catch (Exception ex)
@@ -95,9 +100,7 @@ namespace Quản_Lý_Khách_Sạn.BLL
             return kq;
         }
 
-        // ==================================================================
         // CẬP NHẬT
-        // ==================================================================
         public KetQuaLuu CapNhat(KhachHang kh)
         {
             var kq = new KetQuaLuu { MaKhachHang = kh.MaKhachHang };
@@ -110,7 +113,15 @@ namespace Quản_Lý_Khách_Sạn.BLL
 
             ChuanHoa(kh);
             KiemTraHopLe(kh, kq.LoiTheoTruong);
-            KiemTraTrungGiayToTruocKhiLuu(kh, kq);
+            try
+            {
+                KiemTraTrungGiayToTruocKhiLuu(kh, kq);
+            }
+            catch (Exception ex)
+            {
+                kq.ThongBao = "Lỗi cơ sở dữ liệu: " + ex.Message;
+                return kq;
+            }
 
             if (kq.LoiTheoTruong.Count > 0)
             {
@@ -132,7 +143,11 @@ namespace Quản_Lý_Khách_Sạn.BLL
             }
             catch (Exception ex) when (ex is PostgresException pe && pe.SqlState == "23505" || ex.Message.Contains("23505") || ex.Message.Contains("duplicate"))
             {
-                kq.LoiTheoTruong["SoGiayTo"] = MSG_TRUNG_GIAY_TO;
+                string detail = (ex as PostgresException)?.ConstraintName ?? ex.Message;
+                if (detail.IndexOf("sodienthoai", StringComparison.OrdinalIgnoreCase) >= 0)
+                    kq.LoiTheoTruong["DienThoai"] = "Số điện thoại này đã được đăng ký cho hồ sơ khách hàng khác.";
+                else
+                    kq.LoiTheoTruong["SoGiayTo"] = MSG_TRUNG_GIAY_TO;
                 kq.ThongBao = "Vui lòng kiểm tra lại các trường được đánh dấu.";
             }
             catch (Exception ex)
@@ -142,9 +157,7 @@ namespace Quản_Lý_Khách_Sạn.BLL
             return kq;
         }
 
-        // ==================================================================
         // CHUẨN HÓA – "làm sạch" dữ liệu trước khi kiểm tra / lưu
-        // ==================================================================
         private static void ChuanHoa(KhachHang kh)
         {
             kh.HoTen = RxNhieuTrang.Replace((kh.HoTen ?? "").Trim(), " ");               // "  Nguyễn   Văn  A " -> "Nguyễn Văn A"
@@ -177,17 +190,15 @@ namespace Quản_Lý_Khách_Sạn.BLL
                 || q.Equals("Vietnam", StringComparison.OrdinalIgnoreCase);
         }
 
-        // ==================================================================
         // KIỂM TRA QUY TẮC (không cần truy cập DB)
-        // ==================================================================
         private static void KiemTraHopLe(KhachHang kh, Dictionary<string, string> loi)
         {
-            // --- Họ tên (bắt buộc) ---
+            // Họ tên (bắt buộc)
             if (kh.HoTen.Length == 0) loi["HoTen"] = "Vui lòng nhập họ và tên.";
             else if (kh.HoTen.Length < 2) loi["HoTen"] = "Họ và tên quá ngắn.";
             else if (kh.HoTen.Length > 100) loi["HoTen"] = "Họ và tên tối đa 100 ký tự.";
 
-            // --- Điện thoại (bắt buộc; luật khác nhau cho khách Việt Nam / nước ngoài) ---
+            // Điện thoại (bắt buộc; luật khác nhau cho khách Việt Nam / nước ngoài)
             if (kh.DienThoai.Length == 0)
                 loi["DienThoai"] = "Vui lòng nhập số điện thoại.";
             else if (LaVietNam(kh.QuocTich) && !RxSdtVN.IsMatch(kh.DienThoai))
@@ -195,7 +206,7 @@ namespace Quản_Lý_Khách_Sạn.BLL
             else if (!LaVietNam(kh.QuocTich) && !RxSdtQuocTe.IsMatch(kh.DienThoai))
                 loi["DienThoai"] = "SĐT không hợp lệ (8–15 chữ số, có thể bắt đầu bằng +).";
 
-            // --- Ngày sinh (tùy chọn; nếu nhập phải hợp lý) ---
+            // Ngày sinh (tùy chọn; nếu nhập phải hợp lý)
             if (kh.NgaySinh.HasValue)
             {
                 DateTime ns = kh.NgaySinh.Value.Date;
@@ -205,18 +216,18 @@ namespace Quản_Lý_Khách_Sạn.BLL
                 else if (ns.AddYears(TUOI_TOI_THIEU) > homNay) loi["NgaySinh"] = $"Khách đứng tên đặt phòng phải từ {TUOI_TOI_THIEU} tuổi.";
             }
 
-            // --- Email (tùy chọn) ---
+            // Email (tùy chọn)
             if (kh.Email != null)
             {
                 if (kh.Email.Length > 100) loi["Email"] = "Email tối đa 100 ký tự.";
                 else if (!RxEmail.IsMatch(kh.Email)) loi["Email"] = "Email không đúng định dạng.";
             }
 
-            // --- Số giấy tờ (tùy chọn ở bước hồ sơ; bắt buộc khi nhận phòng – chức năng 8) ---
+            // Số giấy tờ (tùy chọn ở bước hồ sơ; bắt buộc khi nhận phòng – chức năng 8)
             if (kh.SoGiayTo != null && !RxGiayTo.IsMatch(kh.SoGiayTo))
                 loi["SoGiayTo"] = "Số giấy tờ chỉ gồm chữ và số, dài 6–20 ký tự.";
 
-            // --- Giới tính / độ dài các trường văn bản ---
+            // Giới tính / độ dài các trường văn bản
             if (kh.GioiTinh != null && kh.GioiTinh != "Nam" && kh.GioiTinh != "Nữ" && kh.GioiTinh != "Khác")
                 loi["GioiTinh"] = "Giới tính không hợp lệ.";
             if (kh.QuocTich.Length > 50) loi["QuocTich"] = "Quốc tịch tối đa 50 ký tự.";
@@ -227,9 +238,15 @@ namespace Quản_Lý_Khách_Sạn.BLL
         /// <summary>Quy tắc cần hỏi DB: số giấy tờ không được trùng hồ sơ khác.</summary>
         private void KiemTraTrungGiayToTruocKhiLuu(KhachHang kh, KetQuaLuu kq)
         {
+            int? maTru = kh.MaKhachHang > 0 ? kh.MaKhachHang : (int?)null;   // thêm mới: không loại trừ ai
+            if (!string.IsNullOrEmpty(kh.DienThoai) && !kq.LoiTheoTruong.ContainsKey("DienThoai"))
+            {
+                if (dal.TonTaiSoDienThoai(kh.DienThoai, maTru))
+                    kq.LoiTheoTruong["DienThoai"] = "Số điện thoại này đã được đăng ký cho hồ sơ khách hàng khác.";
+            }
+
             if (kh.SoGiayTo == null || kq.LoiTheoTruong.ContainsKey("SoGiayTo")) return;
 
-            int? maTru = kh.MaKhachHang > 0 ? kh.MaKhachHang : (int?)null;   // thêm mới: không loại trừ ai
             if (dal.TonTaiSoGiayTo(kh.SoGiayTo, maTru))
                 kq.LoiTheoTruong["SoGiayTo"] = MSG_TRUNG_GIAY_TO;
         }

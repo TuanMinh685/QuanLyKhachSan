@@ -105,7 +105,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             this.lblIconSearch.Name = "lblIconSearch";
             this.lblIconSearch.Size = new System.Drawing.Size(26, 38);
             this.lblIconSearch.TabIndex = 0;
-            this.lblIconSearch.Text = "🔍";
+            this.lblIconSearch.Text = "";
             this.lblIconSearch.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // txtTimKiem

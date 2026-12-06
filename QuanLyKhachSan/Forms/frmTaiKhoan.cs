@@ -46,7 +46,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             cardMain.Paint += (s, e) => UITheme.DrawCard(s, e, 12);
 
-            // 1. Header
+            // 1. Tiêu đề
             pnlHeader = new Panel
             {
                 Dock = DockStyle.Top,
@@ -56,12 +56,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblTitle = new Label
             {
-                Text = "👤 QUẢN LÝ NHÂN SỰ & TÀI KHOẢN HỆ THỐNG",
+                Text = "QUẢN LÝ NHÂN SỰ & TÀI KHOẢN HỆ THỐNG",
                 Font = new Font("Segoe UI", 13.5F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(0, 0),
                 AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblTitle, "shield", null, 18, UITheme.PrimaryOrange);
 
             lblSubtitle = new Label
             {
@@ -83,8 +84,11 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
 
             lblPillTotal = TaoPill("Tổng: 0 nhân sự", Color.FromArgb(241, 245, 249), UITheme.DarkNavy);
-            lblPillAdmin = TaoPill("👑 Quản trị (Admin): 0", Color.FromArgb(238, 242, 255), Color.FromArgb(79, 70, 229));
-            lblPillLeTan = TaoPill("💼 Lễ tân (LeTan): 0", Color.FromArgb(220, 252, 231), Color.FromArgb(22, 163, 74));
+            lblPillAdmin = TaoPill("Quản trị (Admin): 0", Color.FromArgb(238, 242, 255), Color.FromArgb(79, 70, 229));
+            lblPillLeTan = TaoPill("Lễ tân (LeTan): 0", Color.FromArgb(220, 252, 231), Color.FromArgb(22, 163, 74));
+            SvgIconHelper.SetLabel(lblPillTotal, "users", null, 14, UITheme.DarkNavy);
+            SvgIconHelper.SetLabel(lblPillAdmin, "crown", null, 14, Color.FromArgb(79, 70, 229));
+            SvgIconHelper.SetLabel(lblPillLeTan, "briefcase", null, 14, Color.FromArgb(22, 163, 74));
 
             pnlStatsPills.Controls.Add(lblPillTotal);
             pnlStatsPills.Controls.Add(lblPillAdmin);
@@ -114,13 +118,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblIconSearch = new Label
             {
-                Text = "🔍",
-                Font = new Font("Segoe UI", 9.5F),
+                Text = "",
                 ForeColor = UITheme.TextMuted,
                 Size = new Size(32, 26),
                 Location = new Point(8, 7),
                 TextAlign = ContentAlignment.MiddleCenter
             };
+            SvgIconHelper.SetLabel(lblIconSearch, "search", "", 16, UITheme.TextMuted);
 
             txtTim = new TextBox
             {
@@ -141,7 +145,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             // Nút Thêm mới (Màu cam nổi bật)
             btnThem = new Button
             {
-                Text = "➕ Thêm nhân sự mới",
+                Text = "Thêm nhân sự mới",
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 MinimumSize = new Size(175, 40),
@@ -156,11 +160,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnThem.FlatAppearance.BorderSize = 0;
             btnThem.Click += (_, __) => MoModalThem();
+            SvgIconHelper.SetButton(btnThem, "plus", null, 15, Color.White);
 
             // Nút Chỉnh sửa (Màu xanh dương)
             btnSua = new Button
             {
-                Text = "✏️ Chỉnh sửa",
+                Text = "Chỉnh sửa",
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 MinimumSize = new Size(120, 40),
@@ -175,11 +180,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnSua.FlatAppearance.BorderSize = 0;
             btnSua.Click += (_, __) => MoModalSua();
+            SvgIconHelper.SetButton(btnSua, "edit", null, 15, Color.White);
 
             // Nút Xóa
             btnXoa = new Button
             {
-                Text = "🗑 Xóa",
+                Text = "Xóa",
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 MinimumSize = new Size(95, 40),
@@ -194,14 +200,15 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnXoa.FlatAppearance.BorderColor = Color.FromArgb(254, 202, 202);
             btnXoa.Click += (_, __) => XoaTaiKhoan();
+            SvgIconHelper.SetButton(btnXoa, "trash", null, 15, Color.FromArgb(220, 38, 38));
 
             // Nút Làm mới
             btnLamMoi = new Button
             {
-                Text = "🔄 Làm mới",
+                Text = "Làm mới",
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                MinimumSize = new Size(100, 40),
+                MinimumSize = new Size(105, 40),
                 Padding = new Padding(10, 0, 10, 0),
                 Margin = new Padding(8, 0, 0, 0),
                 UseMnemonic = false,
@@ -232,7 +239,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlToolbar.Controls.Add(flowNut);
             cardMain.Controls.Add(pnlToolbar);
 
-            // 3. Bọc bảng DataGridView Full 100%
+            // 3. Khung chứa bảng DataGridView
             pnlGridWrapper = new Panel
             {
                 Location = new Point(24, 168),
@@ -256,7 +263,21 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 EnableHeadersVisualStyles = false
             };
             UITheme.StyleModernGrid(grid);
+            SvgIconHelper.SetButton(btnLamMoi, "refresh", null, 15, UITheme.DarkNavy);
             grid.CellFormatting += Grid_CellFormatting;
+            grid.CellPainting += (_, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+                if (grid.Columns[e.ColumnIndex].Name == "Vai trò" && e.Value != null)
+                {
+                    bool admin = e.Value.ToString().Equals("Admin", StringComparison.OrdinalIgnoreCase);
+                    SvgIconHelper.PaintGridIconCell(
+                        e,
+                        admin ? "crown" : "briefcase",
+                        admin ? Color.FromArgb(79, 70, 229) : Color.FromArgb(22, 163, 74),
+                        admin ? "Quản trị viên" : "Lễ tân");
+                }
+            };
             grid.CellDoubleClick += (_, __) => MoModalSua();
 
             pnlGridWrapper.Controls.Add(grid);
@@ -300,13 +321,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 string role = e.Value.ToString();
                 if (role.Equals("Admin", StringComparison.OrdinalIgnoreCase))
                 {
-                    e.Value = "👑 Quản trị viên";
+                    e.Value = "Quản trị viên";
                     e.CellStyle.ForeColor = Color.FromArgb(79, 70, 229);
                     e.CellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
                 }
                 else
                 {
-                    e.Value = "💼 Lễ tân";
+                    e.Value = "Lễ tân";
                     e.CellStyle.ForeColor = Color.FromArgb(22, 163, 74);
                     e.CellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
                 }
@@ -353,8 +374,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 }
 
                 lblPillTotal.Text = $"Tổng: {total} nhân sự";
-                lblPillAdmin.Text = $"👑 Quản trị: {adminCount}";
-                lblPillLeTan.Text = $"💼 Lễ tân: {leTanCount}";
+                lblPillAdmin.Text = $"Quản trị: {adminCount}";
+                lblPillLeTan.Text = $"Lễ tân: {leTanCount}";
             }
             catch (Exception ex)
             {

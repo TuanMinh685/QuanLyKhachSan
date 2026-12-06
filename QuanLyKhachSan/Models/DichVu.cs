@@ -8,6 +8,6 @@ namespace Quản_Lý_Khách_Sạn.Models
         public decimal DonGia { get; set; }
         public string DonViTinh { get; set; } = "Lần";
         public bool TrangThai { get; set; } = true;
-        public string TrangThaiHienThi => TrangThai ? "● Đang phục vụ" : "● Tạm ngưng";
+        public string TrangThaiHienThi => TrangThai ? "Đang phục vụ" : "Tạm ngưng";
     }
 }

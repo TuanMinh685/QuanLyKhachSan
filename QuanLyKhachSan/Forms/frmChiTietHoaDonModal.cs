@@ -15,7 +15,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
         private static readonly CultureInfo Vi = new CultureInfo("vi-VN");
         private readonly string _maHoaDon;
 
-        // Data cache for printing & display
+        // Dữ liệu tạm dùng để hiển thị và in hóa đơn
         private DataRow _drHoaDon;
         private DataTable _dtChiTietDV;
 
@@ -38,7 +38,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             BackColor = Color.FromArgb(248, 250, 252);
             Font = UITheme.MainFont;
 
-            // 1. HEADER
+            // 1. Phần tiêu đề trên cùng
             pnlHeader = new Panel
             {
                 Dock = DockStyle.Top,
@@ -54,12 +54,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblTitle = new Label
             {
-                Text = "🧾 CHI TIẾT HÓA ĐƠN THANH TOÁN",
+                Text = "CHI TIẾT HÓA ĐƠN THANH TOÁN",
                 Font = new Font("Segoe UI", 12.5F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(24, 14),
                 AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblTitle, "receipt", null, 18, UITheme.PrimaryOrange);
 
             lblSubtitle = new Label
             {
@@ -73,13 +74,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
             lblBadgeTrangThai = new Label
             {
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Text = "● ĐÃ THANH TOÁN",
+                Text = "ĐÃ THANH TOÁN",
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(22, 163, 74),
                 BackColor = Color.FromArgb(220, 252, 231),
                 Padding = new Padding(12, 6, 12, 6),
                 AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblBadgeTrangThai, "check-circle", null, 14, Color.FromArgb(22, 163, 74));
 
             lblMaHDTag = new Label
             {
@@ -101,7 +103,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 lblMaHDTag.Location = new Point(pnlHeader.Width - lblMaHDTag.Width - 24, 42);
             };
 
-            // 2. FOOTER
+            // 2. Chân trang
             pnlFooter = new Panel
             {
                 Dock = DockStyle.Bottom,
@@ -117,8 +119,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnInHoaDon = new Button
             {
-                Text = "🖨️ In hóa đơn / Xuất biên lai",
-                Size = new Size(220, 38),
+                Text = "In hóa đơn / Xuất biên lai",
+                Size = new Size(225, 38),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 BackColor = UITheme.PrimaryOrange,
                 ForeColor = Color.White,
@@ -128,10 +130,11 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnInHoaDon.FlatAppearance.BorderSize = 0;
             btnInHoaDon.Click += BtnInHoaDon_Click;
+            SvgIconHelper.SetButton(btnInHoaDon, "printer", null, 16, Color.White);
 
             btnDong = new Button
             {
-                Text = "✕ Đóng",
+                Text = "Đóng",
                 Size = new Size(100, 38),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 BackColor = Color.FromArgb(241, 245, 249),
@@ -142,6 +145,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnDong.FlatAppearance.BorderColor = UITheme.BorderColor;
             btnDong.Click += (_, __) => Close();
+            SvgIconHelper.SetButton(btnDong, "x", null, 15, UITheme.DarkNavy);
 
             pnlFooter.Controls.Add(btnInHoaDon);
             pnlFooter.Controls.Add(btnDong);
@@ -151,7 +155,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 btnInHoaDon.Location = new Point(pnlFooter.Width - btnDong.Width - btnInHoaDon.Width - 36, 12);
             };
 
-            // 3. BODY CONTAINER (Scrollable)
+            // 3. Phần nội dung có thanh cuộn
             var pnlBody = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -159,7 +163,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Padding = new Padding(24, 14, 24, 14)
             };
 
-            // 3.1 CUSTOMER & STAY CARD
+            // 3.1 Thông tin khách hàng và phòng lưu trú
             pnlCustomerCard = new Panel
             {
                 Dock = DockStyle.Top,
@@ -180,7 +184,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlCustomerCard.Controls.Add(lblPhong);
             pnlCustomerCard.Controls.Add(lblThoiGian);
 
-            // 3.2 GRID WRAPPER (Chi tiết các mục dịch vụ & phòng)
+            // 3.2 Bảng chi tiết các mục dịch vụ và tiền phòng
             pnlGridWrapper = new Panel
             {
                 Dock = DockStyle.Top,
@@ -223,7 +227,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlGridWrapper.Controls.Add(lblGridHeader);
             dgvChiTiet.BringToFront();
 
-            // 3.3 FINANCE SUMMARY CARD
+            // 3.3 Bảng tổng hợp thanh toán
             pnlFinanceSummary = new Panel
             {
                 Dock = DockStyle.Top,
@@ -298,9 +302,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
                         COALESCE(hd.TongTien, 0) AS TongTien,
                         COALESCE(hd.MaPTTT, 'TM') AS MaPTTT, 
                         COALESCE(hd.TrangThai, 'Đã thanh toán') AS TrangThai,
+                        COALESCE(hd.LoaiHoaDon, 'ThanhToanPhong') AS LoaiHoaDon,
                         dp.MaDat, dp.NgayNhan, dp.NgayTra, 
                         COALESCE(dp.SoDem, GREATEST(1, CAST((dp.NgayTra - dp.NgayNhan) AS INT))) AS SoDem, 
                         COALESCE(dp.GiaMotDem, 0) AS GiaMotDem,
+                        COALESCE(dp.PhuThu, 0) AS PhuThu,
+                        COALESCE(dp.ThueVaPhi, 0) AS ThueVaPhi,
                         COALESCE(kh.HoTen, 'Khách vãng lai') AS TenKhach, 
                         COALESCE(kh.SoDienThoai, '---') AS SoDienThoai, 
                         COALESCE(kh.CCCD, '---') AS CCCD,
@@ -313,7 +320,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     LEFT JOIN KhachHang kh ON dp.MaKH = kh.MaKH
                     LEFT JOIN Phong p ON dp.MaPhong = p.MaPhong
                     LEFT JOIN LoaiPhong lp ON p.MaLoai = lp.MaLoai
-                    LEFT JOIN PhuongThucThanhToan pt ON (pt.TenPhuongThuc ILIKE '%' || hd.MaPTTT || '%' OR CAST(pt.MaPhuongThuc AS TEXT) = hd.MaPTTT)
+                    LEFT JOIN PhuongThucThanhToan pt ON pt.MaPTTT = hd.MaPTTT
                     LEFT JOIN Voucher vc ON hd.MaVoucher = vc.MaVoucher
                     WHERE hd.MaHoaDon = @MaHD
                     LIMIT 1";
@@ -334,27 +341,36 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 string phong = _drHoaDon["SoPhong"].ToString();
                 string loai = _drHoaDon["TenLoai"].ToString();
 
-                DateTime ngayNhan = _drHoaDon["NgayNhan"] is DateTime d1 ? d1 : DateTime.Today;
-                DateTime ngayTra = _drHoaDon["NgayTra"] is DateTime d2 ? d2 : DateTime.Today;
+                DateTime ngayNhan = DbSafeConvert.ToDateTimeNullable(_drHoaDon["NgayNhan"]) ?? DateTime.Today;
+                DateTime ngayTra = DbSafeConvert.ToDateTimeNullable(_drHoaDon["NgayTra"]) ?? DateTime.Today;
                 int soDem = Convert.ToInt32(_drHoaDon["SoDem"]);
 
-                lblTenKhach.Text = $"👤 Khách hàng: {tenKhach}";
-                lblSDT.Text = $"📞 Điện thoại: {sdt}   •   CCCD/CMND: {cccd}";
-                lblPhong.Text = $"🚪 Phòng: {phong} ({loai})";
-                lblThoiGian.Text = $"📅 Lưu trú: {ngayNhan:dd/MM/yyyy} – {ngayTra:dd/MM/yyyy} ({soDem} đêm)";
+                SvgIconHelper.SetLabel(lblTenKhach, "user", $"Khách hàng: {tenKhach}", 15, UITheme.DarkNavy);
+                SvgIconHelper.SetLabel(lblSDT, "phone", $"Điện thoại: {sdt}   •   CCCD/CMND: {cccd}", 15, UITheme.PrimaryBlue);
+                SvgIconHelper.SetLabel(lblPhong, "door", $"Phòng: {phong} ({loai})", 15, UITheme.PrimaryOrange);
+                SvgIconHelper.SetLabel(lblThoiGian, "calendar", $"Lưu trú: {ngayNhan:dd/MM/yyyy} – {ngayTra:dd/MM/yyyy} ({soDem} đêm)", 15, UITheme.SuccessGreen);
 
                 // 2. Bảng chi tiết
                 DataTable dtGrid = new DataTable();
                 dtGrid.Columns.Add("Khoản mục / Dịch vụ", typeof(string));
-                dtGrid.Columns.Add("Số lượng", typeof(int));
+                dtGrid.Columns.Add("Số lượng", typeof(string));
                 dtGrid.Columns.Add("Đơn giá", typeof(string));
                 dtGrid.Columns.Add("Thành tiền", typeof(string));
 
                 decimal tienPhong = Convert.ToDecimal(_drHoaDon["TienPhong"]);
                 decimal giaMotDem = Convert.ToDecimal(_drHoaDon["GiaMotDem"]);
+                string loaiHD = Convert.ToString(_drHoaDon["LoaiHoaDon"]) ?? "ThanhToanPhong";
                 if (giaMotDem <= 0 && soDem > 0) giaMotDem = tienPhong / soDem;
 
-                dtGrid.Rows.Add($"Tiền thuê phòng {phong} ({loai})", soDem, giaMotDem.ToString("N0", Vi) + " đ", tienPhong.ToString("N0", Vi) + " đ");
+                if (loaiHD != "DichVuRieng" || tienPhong > 0)
+                {
+                    decimal phuThu = Convert.ToDecimal(_drHoaDon["PhuThu"]);
+                    decimal thue = Convert.ToDecimal(_drHoaDon["ThueVaPhi"]);
+                    string tenKhoanPhong = (phuThu > 0 || thue > 0)
+                        ? $"Tiền thuê phòng {phong} ({loai}, gồm VAT & phụ thu)"
+                        : $"Tiền thuê phòng {phong} ({loai})";
+                    dtGrid.Rows.Add(tenKhoanPhong, soDem.ToString(Vi), giaMotDem.ToString("N0", Vi) + " đ", tienPhong.ToString("N0", Vi) + " đ");
+                }
 
                 // Nạp dịch vụ chi tiết
                 var chiTietDAL = new ChiTietHoaDonDAL();
@@ -364,10 +380,10 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     foreach (DataRow r in _dtChiTietDV.Rows)
                     {
                         string tenDV = r["Tên Dịch Vụ"].ToString();
-                        int sl = Convert.ToInt32(r["SL"]);
+                        decimal sl = Convert.ToDecimal(r["SL"]);
                         decimal donGia = Convert.ToDecimal(r["Đơn Giá"]);
                         decimal thanhTien = Convert.ToDecimal(r["Thành Tiền"]);
-                        dtGrid.Rows.Add(tenDV, sl, donGia.ToString("N0", Vi) + " đ", thanhTien.ToString("N0", Vi) + " đ");
+                        dtGrid.Rows.Add(tenDV, sl.ToString("0.##", Vi), donGia.ToString("N0", Vi) + " đ", thanhTien.ToString("N0", Vi) + " đ");
                     }
                 }
 
@@ -407,10 +423,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     ? $"• Giảm giá voucher: -{tienGiam:N0} VNĐ"
                     : $"• Giảm giá voucher [{voucherCode}]: -{tienGiam:N0} VNĐ";
 
-                lblTongTien.Text = $"TỔNG THANH TOÁN: {tongTien:N0} VNĐ";
-                lblPTTT.Text = $"💳 Phương thức: {pttt}";
+                decimal hoanDu = Math.Max(0, tienCoc - Math.Max(0, tienPhong + tienDV - tienGiam));
+                lblTongTien.Text = hoanDu > 0
+                    ? $"THU TẠI QUẦY: {tongTien:N0} VNĐ (Hoàn cọc dư: {hoanDu:N0} VNĐ)"
+                    : $"TỔNG THANH TOÁN: {tongTien:N0} VNĐ";
+                SvgIconHelper.SetLabel(lblPTTT, "credit-card", $"Phương thức: {pttt}", 15, UITheme.DarkNavy);
 
-                lblBadgeTrangThai.Text = "● " + _drHoaDon["TrangThai"].ToString().ToUpper();
+                lblBadgeTrangThai.Text = _drHoaDon["TrangThai"].ToString().ToUpper();
             }
             catch (Exception ex)
             {
@@ -472,7 +491,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
             g.DrawString($"Số HĐ: {_maHoaDon}", fSmall, b, new RectangleF(0, y, w, 18), sfCenter);
             y += 24;
 
-            DateTime ngayTT = _drHoaDon["NgayThanhToan"] is DateTime d ? d : DateTime.Now;
+            DateTime ngayTT = DbSafeConvert.ToDateTimeNullable(_drHoaDon["NgayThanhToan"])
+                ?? DbSafeConvert.ToDateTimeNullable(_drHoaDon["NgayLap"])
+                ?? DateTime.Now;
             g.DrawString($"Ngày: {ngayTT:dd/MM/yyyy HH:mm}", fRegular, b, 0, y);
             y += 18;
             g.DrawString($"Khách hàng: {_drHoaDon["TenKhach"]}", fRegular, b, 0, y);
@@ -490,18 +511,22 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             decimal tienPhong = Convert.ToDecimal(_drHoaDon["TienPhong"]);
             int soDem = Convert.ToInt32(_drHoaDon["SoDem"]);
-            g.DrawString($"Tiền phòng ({soDem} đêm)", fRegular, b, 0, y);
-            g.DrawString(tienPhong.ToString("N0", Vi), fRegular, b, new RectangleF(0, y, w, 18), sfRight);
-            y += 18;
+            string loaiHD = Convert.ToString(_drHoaDon["LoaiHoaDon"]) ?? "ThanhToanPhong";
+            if (loaiHD != "DichVuRieng" || tienPhong > 0)
+            {
+                g.DrawString($"Tiền phòng ({soDem} đêm)", fRegular, b, 0, y);
+                g.DrawString(tienPhong.ToString("N0", Vi), fRegular, b, new RectangleF(0, y, w, 18), sfRight);
+                y += 18;
+            }
 
             if (_dtChiTietDV != null && _dtChiTietDV.Rows.Count > 0)
             {
                 foreach (DataRow r in _dtChiTietDV.Rows)
                 {
                     string ten = r["Tên Dịch Vụ"].ToString();
-                    int sl = Convert.ToInt32(r["SL"]);
+                    decimal sl = Convert.ToDecimal(r["SL"]);
                     decimal tt = Convert.ToDecimal(r["Thành Tiền"]);
-                    g.DrawString($"{ten} x{sl}", fRegular, b, 0, y);
+                    g.DrawString($"{ten} x{sl.ToString("0.##", Vi)}", fRegular, b, 0, y);
                     g.DrawString(tt.ToString("N0", Vi), fRegular, b, new RectangleF(0, y, w, 18), sfRight);
                     y += 18;
                 }
@@ -527,10 +552,22 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 y += 18;
             }
 
+            decimal tienDV = Convert.ToDecimal(_drHoaDon["TienDichVu"]);
+            decimal hoanDu = Math.Max(0, tienCoc - Math.Max(0, tienPhong + tienDV - tienGiam));
             decimal tong = Convert.ToDecimal(_drHoaDon["TongTien"]);
             g.DrawString("TỔNG CỘNG:", fBold, b, 0, y);
             g.DrawString(tong.ToString("N0", Vi) + " đ", fBold, b, new RectangleF(0, y, w, 18), sfRight);
-            y += 24;
+            y += 20;
+            if (hoanDu > 0)
+            {
+                g.DrawString("HOÀN CỌC DƯ:", fBold, b, 0, y);
+                g.DrawString(hoanDu.ToString("N0", Vi) + " đ", fBold, b, new RectangleF(0, y, w, 18), sfRight);
+                y += 20;
+            }
+            else
+            {
+                y += 4;
+            }
 
             g.DrawString($"Phương thức: {_drHoaDon["TenPhuongThuc"]}", fSmall, b, 0, y);
             y += 26;

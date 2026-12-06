@@ -28,13 +28,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
         private void SetupCustomUI()
         {
-            // 1. Header MoMo Pink
+            // 1. Tiêu đề cổng MoMo
             pnlHeader.Dock = DockStyle.Top;
             pnlHeader.Height = 85;
             pnlHeader.BackColor = Color.FromArgb(165, 0, 100);
             pnlHeader.Padding = new Padding(24, 16, 24, 14);
             pnlHeader.Paint += (s, e) =>
             {
+                if (pnlHeader.ClientSize.Width <= 0 || pnlHeader.ClientSize.Height <= 0) return;
                 using var brush = new LinearGradientBrush(pnlHeader.ClientRectangle,
                     Color.FromArgb(165, 0, 100),
                     Color.FromArgb(216, 45, 139),
@@ -42,11 +43,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 e.Graphics.FillRectangle(brush, pnlHeader.ClientRectangle);
             };
 
-            lblHeaderTitle.Text = "🟣 CỔNG THANH TOÁN VÍ MOMO";
+            lblHeaderTitle.Text = "CỔNG THANH TOÁN VÍ MOMO";
             lblHeaderTitle.Font = new Font("Segoe UI", 13.5F, FontStyle.Bold);
             lblHeaderTitle.ForeColor = Color.White;
             lblHeaderTitle.Location = new Point(24, 14);
             lblHeaderTitle.AutoSize = true;
+            SvgIconHelper.SetLabel(lblHeaderTitle, "wallet", null, 18, Color.White);
 
             lblHeaderSubtitle.Text = "Mở ứng dụng MoMo trên điện thoại và quét mã QR để chuyển tiền tức thì";
             lblHeaderSubtitle.Font = new Font("Segoe UI", 8.5F);
@@ -54,7 +56,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             lblHeaderSubtitle.Location = new Point(24, 44);
             lblHeaderSubtitle.AutoSize = true;
 
-            // 2. Buttons Bottom
+            // 2. Thanh nút bấm phía dưới
             pnlButtons.Dock = DockStyle.Bottom;
             pnlButtons.Height = 72;
             pnlButtons.BackColor = Color.White;
@@ -65,7 +67,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 e.Graphics.DrawLine(pen, 0, 0, pnlButtons.Width, 0);
             };
 
-            btnDong.Text = "✕ Đóng";
+            btnDong.Text = "Đóng";
             btnDong.Location = new Point(24, 14);
             btnDong.Size = new Size(110, 44);
             btnDong.FlatStyle = FlatStyle.Flat;
@@ -75,8 +77,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnDong.Cursor = Cursors.Hand;
             btnDong.FlatAppearance.BorderSize = 0;
             btnDong.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
+            SvgIconHelper.SetButton(btnDong, "x", null, 15, Color.FromArgb(71, 85, 105));
 
-            btnXacNhan.Text = "✓ ĐÃ NHẬN TIỀN MOMO";
+            btnXacNhan.Text = "ĐÃ NHẬN TIỀN MOMO";
             btnXacNhan.Location = new Point(144, 14);
             btnXacNhan.Size = new Size(300, 44);
             btnXacNhan.FlatStyle = FlatStyle.Flat;
@@ -85,6 +88,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnXacNhan.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnXacNhan.Cursor = Cursors.Hand;
             btnXacNhan.FlatAppearance.BorderSize = 0;
+            SvgIconHelper.SetButton(btnXacNhan, "check", null, 16, Color.White);
             btnXacNhan.Click += (s, e) =>
             {
                 MessageBox.Show(this,
@@ -96,7 +100,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Close();
             };
 
-            // 3. Container
+            // 3. Khung nội dung chính
             pnlContainer.Dock = DockStyle.Fill;
             pnlContainer.BackColor = Color.FromArgb(248, 250, 252);
             pnlContainer.Padding = new Padding(24, 16, 24, 12);
@@ -148,12 +152,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             lblSdtTitle.Size = new Size(130, 20);
             lblSdtTitle.ForeColor = Color.FromArgb(100, 116, 139);
 
-            lblSdtVal.Text = "0901234567  📋 (Bấm chép)";
+            lblSdtVal.Text = "0901234567 (Bấm chép)";
             lblSdtVal.Location = new Point(150, curY);
             lblSdtVal.Size = new Size(260, 20);
             lblSdtVal.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             lblSdtVal.ForeColor = Color.FromArgb(165, 0, 100);
             lblSdtVal.Cursor = Cursors.Hand;
+            SvgIconHelper.SetLabel(lblSdtVal, "clipboard", null, 14, Color.FromArgb(165, 0, 100), trailing: true);
             lblSdtVal.Click += (s, e) =>
             {
                 Clipboard.SetText("0901234567");
@@ -178,12 +183,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             lblMemoTitle.Size = new Size(130, 20);
             lblMemoTitle.ForeColor = Color.FromArgb(100, 116, 139);
 
-            lblMemoVal.Text = _noiDung + "  📋";
+            lblMemoVal.Text = _noiDung + " (Chép)";
             lblMemoVal.Location = new Point(150, curY);
             lblMemoVal.Size = new Size(260, 22);
             lblMemoVal.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             lblMemoVal.ForeColor = Color.FromArgb(30, 41, 59);
             lblMemoVal.Cursor = Cursors.Hand;
+            SvgIconHelper.SetLabel(lblMemoVal, "clipboard", null, 14, Color.FromArgb(30, 41, 59), trailing: true);
             lblMemoVal.Click += (s, e) =>
             {
                 Clipboard.SetText(_noiDung);
@@ -209,15 +215,20 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 string url = $"https://api.qrserver.com/v1/create-qr-code/?size=260x260&color=a50064&data={Uri.EscapeDataString(momoPayload)}";
 
                 byte[] bytes = await httpClient.GetByteArrayAsync(url);
+                if (IsDisposed || !IsHandleCreated) return;
                 using (var ms = new MemoryStream(bytes))
+                using (var goc = Image.FromStream(ms))
                 {
-                    picQR.Image = Image.FromStream(ms);
+                    picQR.Image?.Dispose();
+                    picQR.Image = new Bitmap(goc);
                 }
-                lblStatus.Text = "✓ Đã tạo mã MoMo QR thành công. Sẵn sàng quét ví.";
+                SvgIconHelper.SetLabel(lblStatus, "check-circle", "Đã tạo mã MoMo QR thành công. Sẵn sàng quét ví.", 14, Color.FromArgb(22, 163, 74));
                 lblStatus.ForeColor = Color.FromArgb(22, 163, 74);
             }
             catch
             {
+                if (IsDisposed || !IsHandleCreated) return;
+                picQR.Image?.Dispose();
                 picQR.Image = TaoMoMoQROffline(240);
                 lblStatus.Text = "Chế độ mô phỏng MoMo QR (Sẵn sàng nhận thanh toán)";
                 lblStatus.ForeColor = Color.FromArgb(165, 0, 100);

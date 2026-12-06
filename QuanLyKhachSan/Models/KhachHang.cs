@@ -8,7 +8,7 @@ namespace Quản_Lý_Khách_Sạn.Models
     /// </summary>
     public class KhachHang
     {
-        // ====== Cột của bảng KhachHang ======
+        // Cột của bảng KhachHang
         public int MaKhachHang { get; set; }                 // khóa chính (INT, tự tăng) – dùng để JOIN
         public string MaKH { get; set; } = string.Empty;     // mã hiển thị "KH002184" – do SQL tự sinh, chỉ đọc
         public string HoTen { get; set; } = string.Empty;
@@ -24,7 +24,7 @@ namespace Quản_Lý_Khách_Sạn.Models
         public DateTime NgayTao { get; set; }
         public DateTime? NgayCapNhat { get; set; }
 
-        // ====== Cột thống kê (chỉ đọc – lấy từ view, không ghi ngược xuống DB) ======
+        // Cột thống kê (chỉ đọc – lấy từ view, không ghi ngược xuống DB)
         public int SoLanLuuTru { get; set; }
         public DateTime? LanLuuTruGanNhat { get; set; }
         public string NhomKhach { get; set; } = "Mới";       // VIP / Thân thiết / Mới

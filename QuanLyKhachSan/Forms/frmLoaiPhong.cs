@@ -43,7 +43,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             BackColor = UITheme.BackgroundGray;
             Font = UITheme.MainFont;
 
-            // ===== 1. HEADER =====
+            // 1. Tiêu đề
             var pnlHeader = new Panel
             {
                 Dock = DockStyle.Top,
@@ -54,13 +54,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             var lblTitle = new Label
             {
-                Text = "🏷️ QUẢN LÝ LOẠI PHÒNG & GIÁ",
+                Text = "QUẢN LÝ LOẠI PHÒNG & GIÁ",
                 Font = new Font("Segoe UI", 12.5F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 AutoSize = true,
                 UseMnemonic = false,
                 Margin = new Padding(0, 0, 0, 2)
             };
+            SvgIconHelper.SetLabel(lblTitle, "tag", null, 18, UITheme.PrimaryOrange);
             var lblSubtitle = new Label
             {
                 Text = "Khai báo các hạng phòng, giá một đêm và số khách tối đa. Giá của từng phòng lấy theo loại phòng",
@@ -84,7 +85,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblPillTong = new Label
             {
-                Text = "🏷️ Tổng: 0 loại phòng",
+                Text = "Tổng: 0 loại phòng",
                 Font = new Font("Segoe UI", 8.8F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 BackColor = Color.FromArgb(241, 245, 249),
@@ -92,6 +93,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Padding = new Padding(10, 5, 10, 5),
                 Margin = new Padding(0)
             };
+            SvgIconHelper.SetLabel(lblPillTong, "tag", null, 14, UITheme.DarkNavy);
             var pnlStats = new FlowLayoutPanel
             {
                 Dock = DockStyle.Right,
@@ -110,7 +112,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlHeader.Controls.Add(pnlTieuDe);
             pnlHeader.Controls.Add(pnlDivider);
 
-            // ===== 2. TOOLBAR =====
+            // 2. Thanh công cụ
             var pnlToolbar = new Panel
             {
                 Dock = DockStyle.Top,
@@ -119,11 +121,19 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Padding = new Padding(24, 0, 24, 0)
             };
 
+            var lblTimIcon = new Label
+            {
+                Size = new Size(26, 29),
+                Margin = new Padding(0, 0, 2, 0),
+                BackColor = Color.Transparent
+            };
+            SvgIconHelper.SetLabel(lblTimIcon, "search", "", 16, UITheme.TextMuted);
+
             txtTim = new TextBox
             {
-                Size = new Size(280, 29),
+                Size = new Size(260, 29),
                 Font = new Font("Segoe UI", 9.5F),
-                PlaceholderText = "🔍 Tìm theo tên loại phòng...",
+                PlaceholderText = "Tìm theo tên loại phòng...",
                 Margin = new Padding(0)
             };
             txtTim.TextChanged += (_, __) => ApDungBoLoc();
@@ -138,15 +148,19 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Padding = new Padding(0, 12, 0, 0),
                 BackColor = Color.Transparent
             };
-            flowLoc.Controls.Add(txtTim);
+            flowLoc.Controls.AddRange(new Control[] { lblTimIcon, txtTim });
 
-            var btnThem = TaoNutThaoTac("➕ Thêm loại", UITheme.PrimaryOrange, Color.White, 110);
+            var btnThem = TaoNutThaoTac("Thêm loại", UITheme.PrimaryOrange, Color.White, 118);
+            SvgIconHelper.SetButton(btnThem, "plus", null, 15, Color.White);
             btnThem.Click += (_, __) => ThemLoai();
-            var btnSua = TaoNutThaoTac("✏️ Sửa", UITheme.DarkNavy, Color.White, 80);
+            var btnSua = TaoNutThaoTac("Sửa", UITheme.DarkNavy, Color.White, 85);
+            SvgIconHelper.SetButton(btnSua, "edit", null, 15, Color.White);
             btnSua.Click += (_, __) => SuaLoai();
-            var btnXoa = TaoNutThaoTac("🗑️ Xóa", UITheme.DangerRed, Color.White, 80);
+            var btnXoa = TaoNutThaoTac("Xóa", UITheme.DangerRed, Color.White, 85);
+            SvgIconHelper.SetButton(btnXoa, "trash", null, 15, Color.White);
             btnXoa.Click += (_, __) => XoaLoai();
-            var btnLamMoi = TaoNutThaoTac("🔄 Làm mới", Color.FromArgb(71, 85, 105), Color.White, 100);
+            var btnLamMoi = TaoNutThaoTac("Làm mới", Color.FromArgb(71, 85, 105), Color.White, 105);
+            SvgIconHelper.SetButton(btnLamMoi, "refresh", null, 15, Color.White);
             btnLamMoi.Click += (_, __) => LoadLoaiPhong();
 
             var flowActions = new FlowLayoutPanel
@@ -167,7 +181,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlToolbar.Controls.Add(flowLoc);
             pnlToolbar.Controls.Add(pnlDivider2);
 
-            // ===== 3. LƯỚI DỮ LIỆU =====
+            // 3. LƯỚI DỮ LIỆU
             var pnlGridContainer = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -186,9 +200,11 @@ namespace Quản_Lý_Khách_Sạn.Forms
             grid.CellDoubleClick += (_, e) => { if (e.RowIndex >= 0) SuaLoai(); };
 
             var menu = new ContextMenuStrip();
-            var itemSua = new ToolStripMenuItem("✏️ Chỉnh sửa loại phòng");
+            var itemSua = new ToolStripMenuItem("Chỉnh sửa loại phòng");
+            SvgIconHelper.SetMenuItem(itemSua, "edit", null, 16, UITheme.DarkNavy);
             itemSua.Click += (_, __) => SuaLoai();
-            var itemXoa = new ToolStripMenuItem("🗑️ Xóa loại phòng này");
+            var itemXoa = new ToolStripMenuItem("Xóa loại phòng này");
+            SvgIconHelper.SetMenuItem(itemXoa, "trash", null, 16, UITheme.DangerRed);
             itemXoa.Click += (_, __) => XoaLoai();
             menu.Items.AddRange(new ToolStripItem[] { itemSua, new ToolStripSeparator(), itemXoa });
             grid.ContextMenuStrip = menu;
@@ -222,7 +238,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             return btn;
         }
 
-        // ================= DỮ LIỆU =================
+        // DỮ LIỆU
 
         private void LoadLoaiPhong()
         {
@@ -313,7 +329,7 @@ ORDER BY lp.GiaMotDem, lp.TenLoai";
             {
                 dvLoai.RowFilter = "1=0";
             }
-            lblPillTong.Text = $"🏷️ Tổng: {dvLoai.Count} loại phòng";
+            lblPillTong.Text = $"Tổng: {dvLoai.Count} loại phòng";
         }
 
         // Escape theo quy tắc LIKE của DataView.RowFilter
@@ -332,7 +348,7 @@ ORDER BY lp.GiaMotDem, lp.TenLoai";
             return sb.ToString();
         }
 
-        // ================= THAO TÁC =================
+        // THAO TÁC
 
         private static bool CanQuyenAdmin()
         {

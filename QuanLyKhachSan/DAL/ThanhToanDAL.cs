@@ -6,7 +6,7 @@ namespace Quản_Lý_Khách_Sạn.DAL
 { 
     public class ThanhToanDAL
     {
-        // Lấy danh sách các lượt đặt phòng CHƯA có hóa đơn (cần thanh toán) từ Supabase
+        // Lấy danh sách đặt phòng chưa thanh toán hóa đơn
         public static List<ThongTinDatPhongThanhToan> GetDanhSachChuaThanhToan()
         {
             var list = new List<ThongTinDatPhongThanhToan>();
@@ -24,6 +24,7 @@ namespace Quản_Lý_Khách_Sạn.DAL
                           SELECT 1 FROM HoaDon hd 
                           WHERE (hd.MaDatPhong = CAST(dp.MaDatPhong AS TEXT) OR hd.MaDatPhong = dp.MaDat)
                             AND hd.TrangThai = 'Đã thanh toán'
+                            AND COALESCE(hd.LoaiHoaDon, 'ThanhToanPhong') = 'ThanhToanPhong'
                       )
                     ORDER BY dp.NgayNhan DESC, dp.MaDatPhong DESC";
                 using (var cmd = new SqlCommand(sql, conn))
@@ -39,8 +40,8 @@ namespace Quản_Lý_Khách_Sạn.DAL
                                 MaDat = reader.IsDBNull(1) ? "" : reader.GetString(1),
                                 TenKhachHang = reader.GetString(2),
                                 SoPhong = reader.GetString(3),
-                                NgayNhanDuKien = reader.GetValue(4) is DateOnly d1 ? d1.ToDateTime(TimeOnly.MinValue) : reader.GetDateTime(4),
-                                NgayTraDuKien = reader.GetValue(5) is DateOnly d2 ? d2.ToDateTime(TimeOnly.MinValue) : reader.GetDateTime(5),
+                                NgayNhanDuKien = DbSafeConvert.ToDateTime(reader.GetValue(4)),
+                                NgayTraDuKien = DbSafeConvert.ToDateTime(reader.GetValue(5)),
                                 GiaPhongMoiDem = reader.GetDecimal(6),
                                 TongTienDatPhong = reader.GetDecimal(7),
                                 TienCoc = reader.GetDecimal(8)

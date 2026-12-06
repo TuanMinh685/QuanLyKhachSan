@@ -6,9 +6,7 @@
 
 Đã áp dụng bảng `PhieuDatCoc` lên Supabase của nhóm ngày 23/10/2026 và xác nhận kết nối thành công. Các máy còn lại dùng cùng database không cần chạy lại migration.
 
-Khi triển khai lên database mới, chạy `Database/Migrations/002_Supabase_PhieuDatCoc.sql` một lần trong Supabase SQL Editor (schema `public`). Script có thể chạy lại; chỉ bổ sung bảng phiếu thu/hoàn cọc và bật RLS cho bảng này. Ứng dụng desktop dùng kết nối PostgreSQL trực tiếp. Không tự mở quyền REST cho bảng giao dịch.
-
-Không dùng `001_PhieuDatCoc.sql`: đây là script SQL Server cũ. Không chạy lại script khởi tạo có `DROP TABLE` trên dữ liệu nhóm đang sử dụng.
+Khi triển khai lên database mới, chạy `Database/Migrations/002_Supabase_PhieuDatCoc.sql` một lần trong Supabase SQL Editor (schema `public`). Script có thể chạy lại an toàn; chỉ bổ sung bảng phiếu thu/hoàn cọc và bật RLS cho bảng này. Ứng dụng desktop dùng kết nối PostgreSQL trực tiếp và không tự mở quyền REST công khai cho bảng giao dịch. Không chạy lại các script khởi tạo có `DROP TABLE` trên cơ sở dữ liệu nhóm đang sử dụng.
 
 Script mới không dựng lại phiếu thu cho đơn cũ: tiền cọc cũ vẫn ở `DatPhong.TienCoc`, còn phương thức, người thu và thời điểm thu chưa biết thì không tự điền.
 

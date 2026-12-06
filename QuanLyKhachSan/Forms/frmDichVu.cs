@@ -103,9 +103,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             cardRight.Padding = new Padding(20, 16, 20, 16);
             cardRight.Controls.Clear(); // Dọn sạch các control cũ của cardRight
 
-            // =========================================================================
-            // 1. CỘT TRÁI (CARD LEFT): BẢNG DANH MỤC DỊCH VỤ
-            // =========================================================================
+            // 1. Cột trái: bảng danh mục dịch vụ
 
             // Header Cột Trái
             pnlHeaderLeft = new Panel
@@ -158,12 +156,20 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Padding = new Padding(0, 4, 0, 4)
             };
 
-            txtTim = new TextBox
+            var lblTimIcon = new Label
             {
                 Location = new Point(0, 6),
-                Size = new Size(240, 29),
+                Size = new Size(24, 29),
+                BackColor = Color.Transparent
+            };
+            SvgIconHelper.SetLabel(lblTimIcon, "search", "", 16, UITheme.TextMuted);
+
+            txtTim = new TextBox
+            {
+                Location = new Point(26, 6),
+                Size = new Size(216, 29),
                 Font = new Font("Segoe UI", 9.5F),
-                PlaceholderText = "🔍 Tìm tên hoặc mã dịch vụ... (Ctrl+F)"
+                PlaceholderText = "Tìm tên hoặc mã dịch vụ... (Ctrl+F)"
             };
             txtTim.TextChanged += (_, __) => ApDungBoLoc();
 
@@ -192,9 +198,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnThemMoiDV = new Button
             {
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Text = "＋ Thêm dịch vụ",
-                Size = new Size(135, 34),
-                Location = new Point(cardLeft.ClientSize.Width - 140, 4),
+                Text = "Thêm dịch vụ",
+                Size = new Size(140, 34),
+                Location = new Point(cardLeft.ClientSize.Width - 145, 4),
                 BackColor = UITheme.PrimaryOrange,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
@@ -203,11 +209,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnThemMoiDV.FlatAppearance.BorderSize = 0;
             btnThemMoiDV.Click += (_, __) => MoModalThem();
+            SvgIconHelper.SetButton(btnThemMoiDV, "plus", null, 15, Color.White);
+            SvgIconHelper.SetLabel(lblIconSearch, "search", "", 16, Color.FromArgb(148, 163, 184));
 
-            pnlFilterBar.Controls.AddRange(new Control[] { txtTim, cboLocDanhMuc, cboLocTrangThai, btnThemMoiDV });
+            pnlFilterBar.Controls.AddRange(new Control[] { lblTimIcon, txtTim, cboLocDanhMuc, cboLocTrangThai, btnThemMoiDV });
             cardLeft.Controls.Add(pnlFilterBar);
 
-            // Hàng Category Filter Pills (Theo đúng Figma: Ăn uống • 18, Giặt ủi • 8...)
+            // Hàng nút lọc theo danh mục (Ăn uống, Giặt ủi...)
             pnlCategoryPills = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
@@ -219,10 +227,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
 
             btnPillTatCa = TaoButtonPill("Tất cả • 0", "Tất cả");
-            btnPillAnUong = TaoButtonPill("🍽️ Ăn uống • 0", "Ăn uống");
-            btnPillGiatUi = TaoButtonPill("👔 Giặt ủi • 0", "Giặt ủi");
-            btnPillDuaDon = TaoButtonPill("🚗 Đưa đón • 0", "Đưa đón");
-            btnPillKhac = TaoButtonPill("📦 Khác • 0", "Khác");
+            btnPillAnUong = TaoButtonPill("Ăn uống • 0", "Ăn uống");
+            btnPillGiatUi = TaoButtonPill("Giặt ủi • 0", "Giặt ủi");
+            btnPillDuaDon = TaoButtonPill("Đưa đón • 0", "Đưa đón");
+            btnPillKhac = TaoButtonPill("Khác • 0", "Khác");
+            SvgIconHelper.SetButton(btnPillAnUong, "utensils", null, 14);
+            SvgIconHelper.SetButton(btnPillGiatUi, "shirt", null, 14);
+            SvgIconHelper.SetButton(btnPillDuaDon, "car", null, 14);
+            SvgIconHelper.SetButton(btnPillKhac, "package", null, 14);
 
             pnlCategoryPills.Controls.AddRange(new Control[] { btnPillTatCa, btnPillAnUong, btnPillGiatUi, btnPillDuaDon, btnPillKhac });
             cardLeft.Controls.Add(pnlCategoryPills);
@@ -264,8 +276,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnDoiTrangThaiDV = new Button
             {
-                Text = "🚫 Ngừng phục vụ",
-                Width = 140,
+                Text = "Ngừng phục vụ",
+                Width = 148,
                 Height = 32,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.White,
@@ -275,11 +287,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnDoiTrangThaiDV.FlatAppearance.BorderColor = Color.FromArgb(254, 202, 202);
             btnDoiTrangThaiDV.Click += (_, __) => DoiTrangThaiDichVu();
+            SvgIconHelper.SetButton(btnDoiTrangThaiDV, "ban", null, 15, Color.FromArgb(220, 38, 38));
 
             btnSuaDV = new Button
             {
-                Text = "✏️ Sửa",
-                Width = 80,
+                Text = "Sửa",
+                Width = 85,
                 Height = 32,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.White,
@@ -289,17 +302,25 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnSuaDV.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
             btnSuaDV.Click += (_, __) => MoModalSua();
+            SvgIconHelper.SetButton(btnSuaDV, "edit", null, 15, UITheme.DarkNavy);
 
             flowBottomActions.Controls.AddRange(new Control[] { btnDoiTrangThaiDV, btnSuaDV });
             pnlBottomBarLeft.Controls.Add(lblDaChonDV);
             pnlBottomBarLeft.Controls.Add(flowBottomActions);
             cardLeft.Controls.Add(pnlBottomBarLeft);
 
-            // Thứ tự hiển thị control trên cardLeft
-            pnlBottomBarLeft.BringToFront();
-            pnlCategoryPills.BringToFront();
-            pnlFilterBar.BringToFront();
-            pnlHeaderLeft.BringToFront();
+            if (pnlSearch != null) pnlSearch.Visible = false;
+            // Thứ tự hiển thị Dock trên cardLeft (từ ngoài vào trong, Fill đặt ở index 0)
+            cardLeft.Controls.SetChildIndex(pnlHeaderLeft, cardLeft.Controls.Count - 1);
+            cardLeft.Controls.SetChildIndex(pnlFilterBar, cardLeft.Controls.Count - 2);
+            cardLeft.Controls.SetChildIndex(pnlCategoryPills, cardLeft.Controls.Count - 3);
+            cardLeft.Controls.SetChildIndex(pnlBottomBarLeft, cardLeft.Controls.Count - 4);
+            pnlGridWrapper.BringToFront();
+
+            bool laAdmin = Session.LaAdmin;
+            btnThemMoiDV.Visible = laAdmin;
+            btnDoiTrangThaiDV.Visible = laAdmin;
+            btnSuaDV.Visible = laAdmin;
 
             cardLeft.Resize += (_, __) =>
             {
@@ -309,13 +330,26 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
 
             // Sự kiện bảng dịch vụ
-            dgvDichVu.CellDoubleClick += (_, __) => MoModalSua();
+            dgvDichVu.CellDoubleClick += (_, e) => { if (e.RowIndex >= 0 && Session.LaAdmin) MoModalSua(); };
+            dgvDichVu.SelectionChanged -= DgvDichVu_SelectionChanged;
             dgvDichVu.SelectionChanged += DgvDichVu_SelectionChanged;
             dgvDichVu.CellFormatting += DgvDichVu_CellFormatting;
+            dgvDichVu.CellPainting += (s, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+                if (dgvDichVu.Columns[e.ColumnIndex].Name == "TrangThaiHienThi" && e.Value != null)
+                {
+                    string txt = e.Value.ToString();
+                    bool active = txt.Contains("phục vụ");
+                    SvgIconHelper.PaintGridIconCell(
+                        e,
+                        active ? "check-circle" : "pause-circle",
+                        active ? Color.FromArgb(22, 163, 74) : Color.FromArgb(148, 163, 184),
+                        txt, 14);
+                }
+            };
 
-            // =========================================================================
-            // 2. CỘT PHẢI (CARD RIGHT): GHI NHẬN CHO PHÒNG ĐANG SỬ DỤNG (CHUẨN FIGMA)
-            // =========================================================================
+            // 2. Cột phải: ghi nhận dịch vụ cho phòng đang ở
 
             // Header Cột Phải
             pnlHeaderRight = new Panel
@@ -336,7 +370,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblPillDangSuDung = new Label
             {
-                Text = "🔴 Đang sử dụng",
+                Text = "Đang sử dụng",
                 Font = new Font("Segoe UI", 8F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(220, 38, 38),
                 BackColor = Color.FromArgb(254, 226, 226),
@@ -344,6 +378,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Location = new Point(160, 2),
                 AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblPillDangSuDung, "check-circle", null, 13, Color.FromArgb(220, 38, 38));
 
             pnlDividerRight = new Panel
             {
@@ -404,10 +439,10 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnThanhToanNgay = new Button
             {
-                Text = "💳 Thanh toán trả phòng",
-                Size = new Size(190, 36),
+                Text = "Thanh toán trả phòng",
+                Size = new Size(194, 36),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(pnlTongTienBox.Width - 204, 62),
+                Location = new Point(pnlTongTienBox.Width - 208, 62),
                 BackColor = UITheme.PrimaryOrange,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
@@ -416,13 +451,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnThanhToanNgay.FlatAppearance.BorderSize = 0;
             btnThanhToanNgay.Click += (_, __) => MoThanhToanPhongDangChon();
+            SvgIconHelper.SetButton(btnThanhToanNgay, "credit-card", null, 15, Color.White);
 
             btnThuTienDichVuRieng = new Button
             {
-                Text = "⚡ Thu riêng dịch vụ",
-                Size = new Size(160, 36),
+                Text = "Thu riêng dịch vụ",
+                Size = new Size(164, 36),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(pnlTongTienBox.Width - 374, 62),
+                Location = new Point(pnlTongTienBox.Width - 380, 62),
                 BackColor = UITheme.DarkNavy,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
@@ -431,6 +467,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnThuTienDichVuRieng.FlatAppearance.BorderSize = 0;
             btnThuTienDichVuRieng.Click += (_, __) => ThuTienDichVuRiengNgay();
+            SvgIconHelper.SetButton(btnThuTienDichVuRieng, "zap", null, 15, Color.White);
 
             pnlTongTienBox.Controls.Add(lblTongTienTieuDe);
             pnlTongTienBox.Controls.Add(lblTongTienGiaTri);
@@ -508,7 +545,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             // 5. Nút "+ Thêm vào phiếu"
             btnThemVaoPhieu = new Button
             {
-                Text = "＋ Thêm vào phiếu",
+                Text = "Thêm vào phiếu",
                 Location = new Point(0, 234),
                 Size = new Size(cardRight.ClientSize.Width - 40, 36),
                 BackColor = UITheme.PrimaryOrange,
@@ -519,6 +556,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnThemVaoPhieu.FlatAppearance.BorderSize = 0;
             btnThemVaoPhieu.Click += (_, __) => GhiNhanDichVu();
+            SvgIconHelper.SetButton(btnThemVaoPhieu, "plus", null, 16, Color.White);
 
             pnlInputsRight.Controls.AddRange(new Control[] {
                 lblPhong, cboPhongDangO,
@@ -580,16 +618,30 @@ namespace Quản_Lý_Khách_Sạn.Forms
             dgvChiTietPhong.DefaultCellStyle.SelectionBackColor = Color.FromArgb(248, 250, 252);
             dgvChiTietPhong.DefaultCellStyle.SelectionForeColor = UITheme.TextMain;
             dgvChiTietPhong.CellContentClick += DgvChiTietPhong_CellContentClick;
+            dgvChiTietPhong.CellPainting += (s, e) =>
+            {
+                if (e.RowIndex >= 0 && e.ColumnIndex >= 0 && dgvChiTietPhong.Columns[e.ColumnIndex].Name == "ColXoa")
+                {
+                    e.PaintBackground(e.ClipBounds, true);
+                    int sz = 14;
+                    var rect = new Rectangle(
+                        e.CellBounds.X + (e.CellBounds.Width - sz) / 2,
+                        e.CellBounds.Y + (e.CellBounds.Height - sz) / 2,
+                        sz, sz);
+                    SvgIconHelper.Draw(e.Graphics, "x", rect, UITheme.DangerRed);
+                    e.Handled = true;
+                }
+            };
             pnlListWrap.Controls.Add(dgvChiTietPhong);
 
-            // Dọn dẹp và gắn control vào cardRight theo đúng thứ tự phân lớp WinForms chuẩn
+            // Gắn control vào cardRight theo đúng thứ tự dock
             cardRight.Controls.Clear();
             cardRight.Controls.Add(pnlListWrap);
             cardRight.Controls.Add(pnlInputsRight);
             cardRight.Controls.Add(pnlTongTienBox);
             cardRight.Controls.Add(pnlHeaderRight);
 
-            // Cố định Z-Index để đảm bảo phân lớp không bao giờ bị đè lấn
+            // Cố định thứ tự phân lớp để các panel dock không đè nhau
             cardRight.Controls.SetChildIndex(pnlHeaderRight, 3); // Dock Top trên cùng
             cardRight.Controls.SetChildIndex(pnlTongTienBox, 2); // Dock Bottom dưới cùng
             cardRight.Controls.SetChildIndex(pnlInputsRight, 1); // Dock Top dưới Header
@@ -659,19 +711,31 @@ namespace Quản_Lý_Khách_Sạn.Forms
             }
         }
 
+        private static string PhanLoaiNhomDichVu(string loaiDichVu)
+        {
+            string loai = (loaiDichVu ?? "").Trim();
+            if (loai.IndexOf("ăn", StringComparison.OrdinalIgnoreCase) >= 0 || loai.IndexOf("uống", StringComparison.OrdinalIgnoreCase) >= 0)
+                return "Ăn uống";
+            if (loai.IndexOf("giặt", StringComparison.OrdinalIgnoreCase) >= 0)
+                return "Giặt ủi";
+            if (loai.IndexOf("đón", StringComparison.OrdinalIgnoreCase) >= 0 || loai.IndexOf("xe", StringComparison.OrdinalIgnoreCase) >= 0)
+                return "Đưa đón";
+            return "Khác";
+        }
+
         private void CapNhatPillCounts()
         {
             int total = danhSachGoc.Count;
-            int anUong = danhSachGoc.Count(d => d.LoaiDichVu.IndexOf("ăn", StringComparison.OrdinalIgnoreCase) >= 0 || d.LoaiDichVu.IndexOf("uống", StringComparison.OrdinalIgnoreCase) >= 0);
-            int giatUi = danhSachGoc.Count(d => d.LoaiDichVu.IndexOf("giặt", StringComparison.OrdinalIgnoreCase) >= 0);
-            int duaDon = danhSachGoc.Count(d => d.LoaiDichVu.IndexOf("đón", StringComparison.OrdinalIgnoreCase) >= 0 || d.LoaiDichVu.IndexOf("xe", StringComparison.OrdinalIgnoreCase) >= 0);
+            int anUong = danhSachGoc.Count(d => PhanLoaiNhomDichVu(d.LoaiDichVu) == "Ăn uống");
+            int giatUi = danhSachGoc.Count(d => PhanLoaiNhomDichVu(d.LoaiDichVu) == "Giặt ủi");
+            int duaDon = danhSachGoc.Count(d => PhanLoaiNhomDichVu(d.LoaiDichVu) == "Đưa đón");
             int khac = Math.Max(0, total - (anUong + giatUi + duaDon));
 
             btnPillTatCa.Text = $"Tất cả • {total}";
-            btnPillAnUong.Text = $"🍽️ Ăn uống • {anUong}";
-            btnPillGiatUi.Text = $"👔 Giặt ủi • {giatUi}";
-            btnPillDuaDon.Text = $"🚗 Đưa đón • {duaDon}";
-            btnPillKhac.Text = $"📦 Khác • {khac}";
+            btnPillAnUong.Text = $"Ăn uống • {anUong}";
+            btnPillGiatUi.Text = $"Giặt ủi • {giatUi}";
+            btnPillDuaDon.Text = $"Đưa đón • {duaDon}";
+            btnPillKhac.Text = $"Khác • {khac}";
         }
 
         private void ApDungBoLoc()
@@ -681,14 +745,15 @@ namespace Quản_Lý_Khách_Sạn.Forms
             // 1. Lọc theo danh mục Pills
             if (danhMucDangLoc != "Tất cả")
             {
-                query = query.Where(d => d.LoaiDichVu.IndexOf(danhMucDangLoc, StringComparison.OrdinalIgnoreCase) >= 0);
+                query = query.Where(d => PhanLoaiNhomDichVu(d.LoaiDichVu) == danhMucDangLoc);
             }
 
             // 2. Lọc theo Dropdown danh mục
             if (cboLocDanhMuc.SelectedIndex > 0)
             {
-                string dm = cboLocDanhMuc.SelectedItem.ToString();
-                query = query.Where(d => d.LoaiDichVu.IndexOf(dm, StringComparison.OrdinalIgnoreCase) >= 0);
+                string dm = cboLocDanhMuc.SelectedItem?.ToString() ?? "";
+                query = query.Where(d => PhanLoaiNhomDichVu(d.LoaiDichVu) == PhanLoaiNhomDichVu(dm)
+                    || (d.LoaiDichVu ?? "").IndexOf(dm, StringComparison.OrdinalIgnoreCase) >= 0);
             }
 
             // 3. Lọc theo Dropdown trạng thái
@@ -761,6 +826,10 @@ namespace Quản_Lý_Khách_Sạn.Forms
             }
         }
 
+        private static readonly Font fontStatusActive = new Font("Segoe UI", 8.8F, FontStyle.Bold);
+        private static readonly Font fontStatusInactive = new Font("Segoe UI", 8.8F, FontStyle.Regular);
+        private static readonly Font fontPriceBold = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+
         private void DgvDichVu_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
@@ -771,14 +840,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 string text = e.Value.ToString();
                 bool active = text.Contains("phục vụ");
                 e.CellStyle.ForeColor = active ? Color.FromArgb(22, 163, 74) : Color.FromArgb(148, 163, 184);
-                e.CellStyle.Font = new Font("Segoe UI", 8.8F, active ? FontStyle.Bold : FontStyle.Regular);
+                e.CellStyle.Font = active ? fontStatusActive : fontStatusInactive;
             }
             else if (col.Name == "DonGia" && e.Value != null)
             {
                 if (decimal.TryParse(e.Value.ToString(), out decimal gia))
                 {
                     e.Value = gia.ToString("N0") + " đ";
-                    e.CellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+                    e.CellStyle.Font = fontPriceBold;
                     e.CellStyle.ForeColor = UITheme.PrimaryOrange;
                     e.FormattingApplied = true;
                 }
@@ -791,6 +860,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             maDVDangChon = dv.MaDichVu;
             lblDaChonDV.Text = $"Đã chọn: {dv.MaDichVu} - {dv.TenDichVu}";
+            if (btnDoiTrangThaiDV != null)
+            {
+                Color statusCol = dv.TrangThai ? Color.FromArgb(220, 38, 38) : Color.FromArgb(22, 163, 74);
+                btnDoiTrangThaiDV.ForeColor = statusCol;
+                SvgIconHelper.SetButton(btnDoiTrangThaiDV, dv.TrangThai ? "ban" : "check-circle", dv.TrangThai ? "Ngừng phục vụ" : "Mở phục vụ", 15, statusCol);
+            }
 
             // Tự động đồng bộ dịch vụ đang chọn sang dropdown bên cột phải
             if (cboDichVuGhiNhan.DataSource != null)
@@ -844,7 +919,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 {
                     foreach (DataRow r in dtPhongDangO.Rows)
                     {
-                        string maDat = r["MaDat"]?.ToString() ?? r["MaDatPhong"].ToString();
+                        string maDat = (r["MaDat"] == DBNull.Value || string.IsNullOrWhiteSpace(r["MaDat"].ToString()))
+                            ? r["MaDatPhong"].ToString()
+                            : r["MaDat"].ToString();
                         string soPhong = r["SoPhong"].ToString();
                         string loai = r["TenLoai"].ToString();
                         string khach = r["HoTen"].ToString();
@@ -924,7 +1001,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 {
                     Name = "ColXoa",
                     HeaderText = "Xóa",
-                    Text = "✕",
+                    Text = "",
                     UseColumnTextForButtonValue = true,
                     FillWeight = 45,
                     DefaultCellStyle = new DataGridViewCellStyle
@@ -1122,8 +1199,18 @@ namespace Quản_Lý_Khách_Sạn.Forms
             }
         }
 
+        public void TaiLaiDuLieu()
+        {
+            if (IsHandleCreated && !IsDisposed)
+            {
+                TaiDanhSachDichVu();
+                TaiDanhSachPhongDangO();
+            }
+        }
+
         private void MoModalThem()
         {
+            if (!Session.LaAdmin) return;
             using var modal = new frmDichVuModal(null);
             if (modal.ShowDialog(this) == DialogResult.OK)
             {
@@ -1133,6 +1220,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
         private void MoModalSua()
         {
+            if (!Session.LaAdmin) return;
             if (dgvDichVu.CurrentRow == null || !(dgvDichVu.CurrentRow.DataBoundItem is DichVu dv))
             {
                 MessageBox.Show("Vui lòng chọn 1 dịch vụ trong danh mục để chỉnh sửa.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -1148,6 +1236,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
         private void DoiTrangThaiDichVu()
         {
+            if (!Session.LaAdmin) return;
             if (dgvDichVu.CurrentRow == null || !(dgvDichVu.CurrentRow.DataBoundItem is DichVu dv))
             {
                 MessageBox.Show("Vui lòng chọn 1 dịch vụ để đổi trạng thái.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -1163,6 +1252,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
         private void XoaDichVuDangChon()
         {
+            if (!Session.LaAdmin) return;
             if (dgvDichVu.CurrentRow == null || !(dgvDichVu.CurrentRow.DataBoundItem is DichVu dv))
             {
                 MessageBox.Show("Vui lòng chọn dịch vụ cần xóa.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -1179,7 +1269,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             }
         }
 
-        // --- CÁC HÀM TƯƠNG THÍCH DESIGNER ---
+        // Các hàm vẽ viền dùng chung cho Designer
         private void DrawFigmaCard(object sender, PaintEventArgs e) => UITheme.DrawCard(sender, e);
         private void DrawFigmaInputBox(object sender, PaintEventArgs e) => UITheme.DrawInputBox(sender, e);
         private void DrawPillBorder(object sender, PaintEventArgs e)

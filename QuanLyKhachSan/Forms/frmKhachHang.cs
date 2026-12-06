@@ -43,9 +43,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             ThietKeGiaoDienKhachHang();
         }
 
-        // ==================================================================
         // KHỞI TẠO
-        // ==================================================================
         private void frmKhachHang_Load(object sender, EventArgs e)
         {
             if (DesignMode) return;
@@ -67,7 +65,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             dtpNgaySinh.MaxDate = DateTime.Today;
             dtpNgaySinh.Checked = false;                // bỏ tick = không nhập ngày sinh (NULL)
 
-            // Tinh chỉnh kiểu hiển thị cột (cho giống thiết kế Figma)
+            // Tinh chỉnh kiểu hiển thị cột
             colMaKH.DefaultCellStyle.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
             colMaKH.DefaultCellStyle.ForeColor = Color.FromArgb(30, 64, 120);
             colSoGiayTo.DefaultCellStyle.ForeColor = Color.FromArgb(100, 116, 139);
@@ -97,9 +95,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
-        // ==================================================================
         // DANH SÁCH BÊN TRÁI: tải / tìm kiếm / lọc nhóm
-        // ==================================================================
 
         /// <summary>
         /// Nạp lại lưới danh sách theo từ khóa + nhóm đang chọn.
@@ -202,9 +198,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             catch (Exception ex) { HienLoiHeThong("Không thể tải hồ sơ khách hàng", ex); }
         }
 
-        // ==================================================================
         // PANEL PHẢI: hiển thị / xóa trắng / đọc dữ liệu form
-        // ==================================================================
         private void HienThiKhachHang(KhachHang kh)
         {
             cheDoThem = false;
@@ -269,11 +263,29 @@ namespace Quản_Lý_Khách_Sạn.Forms
             dgvLichSu.DataSource = ls;
             tpLichSu.Text = "Lưu trú (" + ls.Count + ")";
             var giaoDich = bll.LayGiaoDichCoc(maKhachHang.Value);
+            dgvCoc.DataBindingComplete -= DgvCoc_DataBindingComplete;
+            dgvCoc.DataBindingComplete += DgvCoc_DataBindingComplete;
             dgvCoc.DataSource = giaoDich;
             tpCoc.Text = $"Thu / hoàn ({giaoDich.Rows.Count})";
-            dgvCoc.Columns["Số tiền"].DefaultCellStyle.Format = "N0";
-            dgvCoc.Columns["Số tiền"].DefaultCellStyle.FormatProvider = Vi;
-            dgvCoc.Columns["Thời điểm"].DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+            DinhDangCotCoc();
+        }
+
+        private void DgvCoc_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
+        {
+            DinhDangCotCoc();
+        }
+
+        private void DinhDangCotCoc()
+        {
+            if (dgvCoc.Columns["Số tiền"] != null)
+            {
+                dgvCoc.Columns["Số tiền"].DefaultCellStyle.Format = "N0";
+                dgvCoc.Columns["Số tiền"].DefaultCellStyle.FormatProvider = Vi;
+            }
+            if (dgvCoc.Columns["Thời điểm"] != null)
+            {
+                dgvCoc.Columns["Thời điểm"].DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+            }
         }
 
         private void DatNgaySinh(DateTime? ngaySinh)
@@ -349,9 +361,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             txtHoTen.Focus();
         }
 
-        // ==================================================================
         // CÁC NÚT
-        // ==================================================================
         private void btnThemKhachHang_Click(object sender, EventArgs e)
         {
             // Đảm bảo thao tác thêm mới luôn đưa panel chi tiết về trạng thái nhập liệu,
@@ -429,9 +439,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             TaiDanhSach(kq.MaKhachHang);                         // nạp lại danh sách và chọn đúng hồ sơ vừa lưu
         }
 
-        // ==================================================================
         // HIỂN THỊ LỖI
-        // ==================================================================
         private void XoaLoi()
         {
             errorProvider.Clear();
@@ -445,7 +453,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             {
                 if (kv.Key == "SoGiayTo")
                 {
-                    HienLoiSoGiayTo(kv.Value);                   // theo thiết kế Figma: chữ đỏ dưới ô giấy tờ
+                    HienLoiSoGiayTo(kv.Value);                   // hiển thị chữ đỏ ngay dưới ô số giấy tờ
                     dauTien = dauTien ?? txtSoGiayTo;
                     continue;
                 }
@@ -499,9 +507,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 "Lỗi hệ thống", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
-        // ==================================================================
         // SỰ KIỆN Ô NHẬP LIỆU
-        // ==================================================================
 
         // Ô điện thoại chỉ cho gõ số và + khoảng trắng . - ( )
         private void txtDienThoai_KeyPress(object sender, KeyPressEventArgs e)
@@ -516,7 +522,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             HienLoiSoGiayTo(null);
         }
 
-        // Rời ô giấy tờ -> kiểm tra trùng NGAY (giống thông báo đỏ trên thiết kế), không phải đợi bấm Lưu
+        // Rời ô giấy tờ thì kiểm tra trùng ngay mà không phải đợi bấm Lưu
         private void txtSoGiayTo_Leave(object sender, EventArgs e)
         {
             if (dangNap || string.IsNullOrWhiteSpace(txtSoGiayTo.Text)) return;
@@ -532,9 +538,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             }
         }
 
-        // ==================================================================
         // VẼ "NHÃN" (badge) TRONG LƯỚI: VIP / Thân thiết / Mới / Đang lưu trú ...
-        // ==================================================================
         private void dgvKhachHang_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex != colNhomKhach.Index) return;

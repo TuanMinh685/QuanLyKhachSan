@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -12,7 +12,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
         private DataTable dtPhong;
         private DataView dvPhong;
 
-        // Header & Thẻ thống kê
+        // Tiêu đề và thẻ thống kê
         private Panel pnlHeader;
         private Label lblTitle;
         private Label lblSubtitle;
@@ -75,7 +75,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             BackColor = UITheme.BackgroundGray;
             Font = UITheme.MainFont;
 
-            // 1. HEADER PANEL
+            // 1. Khung tiêu đề
             pnlHeader = new Panel
             {
                 Dock = DockStyle.Top,
@@ -86,13 +86,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblTitle = new Label
             {
-                Text = "🚪 QUẢN LÝ BUỒNG PHÒNG & HÌNH ẢNH CHI TIẾT",
+                Text = "QUẢN LÝ BUỒNG PHÒNG & HÌNH ẢNH CHI TIẾT",
                 Font = new Font("Segoe UI", 12.5F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 AutoSize = true,
                 UseMnemonic = false,
                 Margin = new Padding(0, 0, 0, 2)
             };
+            SvgIconHelper.SetLabel(lblTitle, "door", null, 18, UITheme.PrimaryOrange);
 
             lblSubtitle = new Label
             {
@@ -129,9 +130,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 BackColor = Color.Transparent
             };
 
-            lblPillBaoTri = TaoThePill("🔴 Bảo trì: 0", Color.FromArgb(254, 226, 226), Color.FromArgb(220, 38, 38));
-            lblPillHoatDong = TaoThePill("🟢 Hoạt động: 0", Color.FromArgb(220, 252, 231), Color.FromArgb(22, 163, 74));
-            lblPillTong = TaoThePill("🏨 Tổng: 0 phòng", Color.FromArgb(241, 245, 249), UITheme.DarkNavy);
+            lblPillBaoTri = TaoThePill("Bảo trì: 0", Color.FromArgb(254, 226, 226), Color.FromArgb(220, 38, 38));
+            lblPillHoatDong = TaoThePill("Hoạt động: 0", Color.FromArgb(220, 252, 231), Color.FromArgb(22, 163, 74));
+            lblPillTong = TaoThePill("Tổng: 0 phòng", Color.FromArgb(241, 245, 249), UITheme.DarkNavy);
+            SvgIconHelper.SetLabel(lblPillBaoTri, "x-circle", null, 14, Color.FromArgb(220, 38, 38));
+            SvgIconHelper.SetLabel(lblPillHoatDong, "check-circle", null, 14, Color.FromArgb(22, 163, 74));
+            SvgIconHelper.SetLabel(lblPillTong, "hotel", null, 14, UITheme.DarkNavy);
 
             pnlStats.Controls.AddRange(new Control[] { lblPillBaoTri, lblPillHoatDong, lblPillTong });
 
@@ -156,12 +160,20 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Padding = new Padding(24, 0, 24, 0)
             };
 
-            // Ô tìm kiếm
+            // Ô tìm kiếm kèm biểu tượng SVG kính lúp
+            var lblTimIcon = new Label
+            {
+                Size = new Size(26, 29),
+                Margin = new Padding(0, 0, 2, 0),
+                BackColor = Color.Transparent
+            };
+            SvgIconHelper.SetLabel(lblTimIcon, "search", "", 16, UITheme.TextMuted);
+
             txtTim = new TextBox
             {
-                Size = new Size(260, 29),
+                Size = new Size(240, 29),
                 Font = new Font("Segoe UI", 9.5F),
-                PlaceholderText = "🔍 Tìm số phòng, loại phòng...",
+                PlaceholderText = "Tìm số phòng, loại phòng...",
                 Margin = new Padding(0, 0, 10, 0)
             };
             txtTim.TextChanged += (_, __) => ApDungBoLoc();
@@ -199,7 +211,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Padding = new Padding(0, 12, 0, 0),
                 BackColor = Color.Transparent
             };
-            flowLoc.Controls.AddRange(new Control[] { txtTim, cboLocLoai, cboLocTrangThai });
+            flowLoc.Controls.AddRange(new Control[] { lblTimIcon, txtTim, cboLocLoai, cboLocTrangThai });
 
             // Các nút hành động bên phải: bám mép phải, tự giãn theo độ dài chữ
             var flowActions = new FlowLayoutPanel
@@ -213,7 +225,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 BackColor = Color.Transparent
             };
 
-            btnLamMoi = TaoNutThaoTac("🔄 Làm mới", UITheme.TextMuted, Color.White, 90);
+            btnLamMoi = TaoNutThaoTac("Làm mới", UITheme.TextMuted, Color.White, 100);
+            SvgIconHelper.SetButton(btnLamMoi, "refresh", null, 15, Color.White);
             btnLamMoi.Click += (_, __) =>
             {
                 txtTim.Clear();
@@ -222,16 +235,20 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 LoadPhong();
             };
 
-            btnXoa = TaoNutThaoTac("🗑️ Xóa", Color.FromArgb(239, 68, 68), Color.White, 85);
+            btnXoa = TaoNutThaoTac("Xóa", Color.FromArgb(239, 68, 68), Color.White, 85);
+            SvgIconHelper.SetButton(btnXoa, "trash", null, 15, Color.White);
             btnXoa.Click += (_, __) => XoaPhong();
 
-            btnSua = TaoNutThaoTac("✏️ Sửa", Color.FromArgb(15, 37, 55), Color.White, 85);
+            btnSua = TaoNutThaoTac("Sửa", Color.FromArgb(15, 37, 55), Color.White, 85);
+            SvgIconHelper.SetButton(btnSua, "edit", null, 15, Color.White);
             btnSua.Click += (_, __) => SuaPhong();
 
-            btnXemChiTiet = TaoNutThaoTac("👁️ Chi tiết & Ảnh", Color.FromArgb(37, 99, 235), Color.White, 135);
+            btnXemChiTiet = TaoNutThaoTac("Chi tiết & Ảnh", Color.FromArgb(37, 99, 235), Color.White, 140);
+            SvgIconHelper.SetButton(btnXemChiTiet, "eye", null, 15, Color.White);
             btnXemChiTiet.Click += (_, __) => XemChiTietPhong();
 
-            btnThem = TaoNutThaoTac("➕ Thêm phòng", Color.FromArgb(234, 88, 12), Color.White, 125);
+            btnThem = TaoNutThaoTac("Thêm phòng", Color.FromArgb(234, 88, 12), Color.White, 130);
+            SvgIconHelper.SetButton(btnThem, "plus", null, 15, Color.White);
             btnThem.Click += (_, __) => ThemPhong();
 
             flowActions.Controls.AddRange(new Control[] { btnLamMoi, btnXoa, btnSua, btnXemChiTiet, btnThem });
@@ -246,7 +263,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlToolbar.Controls.Add(flowLoc);
             pnlToolbar.Controls.Add(pnlDivider2);
 
-            // 3. CONTAINER CHỨA GRID TOÀN MÀN HÌNH
+            // 3. Khung chứa bảng dữ liệu
             pnlGridContainer = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -264,11 +281,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             // Menu ngữ cảnh chuột phải trên dòng
             contextMenuGrid = new ContextMenuStrip();
-            var itemChiTiet = new ToolStripMenuItem("👁️ Xem chi tiết & Hình ảnh");
+            var itemChiTiet = new ToolStripMenuItem("Xem chi tiết & Hình ảnh");
+            SvgIconHelper.SetMenuItem(itemChiTiet, "eye", null, 16, UITheme.PrimaryBlue);
             itemChiTiet.Click += (_, __) => XemChiTietPhong();
-            var itemSua = new ToolStripMenuItem("✏️ Chỉnh sửa thông tin");
+            var itemSua = new ToolStripMenuItem("Chỉnh sửa thông tin");
+            SvgIconHelper.SetMenuItem(itemSua, "edit", null, 16, UITheme.DarkNavy);
             itemSua.Click += (_, __) => SuaPhong();
-            var itemXoa = new ToolStripMenuItem("🗑️ Xóa phòng này");
+            var itemXoa = new ToolStripMenuItem("Xóa phòng này");
+            SvgIconHelper.SetMenuItem(itemXoa, "trash", null, 16, UITheme.DangerRed);
             itemXoa.Click += (_, __) => XoaPhong();
 
             contextMenuGrid.Items.AddRange(new ToolStripItem[] {
@@ -286,9 +306,24 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 btnXoa.Visible = false;
                 itemXoa.Visible = false;
                 contextMenuGrid.Items[2].Visible = false; // đường kẻ phân cách trước mục Xóa
-                btnSua.Text = "🔄 Đổi trạng thái";
-                itemSua.Text = "🔄 Đổi trạng thái phòng";
+                btnSua.Width = 135;
+                SvgIconHelper.SetButton(btnSua, "refresh", "Đổi trạng thái", 15, Color.White);
+                SvgIconHelper.SetMenuItem(itemSua, "refresh", "Đổi trạng thái phòng", 16, UITheme.PrimaryOrange);
             }
+
+            grid.CellPainting += (_, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+                if (grid.Columns[e.ColumnIndex].Name == "Trạng thái" && e.Value != null)
+                {
+                    bool active = e.Value.ToString().Equals("Hoạt động", StringComparison.OrdinalIgnoreCase);
+                    SvgIconHelper.PaintGridIconCell(
+                        e,
+                        active ? "check-circle" : "x-circle",
+                        active ? Color.FromArgb(22, 163, 74) : Color.FromArgb(220, 38, 38),
+                        active ? "Hoạt động" : "Bảo trì");
+                }
+            };
 
             grid.CellDoubleClick += (_, e) =>
             {
@@ -409,7 +444,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             if (grid.Columns["MaLoai"] != null) grid.Columns["MaLoai"].Visible = false;
             if (grid.Columns["GhiChu"] != null) grid.Columns["GhiChu"].Visible = false;
 
-            // Định dạng các cột hiển thị bằng FillWeight (chuẩn DataGridView Fill Mode an toàn 100%)
+            // Định dạng các cột hiển thị theo tỷ lệ FillWeight
             if (grid.Columns["Số phòng"] != null)
             {
                 var col = grid.Columns["Số phòng"];
@@ -497,8 +532,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             string colName = grid.Columns[e.ColumnIndex].Name;
 
-            // AlternatingRowsDefaultCellStyle ưu tiên hơn style của cột, nên màu cột phải đặt tại đây
-            // để các dòng chẵn/lẻ cùng một màu (trước đây giá cam/đen xen kẽ).
+            // AlternatingRowsDefaultCellStyle ưu tiên hơn style của cột nên đặt lại màu tại đây
+            // để các dòng chẵn/lẻ giữ cùng một màu chữ.
             if (colName == "Giá/đêm")
             {
                 e.CellStyle.ForeColor = UITheme.PrimaryOrange;
@@ -512,12 +547,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 string status = e.Value.ToString();
                 if (status.Equals("Hoạt động", StringComparison.OrdinalIgnoreCase))
                 {
-                    e.Value = "🟢 Hoạt động";
+                    e.Value = "Hoạt động";
                     e.CellStyle.ForeColor = Color.FromArgb(22, 163, 74);
                 }
                 else
                 {
-                    e.Value = "🔴 Bảo trì";
+                    e.Value = "Bảo trì";
                     e.CellStyle.ForeColor = Color.FromArgb(220, 38, 38);
                 }
                 e.FormattingApplied = true;
@@ -551,9 +586,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     baoTri++;
             }
 
-            lblPillTong.Text = $"🏨 Tổng: {tong} phòng";
-            lblPillHoatDong.Text = $"🟢 Hoạt động: {hoatDong}";
-            lblPillBaoTri.Text = $"🔴 Bảo trì: {baoTri}";
+            lblPillTong.Text = $"Tổng: {tong} phòng";
+            lblPillHoatDong.Text = $"Hoạt động: {hoatDong}";
+            lblPillBaoTri.Text = $"Bảo trì: {baoTri}";
         }
 
         private void ApDungBoLoc()

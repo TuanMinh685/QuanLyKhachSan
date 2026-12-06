@@ -35,12 +35,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             var lblTitle = new Label
             {
-                Text = "🔑 THAY ĐỔI MẬT KHẨU BẢO MẬT",
+                Text = "THAY ĐỔI MẬT KHẨU BẢO MẬT",
                 Font = new Font("Segoe UI", 11.5F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(20, 12),
                 AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblTitle, "key", null, 18, UITheme.PrimaryOrange);
             var lblSub = new Label
             {
                 Text = $"Tài khoản đang đăng nhập: {Session.TenDangNhap} ({Session.VaiTro})",
@@ -93,7 +94,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             // Nút bấm
             btnLuu = new Button
             {
-                Text = "💾 Cập nhật mật khẩu",
+                Text = "Cập nhật mật khẩu",
                 Location = new Point(226, y),
                 Size = new Size(210, 38),
                 BackColor = UITheme.PrimaryOrange,
@@ -104,6 +105,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnLuu.FlatAppearance.BorderSize = 0;
             btnLuu.Click += BtnLuu_Click;
+            SvgIconHelper.SetButton(btnLuu, "save", null, 16, Color.White);
 
             btnHuy = new Button
             {
@@ -202,12 +204,20 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 conn.Open();
 
                 // Lấy mật khẩu lưu trữ trong database
-                string sqlGet = "SELECT MatKhau FROM TaiKhoan WHERE TenDangNhap = @user";
-                using var cmdGet = new SqlCommand(sqlGet, conn);
-                cmdGet.Parameters.AddWithValue("@user", Session.TenDangNhap);
-
-                object res = cmdGet.ExecuteScalar();
-                if (res == null)
+                object res = null;
+                try
+                {
+                    using var cmdGet = new SqlCommand("SELECT MatKhau FROM fn_XacThucDangNhap(@user)", conn);
+                    cmdGet.Parameters.AddWithValue("@user", Session.TenDangNhap);
+                    res = cmdGet.ExecuteScalar();
+                }
+                catch (Npgsql.PostgresException ex) when (ex.SqlState == "42883")
+                {
+                    using var cmdGet = new SqlCommand("SELECT MatKhau FROM TaiKhoan WHERE TenDangNhap = @user", conn);
+                    cmdGet.Parameters.AddWithValue("@user", Session.TenDangNhap);
+                    res = cmdGet.ExecuteScalar();
+                }
+                if (res == null || res == DBNull.Value)
                 {
                     MessageBox.Show("Không tìm thấy thông tin tài khoản hiện tại.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
@@ -224,11 +234,20 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 // Băm mật khẩu mới bằng PBKDF2-SHA256
                 string hashMoi = BaoMatHelper.BamMatKhau(passMoi);
 
-                string sqlUpdate = "UPDATE TaiKhoan SET MatKhau = @hash WHERE TenDangNhap = @user";
-                using var cmdUp = new SqlCommand(sqlUpdate, conn);
-                cmdUp.Parameters.AddWithValue("@hash", hashMoi);
-                cmdUp.Parameters.AddWithValue("@user", Session.TenDangNhap);
-                cmdUp.ExecuteNonQuery();
+                try
+                {
+                    using var cmdUp = new SqlCommand("CALL sp_CapNhatMatKhauCaNhan(@user, @hash)", conn);
+                    cmdUp.Parameters.AddWithValue("@user", Session.TenDangNhap);
+                    cmdUp.Parameters.AddWithValue("@hash", hashMoi);
+                    cmdUp.ExecuteNonQuery();
+                }
+                catch (Npgsql.PostgresException ex) when (ex.SqlState == "42883")
+                {
+                    using var cmdUp = new SqlCommand("UPDATE TaiKhoan SET MatKhau = @hash WHERE TenDangNhap = @user", conn);
+                    cmdUp.Parameters.AddWithValue("@hash", hashMoi);
+                    cmdUp.Parameters.AddWithValue("@user", Session.TenDangNhap);
+                    cmdUp.ExecuteNonQuery();
+                }
 
                 BaoMatHelper.GhiNhatKy(Session.TenDangNhap, "DOI_MAT_KHAU", "Người dùng tự cập nhật mật khẩu mới qua hệ thống bảo mật");
 

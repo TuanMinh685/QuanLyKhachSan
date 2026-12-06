@@ -21,18 +21,18 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             if (voucherHienTai != null)
             {
-                lblTitle.Text = "✏️ CHỈNH SỬA CHƯƠNG TRÌNH VOUCHER";
+                SvgIconHelper.SetLabel(lblTitle, "edit", "CHỈNH SỬA CHƯƠNG TRÌNH VOUCHER", 18, UITheme.PrimaryBlue);
                 lblSubtitle.Text = "Cập nhật mã giảm giá, mức chiết khấu, số lượng hoặc thời hạn";
-                btnLuu.Text = "💾 Cập nhật";
                 btnLuu.BackColor = UITheme.PrimaryBlue;
+                SvgIconHelper.SetButton(btnLuu, "save", "Cập nhật", 16, Color.White);
                 DoDuLieu(voucherHienTai);
             }
             else
             {
-                lblTitle.Text = "➕ TẠO MỚI CHƯƠNG TRÌNH VOUCHER";
+                SvgIconHelper.SetLabel(lblTitle, "plus", "TẠO MỚI CHƯƠNG TRÌNH VOUCHER", 18, UITheme.PrimaryOrange);
                 lblSubtitle.Text = "Thiết lập mã khuyến mãi chiết khấu phòng cho khách hàng";
-                btnLuu.Text = "💾 Lưu Voucher";
                 btnLuu.BackColor = UITheme.PrimaryOrange;
+                SvgIconHelper.SetButton(btnLuu, "save", "Lưu Voucher", 16, Color.White);
                 txtCode.Text = "VC" + DateTime.Now.ToString("MMdd");
             }
         }
@@ -48,7 +48,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             BackColor = Color.White;
             Font = UITheme.MainFont;
 
-            // 1. Header
+            // 1. Tiêu đề
             pnlHeader = new Panel
             {
                 Dock = DockStyle.Top,
@@ -59,7 +59,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblTitle = new Label
             {
-                Text = "➕ TẠO MỚI CHƯƠNG TRÌNH VOUCHER",
+                Text = "TẠO MỚI CHƯƠNG TRÌNH VOUCHER",
                 Font = new Font("Segoe UI", 12.5F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(24, 14),
@@ -87,7 +87,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlHeader.Controls.Add(pnlDivider);
             Controls.Add(pnlHeader);
 
-            // 2. Footer
+            // 2. Chân trang
             pnlFooter = new Panel
             {
                 Dock = DockStyle.Bottom,
@@ -117,9 +117,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnHuy = new Button
             {
-                Text = "✕ Đóng",
-                Size = new Size(95, 40),
-                Location = new Point(pnlFooter.Width - 110, 12),
+                Text = "Đóng",
+                Size = new Size(98, 40),
+                Location = new Point(pnlFooter.Width - 112, 12),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.White,
@@ -129,12 +129,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnHuy.FlatAppearance.BorderColor = UITheme.BorderColor;
             btnHuy.Click += (_, __) => Close();
+            SvgIconHelper.SetButton(btnHuy, "x", null, 15, UITheme.TextMuted);
 
             pnlFooter.Controls.Add(btnLuu);
             pnlFooter.Controls.Add(btnHuy);
             Controls.Add(pnlFooter);
 
-            // 3. Body Content
+            // 3. Khung nội dung chính
             Panel pnlBody = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -183,8 +184,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
             {
                 Location = new Point(284, y + 20),
                 Size = new Size(252, 36),
-                Minimum = 1,
-                Maximum = 10000,
+                Minimum = 0,
+                Maximum = 1000000,
                 Value = 100,
                 Font = new Font("Segoe UI", 10F),
                 TextAlign = HorizontalAlignment.Center
@@ -205,7 +206,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             y += gap + 8;
             chkTrangThai = new CheckBox
             {
-                Text = "🟢 Kích hoạt mã voucher (Cho phép áp dụng khi thu ngân tính tiền)",
+                Text = "Kích hoạt mã voucher (Cho phép áp dụng khi thu ngân tính tiền)",
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(28, y),
@@ -215,6 +216,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlBody.Controls.Add(chkTrangThai);
 
             Controls.Add(pnlBody);
+            pnlBody.BringToFront();
         }
 
         private static Label TaoNhan(Control parent, string text, int x, int y)
@@ -252,9 +254,11 @@ namespace Quản_Lý_Khách_Sạn.Forms
             cboLoaiGiam.SelectedIndex = v.LoaiGiam == "PhanTram" ? 0 : 1;
             txtGiaTri.Text = v.GiaTri.ToString("N0");
             txtDonToiThieu.Text = v.DonToiThieu.ToString("N0");
-            nudSoLuong.Value = Math.Max(1, Math.Min(10000, v.SoLuong));
-            dtpBatDau.Value = v.NgayBatDau;
-            dtpHetHan.Value = v.NgayHetHan;
+            nudSoLuong.Value = Math.Clamp(v.SoLuong, (int)nudSoLuong.Minimum, (int)nudSoLuong.Maximum);
+            DateTime bd = v.NgayBatDau.Year < 1900 ? DateTime.Today : v.NgayBatDau.Date;
+            DateTime kt = v.NgayHetHan.Year < 1900 ? DateTime.Today.AddMonths(1) : v.NgayHetHan.Date;
+            dtpBatDau.Value = bd < dtpBatDau.MinDate ? dtpBatDau.MinDate : (bd > dtpBatDau.MaxDate ? dtpBatDau.MaxDate : bd);
+            dtpHetHan.Value = kt < dtpHetHan.MinDate ? dtpHetHan.MinDate : (kt > dtpHetHan.MaxDate ? dtpHetHan.MaxDate : kt);
             chkTrangThai.Checked = v.TrangThai;
         }
 
@@ -320,10 +324,6 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     DialogResult = DialogResult.OK;
                     Close();
                 }
-                else
-                {
-                    MessageBox.Show("Không thể tạo voucher. Mã Code có thể đã tồn tại.", "Lỗi CSDL", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
             }
             else
             {
@@ -333,10 +333,6 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     MessageBox.Show($"Cập nhật mã Voucher [{v.Code}] thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     DialogResult = DialogResult.OK;
                     Close();
-                }
-                else
-                {
-                    MessageBox.Show("Không thể cập nhật voucher.", "Lỗi CSDL", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }

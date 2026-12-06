@@ -1,3 +1,5 @@
+using System;
+using System.Windows.Forms;
 using Quản_Lý_Khách_Sạn.Forms;
 
 namespace Quản_Lý_Khách_Sạn
@@ -8,8 +10,6 @@ namespace Quản_Lý_Khách_Sạn
         static void Main()
         {
             ApplicationConfiguration.Initialize();
-
-            // Xử lý ngoại lệ toàn cục đảm bảo app luôn hiển thị thông báo thân thiện, không văng ứng dụng đột ngột
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += (s, e) =>
             {
@@ -33,10 +33,15 @@ namespace Quản_Lý_Khách_Sạn
                         break;
                 }
 
+                bool quayLaiDangNhap;
                 using (var trangChu = new frmTrangChu())
                 {
                     Application.Run(trangChu);
+                    quayLaiDangNhap = trangChu.DangXuat;
                 }
+                Session.DangXuat();
+                if (!quayLaiDangNhap)
+                    break;
             }
         }
     }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Security.Cryptography;
 using System.Windows.Forms;
@@ -14,6 +14,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
         private int maNhanVien = 0;
         private bool vaiTroGocLaAdmin = false;   // vai trò trong DB trước khi sửa
         private bool laChinhMinh = false;        // đang sửa chính tài khoản đang đăng nhập
+        private ComboBox cboLienKetNV;
+        private readonly System.Collections.Generic.List<(int MaNV, string HoTen, string ChucVu, string SDT)> _nvChuaCoTK = new();
 
         public frmTaiKhoanModal(int idTK = 0, int idNV = 0)
         {
@@ -26,27 +28,28 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             if (maTaiKhoan > 0)
             {
-                lblTitle.Text = "✏️ CHỈNH SỬA THÔNG TIN NHÂN SỰ";
+                SvgIconHelper.SetLabel(lblTitle, "edit", "CHỈNH SỬA THÔNG TIN NHÂN SỰ", 18, UITheme.PrimaryBlue);
                 lblSubtitle.Text = "Cập nhật hồ sơ nhân viên, mật khẩu hoặc vai trò quyền hạn";
-                btnLuu.Text = "💾 Cập nhật";
                 btnLuu.BackColor = UITheme.PrimaryBlue;
+                SvgIconHelper.SetButton(btnLuu, "save", "Cập nhật", 16, Color.White);
                 lblHintMatKhau.Visible = true;
                 txtMatKhau.PlaceholderText = "Để trống nếu không đổi mật khẩu";
                 TaiThongTin(maTaiKhoan);
             }
             else
             {
-                lblTitle.Text = "➕ THÊM MỚI NHÂN SỰ & TÀI KHOẢN";
-                lblSubtitle.Text = "Khai báo nhân viên mới và cấp tài khoản đăng nhập hệ thống";
-                btnLuu.Text = "💾 Tạo nhân sự mới";
+                SvgIconHelper.SetLabel(lblTitle, "plus", "THÊM MỚI NHÂN SỰ & TÀI KHOẢN", 18, UITheme.PrimaryOrange);
+                lblSubtitle.Text = "Cấp tài khoản đăng nhập cho nhân viên có sẵn hoặc tạo hồ sơ nhân sự mới";
                 btnLuu.BackColor = UITheme.PrimaryOrange;
+                SvgIconHelper.SetButton(btnLuu, "save", "Tạo nhân sự mới", 16, Color.White);
+                TaiNhanVienChuaCoTaiKhoan();
             }
         }
 
         private void InitializeComponentCustom()
         {
             Text = "Thông tin nhân sự & Phân quyền";
-            Size = new Size(580, 560);
+            Size = new Size(580, maTaiKhoan == 0 ? 620 : 560);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -54,7 +57,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             BackColor = Color.White;
             Font = UITheme.MainFont;
 
-            // 1. Header
+            // 1. Tiêu đề
             pnlHeader = new Panel
             {
                 Dock = DockStyle.Top,
@@ -65,7 +68,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblTitle = new Label
             {
-                Text = "➕ THÊM MỚI NHÂN SỰ & TÀI KHOẢN",
+                Text = "THÊM MỚI NHÂN SỰ & TÀI KHOẢN",
                 Font = new Font("Segoe UI", 12.5F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(24, 14),
@@ -93,7 +96,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlHeader.Controls.Add(pnlDivider);
             Controls.Add(pnlHeader);
 
-            // 2. Footer
+            // 2. Chân trang
             pnlFooter = new Panel
             {
                 Dock = DockStyle.Bottom,
@@ -123,9 +126,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnHuy = new Button
             {
-                Text = "✕ Đóng",
-                Size = new Size(95, 40),
-                Location = new Point(pnlFooter.Width - 110, 12),
+                Text = "Đóng",
+                Size = new Size(98, 40),
+                Location = new Point(pnlFooter.Width - 112, 12),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.White,
@@ -135,12 +138,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnHuy.FlatAppearance.BorderColor = UITheme.BorderColor;
             btnHuy.Click += (_, __) => Close();
+            SvgIconHelper.SetButton(btnHuy, "x", null, 15, UITheme.TextMuted);
 
             pnlFooter.Controls.Add(btnLuu);
             pnlFooter.Controls.Add(btnHuy);
             Controls.Add(pnlFooter);
 
-            // 3. Body Content
+            // 3. Khung nội dung chính
             Panel pnlBody = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -151,6 +155,18 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             int y = 14;
             int gap = 58;
+
+            if (maTaiKhoan == 0)
+            {
+                TaoNhan(pnlBody, "Chọn nhân viên có sẵn (hoặc tạo hồ sơ mới)", 28, y);
+                var pnlLienKet = TaoBox(pnlBody, 28, y + 20, 508, 36);
+                cboLienKetNV = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5F) };
+                cboLienKetNV.Items.Add("-- Tạo hồ sơ nhân viên mới --");
+                cboLienKetNV.SelectedIndex = 0;
+                cboLienKetNV.SelectedIndexChanged += CboLienKetNV_SelectedIndexChanged;
+                pnlLienKet.Controls.Add(cboLienKetNV);
+                y += gap;
+            }
 
             // Họ tên
             TaoNhan(pnlBody, "Họ và tên nhân viên *", 28, y);
@@ -163,7 +179,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             TaoNhan(pnlBody, "Chức vụ *", 28, y);
             var pnlChucVu = TaoBox(pnlBody, 28, y + 20, 245, 36);
             cboChucVu = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5F) };
-            cboChucVu.Items.AddRange(new object[] { "Quản lý", "Lễ tân", "Kế toán", "Buồng phòng", "Bảo vệ" });
+            cboChucVu.Items.AddRange(frmNhanVien.DanhSachChucVu);
             cboChucVu.SelectedIndex = 1;
             pnlChucVu.Controls.Add(cboChucVu);
 
@@ -188,13 +204,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblHintMatKhau = new Label
             {
-                Text = "💡 Khi sửa: để trống nếu không muốn đổi mật khẩu.",
+                Text = "Khi sửa: để trống nếu không muốn đổi mật khẩu.",
                 Visible = false,
                 Font = new Font("Segoe UI", 8F, FontStyle.Italic),
                 ForeColor = UITheme.TextMuted,
                 Location = new Point(28, y + 58),
                 AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblHintMatKhau, "lightbulb", null, 13, UITheme.PrimaryOrange);
             pnlBody.Controls.Add(lblHintMatKhau);
 
             // Vai trò
@@ -239,6 +256,70 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnl.Paint += (s, e) => UITheme.DrawInputBox(s, e, 6);
             parent.Controls.Add(pnl);
             return pnl;
+        }
+
+        private void TaiNhanVienChuaCoTaiKhoan()
+        {
+            if (cboLienKetNV == null) return;
+            try
+            {
+                _nvChuaCoTK.Clear();
+                string sql = @"
+                    SELECT n.MaNhanVien, n.HoTen, n.ChucVu, n.SoDienThoai
+                    FROM NhanVien n
+                    LEFT JOIN TaiKhoan t ON t.MaNhanVien = n.MaNhanVien
+                    WHERE t.MaTaiKhoan IS NULL
+                      AND n.TrangThai = 'Đang làm việc'
+                    ORDER BY n.HoTen";
+
+                using var conn = DatabaseHelper.GetConnection();
+                conn.Open();
+                using var cmd = new SqlCommand(sql, conn);
+                using var r = cmd.ExecuteReader();
+                while (r.Read())
+                {
+                    int id = Convert.ToInt32(r["MaNhanVien"]);
+                    string ten = r["HoTen"].ToString();
+                    string cv = r["ChucVu"].ToString();
+                    string sdt = r["SoDienThoai"] == DBNull.Value ? "" : r["SoDienThoai"].ToString();
+                    _nvChuaCoTK.Add((id, ten, cv, sdt));
+                    cboLienKetNV.Items.Add($"{ten} ({cv}) - {sdt}");
+                }
+            }
+            catch { }
+        }
+
+        private void CboLienKetNV_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            int idx = cboLienKetNV.SelectedIndex;
+            if (idx <= 0 || idx - 1 >= _nvChuaCoTK.Count)
+            {
+                maNhanVien = 0;
+                txtHoTen.ReadOnly = false;
+                txtSDT.ReadOnly = false;
+                cboChucVu.Enabled = true;
+                txtHoTen.Clear();
+                txtSDT.Clear();
+                cboChucVu.SelectedIndex = 1;
+                return;
+            }
+
+            var nv = _nvChuaCoTK[idx - 1];
+            maNhanVien = nv.MaNV;
+            txtHoTen.Text = nv.HoTen;
+            txtSDT.Text = nv.SDT;
+
+            int idxCv = cboChucVu.FindStringExact(nv.ChucVu);
+            if (idxCv < 0 && !string.IsNullOrWhiteSpace(nv.ChucVu))
+            {
+                cboChucVu.Items.Add(nv.ChucVu);
+                idxCv = cboChucVu.Items.Count - 1;
+            }
+            cboChucVu.SelectedIndex = idxCv >= 0 ? idxCv : 1;
+
+            txtHoTen.ReadOnly = true;
+            txtSDT.ReadOnly = true;
+            cboChucVu.Enabled = false;
         }
 
         private void TaiThongTin(int id)
@@ -329,13 +410,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     conn.Open();
                     using var tx = conn.BeginTransaction();
 
-                    int newMaNV;
-                    string sqlNV = "INSERT INTO NhanVien (HoTen, ChucVu, SoDienThoai) VALUES (@ten, @cv, @sdt) RETURNING MaNhanVien";
-                    using (var cmd = new SqlCommand(sqlNV, conn, tx))
+                    int newMaNV = maNhanVien;
+                    if (newMaNV <= 0)
                     {
+                        string sqlNV = "INSERT INTO NhanVien (HoTen, ChucVu, SoDienThoai) VALUES (@ten, @cv, @sdt) RETURNING MaNhanVien";
+                        using var cmd = new SqlCommand(sqlNV, conn, tx);
                         cmd.Parameters.AddWithValue("@ten", hoTen);
                         cmd.Parameters.AddWithValue("@cv", chucVu);
-                        cmd.Parameters.AddWithValue("@sdt", (object)sdt ?? DBNull.Value);
+                        cmd.Parameters.AddWithValue("@sdt", sdt ?? "");
                         newMaNV = Convert.ToInt32(cmd.ExecuteScalar());
                     }
 
@@ -357,7 +439,11 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 }
                 catch (PostgresException pex) when (pex.SqlState == PostgresErrorCodes.UniqueViolation)
                 {
-                    MessageBox.Show($"Tên đăng nhập [{user}] đã tồn tại. Vui lòng chọn tên khác.", "Trùng tên đăng nhập", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    string cName = pex.ConstraintName ?? pex.MessageText ?? "";
+                    if (cName.IndexOf("manhanvien", StringComparison.OrdinalIgnoreCase) >= 0)
+                        MessageBox.Show("Nhân viên này đã được cấp tài khoản hệ thống trước đó.", "Trùng nhân sự", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    else
+                        MessageBox.Show($"Tên đăng nhập [{user}] đã tồn tại. Vui lòng chọn tên khác.", "Trùng tên đăng nhập", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     txtTenDangNhap.Focus();
                 }
                 catch (Exception ex)
@@ -408,7 +494,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                         }
                     }
 
-                    string sqlNV = "UPDATE NhanVien SET HoTen = @ten, ChucVu = @cv, SoDienThoai = @sdt WHERE MaNhanVien = @nv";
+                    string sqlNV = "UPDATE NhanVien SET HoTen = @ten, ChucVu = @cv, SoDienThoai = COALESCE(@sdt, SoDienThoai, '') WHERE MaNhanVien = @nv";
                     using (var cmd = new SqlCommand(sqlNV, conn, tx))
                     {
                         cmd.Parameters.AddWithValue("@ten", hoTen);

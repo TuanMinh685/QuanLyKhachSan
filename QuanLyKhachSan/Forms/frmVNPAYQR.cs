@@ -29,13 +29,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
         private void SetupCustomUI()
         {
-            // 1. Header VNPAY-QR
+            // 1. Tiêu đề cổng VNPAY-QR
             pnlHeader.Dock = DockStyle.Top;
             pnlHeader.Height = 88;
             pnlHeader.BackColor = Color.FromArgb(0, 91, 170);
             pnlHeader.Padding = new Padding(24, 16, 24, 12);
             pnlHeader.Paint += (s, e) =>
             {
+                if (pnlHeader.ClientSize.Width <= 0 || pnlHeader.ClientSize.Height <= 0) return;
                 using var brush = new LinearGradientBrush(pnlHeader.ClientRectangle,
                     Color.FromArgb(0, 91, 170),
                     Color.FromArgb(14, 43, 92),
@@ -43,11 +44,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 e.Graphics.FillRectangle(brush, pnlHeader.ClientRectangle);
             };
 
-            lblHeaderTitle.Text = "⚡ CỔNG THANH TOÁN QUỐC GIA & QUỐC TẾ VNPAY-QR";
+            lblHeaderTitle.Text = "CỔNG THANH TOÁN QUỐC GIA & QUỐC TẾ VNPAY-QR";
             lblHeaderTitle.Font = new Font("Segoe UI", 12.5F, FontStyle.Bold);
             lblHeaderTitle.ForeColor = Color.White;
             lblHeaderTitle.Location = new Point(20, 14);
             lblHeaderTitle.AutoSize = true;
+            SvgIconHelper.SetLabel(lblHeaderTitle, "zap", null, 18, Color.White);
 
             lblHeaderSubtitle.Text = "Chuẩn quốc tế EMVCo • Hỗ trợ 40+ Ngân hàng, Ví điện tử, Visa, Mastercard, Apple Pay";
             lblHeaderSubtitle.Font = new Font("Segoe UI", 8.5F);
@@ -67,15 +69,16 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             var lblBadges = new Label
             {
-                Text = "🏦 VCB • BIDV • Vietin • Techcom • MB  |  🟣 MoMo • ZaloPay  |  💳 Visa • Master • Pay",
+                Text = "VCB • BIDV • Vietin • Techcom • MB  |  MoMo • ZaloPay  |  Visa • Master • Apple Pay",
                 Font = new Font("Segoe UI", 8F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(30, 64, 175),
                 TextAlign = ContentAlignment.MiddleCenter,
                 Dock = DockStyle.Fill
             };
+            SvgIconHelper.SetLabel(lblBadges, "landmark", null, 14, Color.FromArgb(30, 64, 175));
             pnlBadgeBar.Controls.Add(lblBadges);
 
-            // 2. Footer Buttons
+            // 2. Thanh nút bấm phía dưới
             pnlButtons.Dock = DockStyle.Bottom;
             pnlButtons.Height = 72;
             pnlButtons.BackColor = Color.White;
@@ -86,7 +89,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 e.Graphics.DrawLine(pen, 0, 0, pnlButtons.Width, 0);
             };
 
-            btnDong.Text = "✕ Đóng";
+            btnDong.Text = "Đóng";
             btnDong.Location = new Point(24, 14);
             btnDong.Size = new Size(110, 44);
             btnDong.FlatStyle = FlatStyle.Flat;
@@ -96,8 +99,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnDong.Cursor = Cursors.Hand;
             btnDong.FlatAppearance.BorderSize = 0;
             btnDong.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
+            SvgIconHelper.SetButton(btnDong, "x", null, 15, Color.FromArgb(71, 85, 105));
 
-            btnXacNhan.Text = "✓ ĐÃ NHẬN THANH TOÁN VNPAY-QR";
+            btnXacNhan.Text = "ĐÃ NHẬN THANH TOÁN VNPAY-QR";
             btnXacNhan.Location = new Point(144, 14);
             btnXacNhan.Size = new Size(330, 44);
             btnXacNhan.FlatStyle = FlatStyle.Flat;
@@ -106,6 +110,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnXacNhan.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnXacNhan.Cursor = Cursors.Hand;
             btnXacNhan.FlatAppearance.BorderSize = 0;
+            SvgIconHelper.SetButton(btnXacNhan, "check", null, 16, Color.White);
             btnXacNhan.Click += (s, e) =>
             {
                 MessageBox.Show(this,
@@ -117,7 +122,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Close();
             };
 
-            // 3. Container
+            // 3. Khung nội dung chính
             pnlContainer.Dock = DockStyle.Fill;
             pnlContainer.BackColor = Color.FromArgb(248, 250, 252);
             pnlContainer.Padding = new Padding(24, 14, 24, 10);
@@ -194,12 +199,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             lblMemoTitle.Size = new Size(130, 20);
             lblMemoTitle.ForeColor = Color.FromArgb(100, 116, 139);
 
-            lblMemoVal.Text = _noiDung + "  📋 (Chép)";
+            lblMemoVal.Text = _noiDung + " (Chép)";
             lblMemoVal.Location = new Point(146, curY);
             lblMemoVal.Size = new Size(295, 22);
             lblMemoVal.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             lblMemoVal.ForeColor = Color.FromArgb(30, 41, 59);
             lblMemoVal.Cursor = Cursors.Hand;
+            SvgIconHelper.SetLabel(lblMemoVal, "clipboard", null, 14, Color.FromArgb(30, 41, 59), trailing: true);
             lblMemoVal.Click += (s, e) =>
             {
                 Clipboard.SetText(_noiDung);
@@ -222,15 +228,20 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 string emvcoString = TaoChuoiEMVCoStandard(amount, _noiDung);
                 string url = $"https://api.qrserver.com/v1/create-qr-code/?size=260x260&data={Uri.EscapeDataString(emvcoString)}";
                 byte[] bytes = await httpClient.GetByteArrayAsync(url);
+                if (IsDisposed || !IsHandleCreated) return;
                 using (var ms = new MemoryStream(bytes))
+                using (var goc = Image.FromStream(ms))
                 {
-                    picQR.Image = Image.FromStream(ms);
+                    picQR.Image?.Dispose();
+                    picQR.Image = new Bitmap(goc);
                 }
-                lblStatus.Text = "✓ Đã sẵn sàng quét qua VNPAY, Ngân hàng VN & Quốc tế.";
+                SvgIconHelper.SetLabel(lblStatus, "check-circle", "Đã sẵn sàng quét qua VNPAY, Ngân hàng VN & Quốc tế.", 14, Color.FromArgb(22, 163, 74));
                 lblStatus.ForeColor = Color.FromArgb(22, 163, 74);
             }
             catch
             {
+                if (IsDisposed || !IsHandleCreated) return;
+                picQR.Image?.Dispose();
                 picQR.Image = TaoAnhQROffline(240);
                 lblStatus.Text = "Chế độ mô phỏng VNPAY-QR (Sẵn sàng thanh toán)";
                 lblStatus.ForeColor = Color.FromArgb(0, 91, 170);

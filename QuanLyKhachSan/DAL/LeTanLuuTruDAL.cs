@@ -23,7 +23,7 @@ JOIN KhachHang kh ON kh.MaKH = d.MaKH
 JOIN Phong p ON p.MaPhong = d.MaPhong
 JOIN LoaiPhong lp ON lp.MaLoai = p.MaLoai
 WHERE d.TrangThai = @TrangThai
-  AND (d.MaDat LIKE @k OR kh.HoTen LIKE @k OR kh.SoDienThoai LIKE @k OR p.SoPhong LIKE @k)
+  AND (d.MaDat ILIKE @k OR kh.HoTen ILIKE @k OR kh.SoDienThoai ILIKE @k OR p.SoPhong ILIKE @k)
 ORDER BY d.NgayNhan, d.MaDat";
 
             return LeTanDatPhongDAL.LayBang(sql,
@@ -63,13 +63,11 @@ WHERE MaPhong = @MaPhong AND TrangThai = 'Đang ở' AND MaDatPhong <> @Id";
             }
         }
 
-        // ---------------------------------------------------------------------
         // 3 lệnh đổi trạng thái. Mỗi lệnh là MỘT câu UPDATE có điều kiện trạng thái cũ
         // (WHERE ... AND TrangThai = <trạng thái cũ>). Trả về true nếu đổi được đúng 1 đơn.
         // Nếu giữa lúc mở danh sách và lúc bấm xác nhận có người khác đã đổi đơn này,
         // điều kiện không còn đúng -> 0 dòng bị đổi -> trả về false, không ghi đè nhầm.
         // Một câu UPDATE tự nó là nguyên tử (atomic), nên không cần BeginTransaction.
-        // ---------------------------------------------------------------------
 
         public static bool NhanPhong(int maDatPhong)
         {

@@ -26,9 +26,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
         private List<HoaDon> danhSachHoaDon = new List<HoaDon>();
         private List<DichVu> danhSachDichVu = new List<DichVu>();
         private DataTable dtChiTietTam = new DataTable();
-        private int? maVoucherDaApDung = null;
 
-        // Controls giao diện nâng cấp hiện đại
+        // Các control giao diện bổ sung
         private Panel pnlHeaderLeft;
         private Label lblTitleLeft;
         private Label lblSubtitleLeft;
@@ -45,7 +44,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
         private void KhoiTaoGiaoDienNangCao()
         {
-            // 1. Header và Thẻ thống kê (Stats Pills) ở bên trái
+            // 1. Tiêu đề và các thẻ thống kê
             pnlHeaderLeft = new Panel
             {
                 Dock = DockStyle.Top,
@@ -55,12 +54,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblTitleLeft = new Label
             {
-                Text = "🧾 LỊCH SỬ HÓA ĐƠN & THU NGÂN",
+                Text = "LỊCH SỬ HÓA ĐƠN & THU NGÂN",
                 Font = new Font("Segoe UI", 12.5f, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(0, 0),
                 AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblTitleLeft, "receipt", null, 18, UITheme.PrimaryOrange);
+            SvgIconHelper.SetLabel(lblIconSearch, "search", "", 16, Color.FromArgb(148, 163, 184));
 
             lblSubtitleLeft = new Label
             {
@@ -82,7 +83,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
 
             lblPillCount = TaoTheThongKe("Tổng: 0 hóa đơn", Color.FromArgb(241, 245, 249), UITheme.DarkNavy);
-            lblPillRevenue = TaoTheThongKe("💰 Thực thu: 0 đ", Color.FromArgb(255, 247, 237), UITheme.PrimaryOrange);
+            lblPillRevenue = TaoTheThongKe("Thực thu: 0 đ", Color.FromArgb(255, 247, 237), UITheme.PrimaryOrange);
+            SvgIconHelper.SetLabel(lblPillCount, "receipt", null, 14, UITheme.DarkNavy);
+            SvgIconHelper.SetLabel(lblPillRevenue, "coins", null, 14, UITheme.PrimaryOrange);
 
             pnlStatsPills.Controls.Add(lblPillCount);
             pnlStatsPills.Controls.Add(lblPillRevenue);
@@ -93,7 +96,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             cardLeft.Controls.Add(pnlHeaderLeft);
 
-            // 1. Ẩn cardRight để cardLeft hiển thị toàn màn hình 100%
+            // 1. Ẩn cardRight để cardLeft mở rộng toàn bộ chiều ngang
             tblMainLayout.ColumnStyles[0].SizeType = SizeType.Percent;
             tblMainLayout.ColumnStyles[0].Width = 100F;
             tblMainLayout.ColumnStyles[1].SizeType = SizeType.Absolute;
@@ -101,41 +104,41 @@ namespace Quản_Lý_Khách_Sạn.Forms
             cardRight.Visible = false;
             cardLeft.Margin = new Padding(0);
 
-            // 2. Nâng cấp Toolbar trên cardLeft với các nút nghiệp vụ
+            // 2. Bố trí lại các nút chức năng trên cardLeft
             btnThanhToan.Parent = cardLeft;
-            btnThanhToan.Text = "💳 Lập hóa đơn / Thanh toán";
-            btnThanhToan.Size = new Size(220, 40);
+            btnThanhToan.Size = new Size(225, 40);
             btnThanhToan.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnThanhToan.BackColor = UITheme.PrimaryOrange;
             btnThanhToan.ForeColor = Color.White;
             btnThanhToan.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            SvgIconHelper.SetButton(btnThanhToan, "credit-card", "Lập hóa đơn / Thanh toán", 16, Color.White);
             btnThanhToan.BringToFront();
 
             btnInHoaDon.Parent = cardLeft;
-            btnInHoaDon.Text = "🖨️ In lại bill";
-            btnInHoaDon.Size = new Size(120, 40);
+            btnInHoaDon.Size = new Size(125, 40);
             btnInHoaDon.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnInHoaDon.BackColor = Color.FromArgb(248, 250, 252);
             btnInHoaDon.ForeColor = UITheme.DarkNavy;
+            SvgIconHelper.SetButton(btnInHoaDon, "printer", "In lại bill", 15, UITheme.DarkNavy);
             btnInHoaDon.BringToFront();
 
             btnVietQR.Parent = cardLeft;
-            btnVietQR.Text = "🔍 Xem chi tiết";
-            btnVietQR.Size = new Size(135, 40);
+            btnVietQR.Size = new Size(140, 40);
             btnVietQR.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnVietQR.BackColor = UITheme.DarkNavy;
             btnVietQR.ForeColor = Color.White;
+            SvgIconHelper.SetButton(btnVietQR, "eye", "Xem chi tiết", 15, Color.White);
             btnVietQR.BringToFront();
 
             btnLamMoi.Parent = cardLeft;
-            btnLamMoi.Text = "🔄 Làm mới";
-            btnLamMoi.Size = new Size(115, 40);
+            btnLamMoi.Size = new Size(120, 40);
             btnLamMoi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnLamMoi.BackColor = Color.FromArgb(248, 250, 252);
             btnLamMoi.ForeColor = UITheme.TextMain;
+            SvgIconHelper.SetButton(btnLamMoi, "refresh", "Làm mới", 15, UITheme.TextMain);
             btnLamMoi.BringToFront();
 
-            // Khung tìm kiếm bên trái và bảng danh sách hóa đơn Full 100%
+            // Khung tìm kiếm và lưới danh sách hóa đơn
             pnlSearch.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             pnlGridWrapper.Location = new Point(20, 164);
             pnlGridWrapper.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
@@ -143,9 +146,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
             CapNhatBoCucThanhCongCu();
             cardLeft.Resize += (s, e) => CapNhatBoCucThanhCongCu();
 
-            btnThemDV.Text = "➕ Thêm DV";
-            btnGoiYVoucher.Text = "💡 Gợi ý";
-            btnApDungVoucher.Text = "✓ Áp dụng";
+            SvgIconHelper.SetButton(btnThemDV, "plus", "Thêm DV", 14);
+            SvgIconHelper.SetButton(btnGoiYVoucher, "lightbulb", "Gợi ý", 14);
+            SvgIconHelper.SetButton(btnApDungVoucher, "check", "Áp dụng", 14);
 
             dgvHoaDon.CellFormatting += DgvHoaDon_CellFormatting;
             dgvHoaDon.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) MoChiTietHoaDonDangChon(); };
@@ -229,13 +232,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             UITheme.StyleModernGrid(dgvChiTietDV);
             KhoiTaoBangChiTietTam();
 
-            btnVietQR.Text = "🔍 Xem chi tiết";
-            btnInHoaDon.Text = "🖨️ In lại bill";
-            btnLamMoi.Text = "🔄 Làm mới";
-            btnThanhToan.Text = "💳 Lập hóa đơn / Thanh toán";
-            btnGoiYVoucher.Text = "Gợi ý";
-            btnApDungVoucher.Text = "Áp dụng";
-            btnThemDV.Text = "Thêm DV";
+            SvgIconHelper.SetButton(btnVietQR, "eye", "Xem chi tiết", 15, Color.White);
+            SvgIconHelper.SetButton(btnInHoaDon, "printer", "In lại bill", 15, UITheme.DarkNavy);
+            SvgIconHelper.SetButton(btnLamMoi, "refresh", "Làm mới", 15, UITheme.TextMain);
+            SvgIconHelper.SetButton(btnThanhToan, "credit-card", "Lập hóa đơn / Thanh toán", 16, Color.White);
+            SvgIconHelper.SetButton(btnGoiYVoucher, "lightbulb", "Gợi ý", 14);
+            SvgIconHelper.SetButton(btnApDungVoucher, "check", "Áp dụng", 14);
+            SvgIconHelper.SetButton(btnThemDV, "plus", "Thêm DV", 14);
 
             TaiDanhSachPhuongThucTT();
             TaiDanhSachDichVu();
@@ -277,7 +280,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             dtChiTietTam = new DataTable();
             dtChiTietTam.Columns.Add("Mã DV", typeof(string));
             dtChiTietTam.Columns.Add("Tên Dịch Vụ", typeof(string));
-            dtChiTietTam.Columns.Add("SL", typeof(int));
+            dtChiTietTam.Columns.Add("SL", typeof(decimal));
             dtChiTietTam.Columns.Add("Đơn Giá", typeof(decimal));
             dtChiTietTam.Columns.Add("Thành Tiền", typeof(decimal));
             dgvChiTietDV.DataSource = dtChiTietTam;
@@ -287,6 +290,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             if (dgvChiTietDV.Columns["SL"] != null)
             {
                 dgvChiTietDV.Columns["SL"].FillWeight = 12;
+                dgvChiTietDV.Columns["SL"].DefaultCellStyle.Format = "0.##";
                 dgvChiTietDV.Columns["SL"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             }
             if (dgvChiTietDV.Columns["Đơn Giá"] != null)
@@ -416,7 +420,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 int count = danhSachHoaDon.Count;
                 decimal tongThu = danhSachHoaDon.Sum(x => x.TongTien);
                 if (lblPillCount != null) lblPillCount.Text = $"Tổng số: {count} hóa đơn";
-                if (lblPillRevenue != null) lblPillRevenue.Text = $"💰 Thực thu: {tongThu:N0} đ";
+                if (lblPillRevenue != null) lblPillRevenue.Text = $"Thực thu: {tongThu:N0} đ";
             }
             catch (Exception ex)
             {
@@ -468,7 +472,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             if (existing != null)
             {
-                int currentSl = Convert.ToInt32(existing["SL"]);
+                decimal currentSl = Convert.ToDecimal(existing["SL"]);
                 existing["SL"] = currentSl + sl;
                 existing["Thành Tiền"] = (currentSl + sl) * donGia;
             }
@@ -582,7 +586,6 @@ namespace Quản_Lý_Khách_Sạn.Forms
             }
 
             decimal giamGia = hoaDonBLL.TinhGiamGiaVoucher(v, tienPhong);
-            maVoucherDaApDung = v.MaVoucher;
             txtTienGiamGia.Text = giamGia.ToString("N0");
             TinhTongTienTuDong(null, null);
 
@@ -631,6 +634,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     (h.MaHoaDon != null && h.MaHoaDon.ToLower().Contains(k)) ||
                     (h.MaDatPhong != null && h.MaDatPhong.ToLower().Contains(k))).ToList();
                 dgvHoaDon.DataSource = loc;
+                string[] anCot = { "NgayLap", "TienPhong", "TienDichVu", "TienGiamGia", "TienDatCoc", "MaPTTT", "MaVoucher", "TrangThai", "LoaiHoaDon" };
+                foreach (string col in anCot)
+                {
+                    if (dgvHoaDon.Columns[col] != null)
+                        dgvHoaDon.Columns[col].Visible = false;
+                }
             }
         }
 
@@ -641,6 +650,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
             if (h == null) return;
 
             maHDDangChon = h.MaHoaDon;
+            ngayInHoaDon = h.NgayThanhToan;
+            maDatPhongInHoaDon = h.MaDatPhong;
             txtMaHD.Text = h.MaHoaDon;
             txtTienPhong.Text = h.TienPhong.ToString("N0");
             txtTienDV.Text = h.TienDichVu.ToString("N0");
@@ -648,22 +659,32 @@ namespace Quản_Lý_Khách_Sạn.Forms
             txtTienDatCoc.Text = h.TienDatCoc.ToString("N0");
             lblTongTienValue.Text = h.TongTien.ToString("N0") + " đ";
 
-            lblCardTitle.Text = $"🧾 Hóa đơn đã thu: [{h.MaHoaDon}]";
+            SvgIconHelper.SetLabel(lblCardTitle, "receipt", $"Hóa đơn đã thu: [{h.MaHoaDon}]", 16, UITheme.PrimaryOrange);
             lblCardSubtitle.Text = $"Thanh toán lúc {h.NgayThanhToan:dd/MM/yyyy HH:mm} (Chế độ xem lịch sử)";
+
+            if (!cardRight.Visible) return;
 
             DataTable dtChiTiet = chiTietDAL.LayChiTietTheoHoaDon(h.MaHoaDon);
             dtChiTietTam.Rows.Clear();
             foreach (DataRow r in dtChiTiet.Rows)
             {
-                dtChiTietTam.Rows.Add(r["Mã DV"], r["Tên Dịch Vụ"], r["SL"], r["Đơn Giá"], r["Thành Tiền"]);
+                dtChiTietTam.Rows.Add(r["Mã DV"], r["Tên Dịch Vụ"], Convert.ToDecimal(r["SL"]), Convert.ToDecimal(r["Đơn Giá"]), Convert.ToDecimal(r["Thành Tiền"]));
             }
         }
+
+        private DateTime? ngayInHoaDon = null;
+        private string maDatPhongInHoaDon = null;
 
         private string LayMaPTTT()
         {
             if (cboPTTT.SelectedItem is PhuongThucThanhToanModel m)
             {
+                if (!string.IsNullOrWhiteSpace(m.MaPTTT))
+                    return m.MaPTTT.Trim().ToUpperInvariant() == "PT7" ? "POS" : m.MaPTTT.Trim().ToUpperInvariant();
                 string ten = (m.TenPhuongThuc ?? "").ToLower();
+                if (ten.Contains("momo")) return "MOMO";
+                if (ten.Contains("apple pay") || ten.Contains("contactless")) return "APPLEPAY";
+                if (ten.Contains("vnpay") || ten.Contains("emvco")) return "VNPAY";
                 if (ten.Contains("chuyển khoản") || ten.Contains("qr")) return "CK";
                 if (ten.Contains("thẻ") || ten.Contains("pos")) return "POS";
                 if (ten.Contains("tiền mặt")) return "TM";
@@ -700,8 +721,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
         private void LamMoiForm()
         {
             maHDDangChon = null;
-            maVoucherDaApDung = null;
-            txtMaHD.Text = "HD" + DateTime.Now.ToString("yyMMddHHmmss");
+            ngayInHoaDon = null;
+            maDatPhongInHoaDon = null;
+            txtMaHD.Text = "HD" + DateTime.Now.ToString("yyMMddHHmmss") + Random.Shared.Next(10, 99);
             txtVoucherCode.Clear();
             txtTienGiamGia.Text = "0";
             txtTienDV.Text = "0";
@@ -711,12 +733,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
             txtTimKiem.Clear();
             dgvHoaDon.ClearSelection();
 
-            lblCardTitle.Text = "LẬP HÓA ĐƠN & THANH TOÁN";
+            SvgIconHelper.SetLabel(lblCardTitle, "credit-card", "LẬP HÓA ĐƠN & THANH TOÁN", 16, UITheme.DarkNavy);
             lblCardSubtitle.Text = "Chọn lượt đặt phòng, cộng dịch vụ và xác nhận thu ngân";
 
             btnThanhToan.Enabled = true;
             btnThanhToan.BackColor = UITheme.PrimaryOrange;
-            btnThanhToan.Text = "💳 Lập hóa đơn / Thanh toán";
+            SvgIconHelper.SetButton(btnThanhToan, "credit-card", "Lập hóa đơn / Thanh toán", 16, Color.White);
         }
 
         private void btnInHoaDon_Click(object sender, EventArgs e)
@@ -736,8 +758,20 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 txtTienGiamGia.Text = hd.TienGiamGia.ToString("N0");
                 txtTienDatCoc.Text = hd.TienDatCoc.ToString("N0");
                 lblTongTienValue.Text = hd.TongTien.ToString("N0") + " đ";
+                ngayInHoaDon = hd.NgayThanhToan;
+                maDatPhongInHoaDon = hd.MaDatPhong;
 
-                dtChiTietTam = chiTietDAL.LayChiTietTheoHoaDon(hd.MaHoaDon);
+                DataTable dtChiTiet = chiTietDAL.LayChiTietTheoHoaDon(hd.MaHoaDon);
+                dtChiTietTam.Rows.Clear();
+                foreach (DataRow r in dtChiTiet.Rows)
+                {
+                    dtChiTietTam.Rows.Add(
+                        r["Mã DV"],
+                        r["Tên Dịch Vụ"],
+                        Convert.ToDecimal(r["SL"]),
+                        Convert.ToDecimal(r["Đơn Giá"]),
+                        Convert.ToDecimal(r["Thành Tiền"]));
+                }
 
                 printDoc.DefaultPageSettings.PaperSize = new PaperSize("Bill80mm", 315, 780);
                 printPreviewDlg.StartPosition = FormStartPosition.CenterScreen;
@@ -771,23 +805,23 @@ namespace Quản_Lý_Khách_Sạn.Forms
         private void printDoc_PrintPage(object sender, PrintPageEventArgs e)
         {
             Graphics g = e.Graphics;
-            Font fHeader = new Font("Segoe UI", 13, FontStyle.Bold);
-            Font fBold = new Font("Segoe UI", 9, FontStyle.Bold);
-            Font fRegular = new Font("Segoe UI", 8.5f, FontStyle.Regular);
-            Font fSmall = new Font("Segoe UI", 8, FontStyle.Italic);
+            using Font fHeader = new Font("Segoe UI", 13, FontStyle.Bold);
+            using Font fBold = new Font("Segoe UI", 9, FontStyle.Bold);
+            using Font fRegular = new Font("Segoe UI", 8.5f, FontStyle.Regular);
+            using Font fSmall = new Font("Segoe UI", 8, FontStyle.Italic);
 
             Brush b = Brushes.Black;
-            Pen pDash = new Pen(Color.Black, 1) { DashStyle = DashStyle.Dash };
+            using Pen pDash = new Pen(Color.Black, 1) { DashStyle = DashStyle.Dash };
 
             int y = 20;
             int w = 285;
 
-            StringFormat sfCenter = new StringFormat { Alignment = StringAlignment.Center };
+            using StringFormat sfCenter = new StringFormat { Alignment = StringAlignment.Center };
             g.DrawString("AN NHIÊN HOTEL", fHeader, b, new RectangleF(0, y, w, 24), sfCenter);
             y += 24;
             g.DrawString("615 Âu Cơ, Phường Tân Phú, TP. Hồ Chí Minh", fSmall, b, new RectangleF(0, y, w, 18), sfCenter);
             y += 18;
-            g.DrawString("Hotline: 0901 234 567", fSmall, b, new RectangleF(0, y, w, 18), sfCenter);
+            g.DrawString("Hotline: 028 3849 5555", fSmall, b, new RectangleF(0, y, w, 18), sfCenter);
             y += 25;
 
             g.DrawString("PHIẾU THANH TOÁN", fBold, b, new RectangleF(0, y, w, 20), sfCenter);
@@ -795,9 +829,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             g.DrawLine(pDash, 10, y, w - 10, y);
             y += 10;
 
+            DateTime ngayLapHienThi = (ngayInHoaDon.HasValue && ngayInHoaDon.Value.Year > 1900)
+                ? ngayInHoaDon.Value
+                : DateTime.Now;
+            string hoSoHienThi = !string.IsNullOrWhiteSpace(maDatPhongInHoaDon) ? maDatPhongInHoaDon : cboDatPhong.Text;
             g.DrawString($"Số HĐ: {txtMaHD.Text}", fRegular, b, 15, y); y += 18;
-            g.DrawString($"Ngày lập: {DateTime.Now:dd/MM/yyyy HH:mm}", fRegular, b, 15, y); y += 18;
-            g.DrawString($"Hồ sơ: {cboDatPhong.Text}", fRegular, b, 15, y); y += 22;
+            g.DrawString($"Ngày lập: {ngayLapHienThi:dd/MM/yyyy HH:mm}", fRegular, b, 15, y); y += 18;
+            g.DrawString($"Hồ sơ: {hoSoHienThi}", fRegular, b, 15, y); y += 22;
             g.DrawLine(pDash, 10, y, w - 10, y);
             y += 10;
 
@@ -807,7 +845,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 y += 18;
                 foreach (DataRow r in dtChiTietTam.Rows)
                 {
-                    string ten = r["Tên Dịch Vụ"].ToString();
+                    decimal sl = Convert.ToDecimal(r["SL"]);
+                    string ten = $"{r["Tên Dịch Vụ"]} (x{sl:0.##})";
                     string tt = $"{Convert.ToDecimal(r["Thành Tiền"]):N0} đ";
 
                     g.DrawString(ten, fRegular, b, 15, y);

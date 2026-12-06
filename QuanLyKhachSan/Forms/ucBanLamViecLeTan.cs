@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
@@ -13,15 +13,23 @@ namespace Quản_Lý_Khách_Sạn.Forms
     {
         private static readonly CultureInfo Vi = new CultureInfo("vi-VN");
 
-        // Action events to communicate with parent Form (frmTrangChu)
+        // Sự kiện điều hướng gửi về form cha (frmTrangChu)
         public event EventHandler YeuCauDatPhong;
         public event EventHandler YeuCauNhanPhong;
         public event EventHandler YeuCauTraPhong;
         public event EventHandler YeuCauTraCuuKhach;
         public event EventHandler YeuCauQuanLyPhong;
 
-        private static string GhiChuCaHienTai = "Khách phòng 305 sẽ đến muộn sau 21:00. Phòng 108 yêu cầu xuất hóa đơn công ty khi trả phòng.";
+        private static string GhiChuCaHienTai = "Chưa có ghi chú bàn giao ca trực. Nhấn 'Cập nhật ghi chú' để lưu nhắc việc cho ca sau.";
         private Panel[] _quickCards;
+
+        private static string LayMoTaCaTrucHienTai()
+        {
+            int gio = DateTime.Now.Hour;
+            if (gio >= 6 && gio < 14) return "Ca sáng • 06:00–14:00 • Quầy lễ tân 01";
+            if (gio >= 14 && gio < 22) return "Ca chiều • 14:00–22:00 • Quầy lễ tân 01";
+            return "Ca đêm • 22:00–06:00 • Quầy lễ tân 01";
+        }
 
         public ucBanLamViecLeTan()
         {
@@ -38,7 +46,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             Padding = new Padding(24, 18, 24, 20);
             Font = UITheme.MainFont;
 
-            // 1. HEADER
+            // 1. Tiêu đề màn hình
             pnlHeader = new Panel
             {
                 Dock = DockStyle.Top,
@@ -57,7 +65,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblSubtitle = new Label
             {
-                Text = $"Ca chiều • 14:00–22:00 • Quầy lễ tân 01",
+                Text = LayMoTaCaTrucHienTai(),
                 Font = new Font("Segoe UI", 9.2F, FontStyle.Regular),
                 ForeColor = UITheme.TextMuted,
                 Location = new Point(0, 32),
@@ -67,13 +75,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
             lblDatePill = new Label
             {
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Text = "📅 " + DateTime.Today.ToString("dddd, dd/MM/yyyy", Vi),
+                Text = DateTime.Today.ToString("dddd, dd/MM/yyyy", Vi),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 BackColor = Color.White,
                 Padding = new Padding(12, 6, 12, 6),
                 AutoSize = true
             };
+            SvgIconHelper.SetLabel(lblDatePill, "calendar", null, 15, UITheme.PrimaryOrange);
             lblDatePill.Paint += (s, e) =>
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -91,7 +100,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 lblDatePill.Location = new Point(pnlHeader.Width - lblDatePill.Width, 4);
             };
 
-            // 2. 4 QUICK ACTION CARDS
+            // 2. Bốn thẻ thao tác nhanh
             tblQuickActions = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
@@ -106,17 +115,10 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 tblQuickActions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
             }
 
-            // Card 1: Tạo đặt phòng (Orange highlighted)
-            var card1 = TaoTheQuickAction("Tạo đặt phòng", "Ctrl+N", "＋", true, () => YeuCauDatPhong?.Invoke(this, EventArgs.Empty));
-
-            // Card 2: Nhận phòng
-            var card2 = TaoTheQuickAction("Nhận phòng", "F5", "→]", false, () => YeuCauNhanPhong?.Invoke(this, EventArgs.Empty));
-
-            // Card 3: Trả phòng
-            var card3 = TaoTheQuickAction("Trả phòng", "F6", "[→", false, () => YeuCauTraPhong?.Invoke(this, EventArgs.Empty));
-
-            // Card 4: Tra cứu khách
-            var card4 = TaoTheQuickAction("Tra cứu khách", "Ctrl+F", "🔍", false, () => YeuCauTraCuuKhach?.Invoke(this, EventArgs.Empty));
+            var card1 = TaoTheQuickAction("Tạo đặt phòng", "Ctrl+N", "plus", true, () => YeuCauDatPhong?.Invoke(this, EventArgs.Empty));
+            var card2 = TaoTheQuickAction("Nhận phòng", "F5", "log-in", false, () => YeuCauNhanPhong?.Invoke(this, EventArgs.Empty));
+            var card3 = TaoTheQuickAction("Trả phòng", "F6", "log-out", false, () => YeuCauTraPhong?.Invoke(this, EventArgs.Empty));
+            var card4 = TaoTheQuickAction("Tra cứu khách", "Ctrl+F", "search", false, () => YeuCauTraCuuKhach?.Invoke(this, EventArgs.Empty));
 
             tblQuickActions.Controls.Add(card1, 0, 0);
             tblQuickActions.Controls.Add(card2, 1, 0);
@@ -124,7 +126,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             tblQuickActions.Controls.Add(card4, 3, 0);
             _quickCards = new[] { card1, card2, card3, card4 };
 
-            // 3. MAIN SECTION: 2 COLUMNS (Left 66%, Right 34%)
+            // 3. Bố cục chính 2 cột (trái 66%, phải 34%)
             tblMainColumns = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
@@ -137,9 +139,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             tblMainColumns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 66F));
             tblMainColumns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
 
-            // ==========================================
-            // LEFT CARD: HOẠT ĐỘNG HÔM NAY
-            // ==========================================
+            // Cột trái: Hoạt động hôm nay
             cardActivities = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -173,7 +173,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 lblActivitiesUpdated.Location = new Point(pnlActHeader.Width - lblActivitiesUpdated.Width, 4);
             };
 
-            // Bottom action buttons inside Left Card
+            // Nhóm nút thao tác dưới khung hoạt động
             flowActivityButtons = new FlowLayoutPanel
             {
                 Dock = DockStyle.Bottom,
@@ -184,7 +184,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnBottomTaoDat = new Button
             {
-                Text = "＋ Tạo đặt phòng",
+                Text = "Tạo đặt phòng",
                 Height = 34,
                 AutoSize = true,
                 BackColor = UITheme.PrimaryOrange,
@@ -192,14 +192,16 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 Cursor = Cursors.Hand,
+                Padding = new Padding(8, 0, 10, 0),
                 Margin = new Padding(0, 0, 10, 0)
             };
             btnBottomTaoDat.FlatAppearance.BorderSize = 0;
             btnBottomTaoDat.Click += (_, __) => YeuCauDatPhong?.Invoke(this, EventArgs.Empty);
+            SvgIconHelper.SetButton(btnBottomTaoDat, "plus", null, 15, Color.White);
 
             btnBottomNhanPhong = new Button
             {
-                Text = "→] Nhận phòng",
+                Text = "Nhận phòng",
                 Height = 34,
                 AutoSize = true,
                 BackColor = Color.White,
@@ -207,24 +209,28 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 Cursor = Cursors.Hand,
+                Padding = new Padding(8, 0, 10, 0),
                 Margin = new Padding(0, 0, 10, 0)
             };
             btnBottomNhanPhong.FlatAppearance.BorderColor = UITheme.BorderColor;
             btnBottomNhanPhong.Click += (_, __) => YeuCauNhanPhong?.Invoke(this, EventArgs.Empty);
+            SvgIconHelper.SetButton(btnBottomNhanPhong, "log-in", null, 15, UITheme.SuccessGreen);
 
             btnBottomTraPhong = new Button
             {
-                Text = "[→ Trả phòng",
+                Text = "Trả phòng",
                 Height = 34,
                 AutoSize = true,
                 BackColor = Color.White,
                 ForeColor = UITheme.DarkNavy,
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                Cursor = Cursors.Hand
+                Cursor = Cursors.Hand,
+                Padding = new Padding(8, 0, 10, 0)
             };
             btnBottomTraPhong.FlatAppearance.BorderColor = UITheme.BorderColor;
             btnBottomTraPhong.Click += (_, __) => YeuCauTraPhong?.Invoke(this, EventArgs.Empty);
+            SvgIconHelper.SetButton(btnBottomTraPhong, "log-out", null, 15, UITheme.PrimaryBlue);
 
             flowActivityButtons.Controls.AddRange(new Control[] { btnBottomTaoDat, btnBottomNhanPhong, btnBottomTraPhong });
 
@@ -248,6 +254,20 @@ namespace Quản_Lý_Khách_Sạn.Forms
             UITheme.FormatDataGridView(dgvActivities);
             dgvActivities.RowTemplate.Height = 38;
             dgvActivities.CellFormatting += DgvActivities_CellFormatting;
+            dgvActivities.CellPainting += (s, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+                if (dgvActivities.Columns[e.ColumnIndex].Name == "Trạng thái" && e.Value != null)
+                {
+                    string tt = e.Value.ToString();
+                    string icon = "check-circle";
+                    Color col = Color.FromArgb(220, 38, 38);
+                    if (tt.Contains("Đã đặt")) { icon = "calendar"; col = Color.FromArgb(217, 119, 6); }
+                    else if (tt.Contains("Chờ nhận")) { icon = "clock"; col = Color.FromArgb(37, 99, 235); }
+                    else if (tt.Contains("Sắp trả")) { icon = "log-out"; col = Color.FromArgb(124, 58, 237); }
+                    SvgIconHelper.PaintGridIconCell(e, icon, col, tt, 14);
+                }
+            };
 
             cardActivities.Controls.Add(dgvActivities);
             cardActivities.Controls.Add(flowActivityButtons);
@@ -257,9 +277,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             flowActivityButtons.SendToBack();
             dgvActivities.BringToFront();
 
-            // ==========================================
-            // RIGHT CARD: CẦN XỬ LÝ (ALERTS)
-            // ==========================================
+            // Cột phải: Cần xử lý (Cảnh báo)
             cardAlerts = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -281,7 +299,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             lblAlertsBadge = new Label
             {
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Text = "9 việc",
+                Text = "0 việc",
                 Font = new Font("Segoe UI", 8.8F, FontStyle.Bold),
                 ForeColor = UITheme.TextMuted,
                 AutoSize = true
@@ -293,16 +311,16 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 lblAlertsBadge.Location = new Point(pnlAlertHeader.Width - lblAlertsBadge.Width, 4);
             };
 
-            // 3 Alert Cards
-            pnlAlertOverdue = TaoTheCanXuLy("3 phòng quá giờ trả", "P.108, P.209, P.405", "⚠️",
+            // Các thẻ cảnh báo buồng phòng cập nhật trực tiếp từ CSDL
+            pnlAlertOverdue = TaoTheCanXuLy("0 phòng quá giờ trả", "Không có phòng quá hạn trả", "alert-triangle",
                 Color.FromArgb(254, 242, 242), Color.FromArgb(254, 202, 202), Color.FromArgb(220, 38, 38),
-                () => YeuCauQuanLyPhong?.Invoke(this, EventArgs.Empty));
+                () => YeuCauTraPhong?.Invoke(this, EventArgs.Empty));
 
-            pnlAlertCleaning = TaoTheCanXuLy("4 phòng đang dọn", "Dự kiến xong trước 16:30", "❄️",
+            pnlAlertCleaning = TaoTheCanXuLy("0 đơn chờ nhận hôm nay", "Chưa có khách hẹn nhận phòng hôm nay", "clock",
                 Color.FromArgb(239, 246, 255), Color.FromArgb(191, 219, 254), Color.FromArgb(37, 99, 235),
-                () => YeuCauQuanLyPhong?.Invoke(this, EventArgs.Empty));
+                () => YeuCauNhanPhong?.Invoke(this, EventArgs.Empty));
 
-            pnlAlertMaintenance = TaoTheCanXuLy("2 phòng bảo trì", "P.302 và P.511", "🔧",
+            pnlAlertMaintenance = TaoTheCanXuLy("0 phòng bảo trì", "Tất cả phòng đang hoạt động bình thường", "wrench",
                 Color.FromArgb(248, 250, 252), Color.FromArgb(226, 232, 240), Color.FromArgb(71, 85, 105),
                 () => YeuCauQuanLyPhong?.Invoke(this, EventArgs.Empty));
 
@@ -314,7 +332,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             tblMainColumns.Controls.Add(cardActivities, 0, 0);
             tblMainColumns.Controls.Add(cardAlerts, 1, 0);
 
-            // 4. BOTTOM SECTION: GHI CHÚ BÀN GIAO CA
+            // 4. Khối dưới cùng: Ghi chú bàn giao ca
             cardShiftNote = new Panel
             {
                 Dock = DockStyle.Top,
@@ -341,12 +359,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             var lblNoteGlyph = new Label
             {
-                Text = "📝",
-                Font = new Font("Segoe UI", 14F),
+                Text = "",
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleCenter,
                 BackColor = Color.Transparent
             };
+            SvgIconHelper.SetLabel(lblNoteGlyph, "file-text", "", 20, UITheme.PrimaryBlue);
             pnlNoteIcon.Controls.Add(lblNoteGlyph);
 
             lblShiftNoteTitle = new Label
@@ -370,7 +388,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnUpdateNote = new Button
             {
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Text = "✏️ Cập nhật",
+                Text = "Cập nhật",
                 Size = new Size(120, 36),
                 Location = new Point(cardShiftNote.Width - 145, 20),
                 FlatStyle = FlatStyle.Flat,
@@ -381,6 +399,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnUpdateNote.FlatAppearance.BorderColor = UITheme.BorderColor;
             btnUpdateNote.Click += BtnUpdateNote_Click;
+            SvgIconHelper.SetButton(btnUpdateNote, "edit", null, 15, UITheme.DarkNavy);
 
             cardShiftNote.Controls.Add(pnlNoteIcon);
             cardShiftNote.Controls.Add(lblShiftNoteTitle);
@@ -439,13 +458,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             var lblIcon = new Label
             {
-                Text = iconText,
+                Text = "",
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleCenter,
-                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                 ForeColor = highlighted ? Color.White : UITheme.PrimaryBlue,
                 BackColor = Color.Transparent
             };
+            SvgIconHelper.SetLabel(lblIcon, iconText, "", 20, highlighted ? Color.White : UITheme.PrimaryBlue);
             pnlIconBox.Controls.Add(lblIcon);
 
             var lblT = new Label
@@ -502,16 +521,17 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             var lblIcon = new Label
             {
-                Text = icon,
-                Font = new Font("Segoe UI", 14F),
-                Location = new Point(10, 16),
+                Text = "",
+                Location = new Point(10, 18),
                 Size = new Size(30, 30),
                 BackColor = Color.Transparent,
                 TextAlign = ContentAlignment.MiddleCenter
             };
+            SvgIconHelper.SetLabel(lblIcon, icon, "", 20, textCol);
 
             var lblT = new Label
             {
+                Name = "lblAlertTitle",
                 Text = tieuDe,
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 ForeColor = textCol,
@@ -522,6 +542,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             var lblM = new Label
             {
+                Name = "lblAlertDesc",
                 Text = moTa,
                 Font = new Font("Segoe UI", 8.5F),
                 ForeColor = UITheme.TextMuted,
@@ -594,29 +615,22 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     {
                         string phong = "P. " + r["SoPhong"].ToString();
                         string khach = r["HoTen"].ToString();
-                        DateTime nn = Convert.ToDateTime(r["NgayNhan"]);
-                        DateTime nt = Convert.ToDateTime(r["NgayTra"]);
+                        DateTime nn = DbSafeConvert.ToDateTime(r["NgayNhan"]);
+                        DateTime nt = DbSafeConvert.ToDateTime(r["NgayTra"]);
                         string thoiGian = $"{nn:dd/MM} - {nt:dd/MM}";
 
                         string ttRaw = r["TrangThai"].ToString();
                         string tt = "Đang sử dụng";
                         if (ttRaw.Contains("đặt") || ttRaw.Contains("Đã đặt")) tt = "Đã đặt";
                         else if (ttRaw.Contains("nhận") || ttRaw.Contains("Chờ")) tt = "Chờ nhận phòng";
-                        else if (nt.Date == DateTime.Today) tt = "Sắp trả phòng";
+                        else if (nt.Date <= DateTime.Today) tt = "Sắp trả phòng";
 
                         dtHienThi.Rows.Add(phong, khach, thoiGian, tt);
                     }
                 }
-                else
-                {
-                    // Dữ liệu mẫu chuẩn Figma khi CSDL trống
-                    dtHienThi.Rows.Add("P. 201", "Nguyễn Văn Hùng", "28/09 - 30/09", "Đang sử dụng");
-                    dtHienThi.Rows.Add("P. 305", "Đỗ Thu Trang", "29/09 - 02/10", "Đã đặt");
-                    dtHienThi.Rows.Add("P. 412", "Phạm Quốc Bảo", "29/09 - 30/09", "Chờ nhận phòng");
-                    dtHienThi.Rows.Add("P. 108", "Hoàng Minh Khoa", "27/09 - 29/09", "Sắp trả phòng");
-                }
 
                 dgvActivities.DataSource = dtHienThi;
+                CapNhatCacTheCanXuLy();
 
                 if (dgvActivities.Columns["Phòng"] != null)
                 {
@@ -644,7 +658,67 @@ namespace Quản_Lý_Khách_Sạn.Forms
             }
             catch
             {
-                // Fallback nếu có lỗi kết nối
+                // Bỏ qua nếu mất kết nối tạm thời
+            }
+        }
+
+        private static void CapNhatNoiDungThe(Panel card, string tieuDe, string moTa)
+        {
+            if (card == null) return;
+            if (card.Controls["lblAlertTitle"] is Label lblT) lblT.Text = tieuDe;
+            if (card.Controls["lblAlertDesc"] is Label lblM) lblM.Text = moTa;
+        }
+
+        private void CapNhatCacTheCanXuLy()
+        {
+            const string sqlAlerts = @"
+                WITH vn AS (
+                    SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS hom_nay
+                )
+                SELECT
+                    (SELECT COUNT(*) FROM DatPhong, vn WHERE TrangThai = 'Đang ở' AND NgayTra <= vn.hom_nay) AS SoDenHanTra,
+                    COALESCE((SELECT STRING_AGG(p.SoPhong, ', ' ORDER BY p.SoPhong)
+                              FROM DatPhong dp JOIN Phong p ON dp.MaPhong = p.MaPhong, vn
+                              WHERE dp.TrangThai = 'Đang ở' AND dp.NgayTra <= vn.hom_nay), '') AS DsDenHanTra,
+                    (SELECT COUNT(*) FROM DatPhong, vn WHERE TrangThai = 'Đã đặt' AND NgayNhan <= vn.hom_nay AND NgayTra > vn.hom_nay) AS SoChoNhan,
+                    COALESCE((SELECT STRING_AGG(p.SoPhong, ', ' ORDER BY p.SoPhong)
+                              FROM DatPhong dp JOIN Phong p ON dp.MaPhong = p.MaPhong, vn
+                              WHERE dp.TrangThai = 'Đã đặt' AND dp.NgayNhan <= vn.hom_nay AND dp.NgayTra > vn.hom_nay), '') AS DsChoNhan,
+                    (SELECT COUNT(*) FROM Phong WHERE TinhTrang = 'Bảo trì') AS SoBaoTri,
+                    COALESCE((SELECT STRING_AGG(SoPhong, ', ' ORDER BY SoPhong)
+                              FROM Phong WHERE TinhTrang = 'Bảo trì'), '') AS DsBaoTri;";
+
+            DataTable dtAlerts = DatabaseHelper.ExecuteQuery(sqlAlerts);
+            if (dtAlerts.Rows.Count == 0) return;
+
+            DataRow row = dtAlerts.Rows[0];
+            int soTra = Convert.ToInt32(row["SoDenHanTra"]);
+            string dsTra = Convert.ToString(row["DsDenHanTra"]) ?? "";
+            int soNhan = Convert.ToInt32(row["SoChoNhan"]);
+            string dsNhan = Convert.ToString(row["DsChoNhan"]) ?? "";
+            int soBaoTri = Convert.ToInt32(row["SoBaoTri"]);
+            string dsBaoTri = Convert.ToString(row["DsBaoTri"]) ?? "";
+
+            CapNhatNoiDungThe(
+                pnlAlertOverdue,
+                $"{soTra} phòng đến hạn / quá giờ trả",
+                soTra > 0 ? dsTra : "Không có phòng đến hạn trả hôm nay");
+
+            CapNhatNoiDungThe(
+                pnlAlertCleaning,
+                $"{soNhan} đơn chờ nhận phòng",
+                soNhan > 0 ? dsNhan : "Chưa có khách hẹn nhận phòng hôm nay");
+
+            CapNhatNoiDungThe(
+                pnlAlertMaintenance,
+                $"{soBaoTri} phòng bảo trì",
+                soBaoTri > 0 ? dsBaoTri : "Tất cả phòng đang hoạt động bình thường");
+
+            int tongViec = soTra + soNhan + soBaoTri;
+            lblAlertsBadge.Text = $"{tongViec} việc";
+            if (lblAlertsBadge.Parent != null)
+            {
+                lblAlertsBadge.Location = new Point(lblAlertsBadge.Parent.Width - lblAlertsBadge.Width, 4);
             }
         }
 
@@ -660,25 +734,25 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
                 if (tt.Contains("sử dụng") || tt.Contains("Đang ở"))
                 {
-                    e.Value = "● Đang sử dụng";
+                    e.Value = "Đang sử dụng";
                     e.CellStyle.ForeColor = Color.FromArgb(220, 38, 38);
                     e.CellStyle.BackColor = Color.FromArgb(254, 226, 226);
                 }
                 else if (tt.Contains("Đã đặt"))
                 {
-                    e.Value = "● Đã đặt";
+                    e.Value = "Đã đặt";
                     e.CellStyle.ForeColor = Color.FromArgb(217, 119, 6);
                     e.CellStyle.BackColor = Color.FromArgb(254, 243, 199);
                 }
                 else if (tt.Contains("Chờ nhận"))
                 {
-                    e.Value = "● Chờ nhận phòng";
+                    e.Value = "Chờ nhận phòng";
                     e.CellStyle.ForeColor = Color.FromArgb(37, 99, 235);
                     e.CellStyle.BackColor = Color.FromArgb(219, 234, 254);
                 }
                 else if (tt.Contains("Sắp trả"))
                 {
-                    e.Value = "● Sắp trả phòng";
+                    e.Value = "Sắp trả phòng";
                     e.CellStyle.ForeColor = Color.FromArgb(124, 58, 237);
                     e.CellStyle.BackColor = Color.FromArgb(237, 233, 254);
                 }
@@ -703,8 +777,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
             var lblPrompt = new Label { Text = "Nội dung ghi chú ca trực lễ tân:", Location = new Point(20, 16), AutoSize = true, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold) };
             var txtPrompt = new TextBox { Location = new Point(20, 42), Size = new Size(445, 80), Multiline = true, Text = GhiChuCaHienTai, Font = new Font("Segoe UI", 9.5F) };
 
-            var btnLuuPrompt = new Button { Text = "💾 Lưu ghi chú", Size = new Size(130, 36), Location = new Point(335, 140), BackColor = UITheme.PrimaryOrange, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9F, FontStyle.Bold), Cursor = Cursors.Hand };
+            var btnLuuPrompt = new Button { Text = "Lưu ghi chú", Size = new Size(135, 36), Location = new Point(330, 140), BackColor = UITheme.PrimaryOrange, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9F, FontStyle.Bold), Cursor = Cursors.Hand };
             btnLuuPrompt.FlatAppearance.BorderSize = 0;
+            SvgIconHelper.SetButton(btnLuuPrompt, "save", null, 15, Color.White);
             btnLuuPrompt.Click += (_, __) =>
             {
                 GhiChuCaHienTai = txtPrompt.Text.Trim();
@@ -721,8 +796,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
         }
 
         /// <summary>
-        /// Hiệu ứng Staggered Entrance cho 4 thẻ tác vụ nhanh và tiêu đề Bàn làm việc khi vừa đăng nhập.
-        /// Chỉ di chuyển các control con bên trong từng thẻ nên không gây tái bố cục (0ms layout cost).
+        /// Hiệu ứng xuất hiện lần lượt 4 thẻ tác vụ nhanh khi mở trang chủ.
+        /// Chỉ dịch chuyển vị trí control con bên trong từng thẻ để tránh tính lại layout.
         /// </summary>
         public void CapNhatKhungHinhIntro(int step, int totalSteps)
         {
@@ -743,12 +818,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 double startStep = i * 2.0;
                 double duration = Math.Max(1.0, totalSteps - 6.0);
                 double tCard = Math.Clamp((step - startStep) / duration, 0.0, 1.0);
-                double easeCard = 1.0 - Math.Pow(1.0 - tCard, 3); // Cubic Ease-Out
+                double easeCard = 1.0 - Math.Pow(1.0 - tCard, 3);
                 int dy = (int)Math.Round(18 * (1.0 - easeCard));
 
-                card.Controls[0].Location = new Point(14, 18 + dy); // pnlIconBox
-                card.Controls[1].Location = new Point(66, 18 + dy); // lblT
-                card.Controls[2].Location = new Point(66, 40 + dy); // lblSub
+                card.Controls[0].Location = new Point(14, 18 + dy);
+                card.Controls[1].Location = new Point(66, 18 + dy);
+                card.Controls[2].Location = new Point(66, 40 + dy);
             }
         }
     }

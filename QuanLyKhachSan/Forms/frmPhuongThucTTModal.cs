@@ -9,6 +9,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
     {
         private PhuongThucThanhToanDAL dal = new PhuongThucThanhToanDAL();
         private PhuongThucThanhToanModel modelHienTai = null;
+        private TextBox txtMaPTTT;
 
         public frmPhuongThucTTModal(PhuongThucThanhToanModel model = null)
         {
@@ -19,25 +20,25 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             if (modelHienTai != null)
             {
-                lblTitle.Text = "✏️ CHỈNH SỬA PHƯƠNG THỨC THANH TOÁN";
+                SvgIconHelper.SetLabel(lblTitle, "edit", "CHỈNH SỬA PHƯƠNG THỨC THANH TOÁN", 18, UITheme.PrimaryBlue);
                 lblSubtitle.Text = "Cập nhật tên cổng thu ngân hoặc cấu hình trạng thái hoạt động";
-                btnLuu.Text = "💾 Cập nhật";
                 btnLuu.BackColor = UITheme.PrimaryBlue;
+                SvgIconHelper.SetButton(btnLuu, "save", "Cập nhật", 16, Color.White);
                 DoDuLieu(modelHienTai);
             }
             else
             {
-                lblTitle.Text = "➕ THÊM MỚI PHƯƠNG THỨC THANH TOÁN";
+                SvgIconHelper.SetLabel(lblTitle, "plus", "THÊM MỚI PHƯƠNG THỨC THANH TOÁN", 18, UITheme.PrimaryOrange);
                 lblSubtitle.Text = "Thiết lập kênh thu ngân mới (Tiền mặt, VietQR, Thẻ POS ngân hàng...)";
-                btnLuu.Text = "💾 Lưu phương thức";
                 btnLuu.BackColor = UITheme.PrimaryOrange;
+                SvgIconHelper.SetButton(btnLuu, "save", "Lưu phương thức", 16, Color.White);
             }
         }
 
         private void InitializeComponentCustom()
         {
             Text = "Phương thức thanh toán";
-            Size = new Size(520, 420);
+            Size = new Size(520, 470);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -45,7 +46,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             BackColor = Color.White;
             Font = UITheme.MainFont;
 
-            // 1. Header
+            // 1. Tiêu đề
             pnlHeader = new Panel
             {
                 Dock = DockStyle.Top,
@@ -56,7 +57,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblTitle = new Label
             {
-                Text = "➕ THÊM MỚI PHƯƠNG THỨC THANH TOÁN",
+                Text = "THÊM MỚI PHƯƠNG THỨC THANH TOÁN",
                 Font = new Font("Segoe UI", 12.5F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(24, 14),
@@ -84,7 +85,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlHeader.Controls.Add(pnlDivider);
             Controls.Add(pnlHeader);
 
-            // 2. Footer
+            // 2. Chân trang
             pnlFooter = new Panel
             {
                 Dock = DockStyle.Bottom,
@@ -114,9 +115,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnHuy = new Button
             {
-                Text = "✕ Đóng",
-                Size = new Size(95, 40),
-                Location = new Point(pnlFooter.Width - 110, 12),
+                Text = "Đóng",
+                Size = new Size(98, 40),
+                Location = new Point(pnlFooter.Width - 112, 12),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.White,
@@ -126,12 +127,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnHuy.FlatAppearance.BorderColor = UITheme.BorderColor;
             btnHuy.Click += (_, __) => Close();
+            SvgIconHelper.SetButton(btnHuy, "x", null, 15, UITheme.TextMuted);
 
             pnlFooter.Controls.Add(btnLuu);
             pnlFooter.Controls.Add(btnHuy);
             Controls.Add(pnlFooter);
 
-            // 3. Body Content
+            // 3. Khung nội dung chính
             Panel pnlBody = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -143,6 +145,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
             int y = 14;
             int gap = 58;
 
+            TaoNhan(pnlBody, "Mã phương thức (MaPTTT, tối đa 10 ký tự)", 28, y);
+            var pnlMa = TaoBox(pnlBody, 28, y + 20, 220, 36);
+            txtMaPTTT = new TextBox { BorderStyle = BorderStyle.None, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), Dock = DockStyle.Fill, MaxLength = 10, PlaceholderText = "VD: TM, CK, VNPAY, ZALOPAY" };
+            pnlMa.Controls.Add(txtMaPTTT);
+
+            y += gap;
             TaoNhan(pnlBody, "Tên phương thức thanh toán *", 28, y);
             var pnlTen = TaoBox(pnlBody, 28, y + 20, 448, 36);
             txtTen = new TextBox { BorderStyle = BorderStyle.None, Font = new Font("Segoe UI", 9.5F), Dock = DockStyle.Fill, PlaceholderText = "Ví dụ: Chuyển khoản VietQR, Tiền mặt..." };
@@ -157,7 +165,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             y += gap + 8;
             chkKichHoat = new CheckBox
             {
-                Text = "🟢 Kích hoạt kênh thanh toán (Cho phép chọn lúc lập hóa đơn)",
+                Text = "Kích hoạt kênh thanh toán (Cho phép chọn lúc lập hóa đơn)",
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(28, y),
@@ -167,6 +175,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlBody.Controls.Add(chkKichHoat);
 
             Controls.Add(pnlBody);
+            pnlBody.BringToFront();
         }
 
         private static Label TaoNhan(Control parent, string text, int x, int y)
@@ -199,6 +208,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
         private void DoDuLieu(PhuongThucThanhToanModel m)
         {
+            txtMaPTTT.Text = m.MaPTTT;
+            txtMaPTTT.ReadOnly = !string.IsNullOrWhiteSpace(m.MaPTTT);
             txtTen.Text = m.TenPhuongThuc;
             txtMoTa.Text = m.MoTa;
             chkKichHoat.Checked = m.KichHoat;
@@ -206,6 +217,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
         private void LuuDuLieu()
         {
+            string maPttt = txtMaPTTT.Text.Trim().ToUpperInvariant();
             string ten = txtTen.Text.Trim();
             if (string.IsNullOrWhiteSpace(ten))
             {
@@ -219,15 +231,11 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             if (modelHienTai == null)
             {
-                if (dal.Insert(ten, moTa, kichHoat))
+                if (dal.Insert(ten, moTa, kichHoat, maPttt))
                 {
                     MessageBox.Show($"Thêm mới phương thức [{ten}] thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     DialogResult = DialogResult.OK;
                     Close();
-                }
-                else
-                {
-                    MessageBox.Show("Không thể thêm phương thức thanh toán.", "Lỗi CSDL", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             else
@@ -237,10 +245,6 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     MessageBox.Show($"Cập nhật phương thức [{ten}] thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     DialogResult = DialogResult.OK;
                     Close();
-                }
-                else
-                {
-                    MessageBox.Show("Không thể cập nhật phương thức thanh toán.", "Lỗi CSDL", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }

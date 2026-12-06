@@ -12,6 +12,7 @@ namespace Quản_Lý_Khách_Sạn.DAL
             if (val == null || val == DBNull.Value) return null;
             if (val is DateOnly d) return d.ToDateTime(TimeOnly.MinValue);
             if (val is DateTime dt) return dt;
+            if (val is DateTimeOffset dto) return dto.LocalDateTime;
             return Convert.ToDateTime(val);
         }
 
@@ -20,6 +21,7 @@ namespace Quản_Lý_Khách_Sạn.DAL
             if (val == null || val == DBNull.Value) return DateTime.MinValue;
             if (val is DateOnly d) return d.ToDateTime(TimeOnly.MinValue);
             if (val is DateTime dt) return dt;
+            if (val is DateTimeOffset dto) return dto.LocalDateTime;
             return Convert.ToDateTime(val);
         }
     }

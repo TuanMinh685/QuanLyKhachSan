@@ -493,7 +493,7 @@
             this.btnDoiKhach.Name = "btnDoiKhach";
             this.btnDoiKhach.Size = new System.Drawing.Size(28, 26);
             this.btnDoiKhach.TabIndex = 3;
-            this.btnDoiKhach.Text = "✎";
+            this.btnDoiKhach.Text = "";
             this.btnDoiKhach.UseVisualStyleBackColor = false;
             // 
             // lblDongPhong

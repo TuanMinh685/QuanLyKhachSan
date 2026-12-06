@@ -4,29 +4,25 @@ namespace Quản_Lý_Khách_Sạn.Models
 {
     public class Voucher
     {
-        private int _maVoucher = 0;
+        private int? _maVoucher = null;
+        private string _code = string.Empty;
 
-        // Khóa chính kiểu int? nhưng tự ép kiểu không gây lỗi
         public int? MaVoucher
         {
             get => _maVoucher;
-            set => _maVoucher = value.HasValue ? value.Value : 0;
+            set => _maVoucher = (value.HasValue && value.Value > 0) ? value.Value : null;
         }
 
         public int Id
         {
-            get => _maVoucher;
-            set => _maVoucher = value;
+            get => _maVoucher ?? 0;
+            set => _maVoucher = value > 0 ? value : null;
         }
 
         public string Code
         {
-            get => _maVoucher.ToString();
-            set
-            {
-                if (int.TryParse(value, out int v))
-                    _maVoucher = v;
-            }
+            get => _code;
+            set => _code = (value ?? string.Empty).Trim().ToUpperInvariant();
         }
 
         public string TenChuongTrinh { get; set; } = string.Empty;
@@ -68,7 +64,7 @@ namespace Quản_Lý_Khách_Sạn.Models
             set => TrangThai = value;
         }
 
-        public string TrangThaiHienThi => (TrangThai && NgayHetHan >= DateTime.Now.Date) ? "● Đang áp dụng" : "● Tạm ngưng";
+        public string TrangThaiHienThi => (TrangThai && SoLuong > 0 && NgayBatDau.Date <= DateTime.Today && NgayHetHan.Date >= DateTime.Today) ? "Đang áp dụng" : "Tạm ngưng";
         public string LoaiGiamHienThi => (LoaiGiam == "PhanTram") ? "Giảm theo %" : "Tiền mặt (VNĐ)";
         public string MucGiamHienThi => (LoaiGiam == "PhanTram") ? $"{GiaTri:N0} %" : $"{GiaTri:N0} đ";
     }

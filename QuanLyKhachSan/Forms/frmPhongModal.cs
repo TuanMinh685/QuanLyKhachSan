@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data;
 using System.Drawing;
 using System.Globalization;
@@ -23,28 +23,28 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             if (_maPhong > 0)
             {
-                lblTitle.Text = "✏️ CHỈNH SỬA THÔNG TIN PHÒNG";
+                SvgIconHelper.SetLabel(lblTitle, "edit", "CHỈNH SỬA THÔNG TIN PHÒNG", 18, UITheme.PrimaryBlue);
                 lblSubtitle.Text = "Cập nhật số phòng, giá thuê, hình ảnh thực tế và tiện nghi";
-                btnLuu.Text = "💾 Cập nhật";
                 btnLuu.BackColor = UITheme.PrimaryBlue;
+                SvgIconHelper.SetButton(btnLuu, "save", "Cập nhật", 16, Color.White);
                 TaiThongTinPhong();
             }
             else
             {
-                lblTitle.Text = "➕ THÊM MỚI BUỒNG PHÒNG";
+                SvgIconHelper.SetLabel(lblTitle, "plus", "THÊM MỚI BUỒNG PHÒNG", 18, UITheme.PrimaryOrange);
                 lblSubtitle.Text = "Khai báo buồng phòng mới vào hệ thống khách sạn";
-                btnLuu.Text = "💾 Lưu phòng";
                 btnLuu.BackColor = UITheme.PrimaryOrange;
+                SvgIconHelper.SetButton(btnLuu, "save", "Lưu phòng", 16, Color.White);
             }
 
             if (_chiDoiTrangThai)
             {
-                lblTitle.Text = "🔄 ĐỔI TRẠNG THÁI PHÒNG";
+                SvgIconHelper.SetLabel(lblTitle, "refresh", "ĐỔI TRẠNG THÁI PHÒNG", 18, UITheme.PrimaryBlue);
                 lblSubtitle.Text = "Bạn chỉ được đổi trạng thái Hoạt động / Bảo trì. Các thông tin khác do Admin quản lý";
                 foreach (Control c in new Control[] { txtSoPhong, txtTang, cboLoai, txtMoTa, txtDienTich, txtHinhAnh, btnChonAnh, txtTienNghi, txtGhiChu })
                     c.Enabled = false;
-                btnLuu.Text = "💾 Cập nhật";
                 btnLuu.BackColor = UITheme.PrimaryBlue;
+                SvgIconHelper.SetButton(btnLuu, "save", "Cập nhật", 16, Color.White);
             }
         }
 
@@ -59,7 +59,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             BackColor = Color.White;
             Font = UITheme.MainFont;
 
-            // 1. Header
+            // 1. Tiêu đề
             pnlHeader = new Panel
             {
                 Dock = DockStyle.Top,
@@ -70,7 +70,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             lblTitle = new Label
             {
-                Text = "➕ THÊM MỚI BUỒNG PHÒNG",
+                Text = "THÊM MỚI BUỒNG PHÒNG",
                 Font = new Font("Segoe UI", 12.5F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 Location = new Point(24, 14),
@@ -98,7 +98,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlHeader.Controls.Add(pnlDivider);
             Controls.Add(pnlHeader);
 
-            // 2. Footer
+            // 2. Chân trang
             pnlFooter = new Panel
             {
                 Dock = DockStyle.Bottom,
@@ -128,9 +128,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnHuy = new Button
             {
-                Text = "✕ Đóng",
-                Size = new Size(95, 40),
-                Location = new Point(pnlFooter.Width - 110, 12),
+                Text = "Đóng",
+                Size = new Size(98, 40),
+                Location = new Point(pnlFooter.Width - 112, 12),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.White,
@@ -140,12 +140,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             btnHuy.FlatAppearance.BorderColor = UITheme.BorderColor;
             btnHuy.Click += (_, __) => Close();
+            SvgIconHelper.SetButton(btnHuy, "x", null, 15, UITheme.TextMuted);
 
             pnlFooter.Controls.Add(btnLuu);
             pnlFooter.Controls.Add(btnHuy);
             Controls.Add(pnlFooter);
 
-            // 3. Body Content
+            // 3. Khung nội dung chính
             Panel pnlBody = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -203,9 +204,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnChonAnh = new Button
             {
-                Text = "📂 Chọn file",
+                Text = "Chọn file",
                 Location = new Point(458, y + 20),
-                Size = new Size(110, 36),
+                Size = new Size(112, 36),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(241, 245, 249),
                 ForeColor = UITheme.DarkNavy,
@@ -213,6 +214,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 Cursor = Cursors.Hand
             };
             btnChonAnh.FlatAppearance.BorderColor = UITheme.BorderColor;
+            SvgIconHelper.SetButton(btnChonAnh, "folder", null, 15, UITheme.PrimaryOrange);
             btnChonAnh.Click += (_, __) =>
             {
                 using OpenFileDialog ofd = new OpenFileDialog { Filter = "Hình ảnh|*.jpg;*.jpeg;*.png;*.webp;*.bmp" };
@@ -307,6 +309,18 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
         private void LuuDuLieu()
         {
+            if (_maPhong > 0 && cboTinhTrang.Text == "Bảo trì")
+            {
+                int dangO = Convert.ToInt32(DatabaseHelper.ExecuteScalar(
+                    "SELECT COUNT(*) FROM DatPhong WHERE MaPhong = @id AND TrangThai = 'Đang ở'",
+                    new[] { new SqlParameter("@id", _maPhong) }));
+                if (dangO > 0)
+                {
+                    MessageBox.Show("Phòng hiện đang có khách lưu trú ('Đang ở'), không thể chuyển sang trạng thái 'Bảo trì'.", "Đang có khách ở", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+            }
+
             // Lễ tân: chỉ cập nhật đúng một cột trạng thái
             if (_chiDoiTrangThai)
             {
@@ -353,9 +367,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
             if (!string.IsNullOrWhiteSpace(txtDienTich.Text))
             {
                 string dtText = txtDienTich.Text.Trim().Replace(',', '.');
-                if (!decimal.TryParse(dtText, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal val) || val <= 0)
+                if (!decimal.TryParse(dtText, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal val) || val <= 0 || val > 9999.99m)
                 {
-                    MessageBox.Show("Diện tích phải là số dương, ví dụ 25 hoặc 25.5.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Diện tích phải nằm trong khoảng 0 < diện tích <= 9999.99 m² (ví dụ 25 hoặc 25.5).", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     txtDienTich.Focus();
                     return;
                 }

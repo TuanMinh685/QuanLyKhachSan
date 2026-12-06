@@ -13,9 +13,7 @@ namespace Quản_Lý_Khách_Sạn.DAL
     /// </summary>
     public class KhachHangDAL
     {
-        // ------------------------------------------------------------------
         // 1. TÌM KIẾM + LỌC NHÓM
-        // ------------------------------------------------------------------
         /// <param name="tuKhoa">Họ tên / SĐT / số giấy tờ / mã KH. Rỗng = không lọc theo từ khóa.</param>
         /// <param name="nhom">"VIP" | "Thân thiết" | "Mới" | "" (tất cả)</param>
         /// <param name="top">Số dòng tối đa trả về (tránh nạp hàng nghìn hồ sơ lên lưới).</param>
@@ -30,9 +28,9 @@ namespace Quản_Lý_Khách_Sạn.DAL
                 FROM vw_LeTanKhachHangTongQuan
                 WHERE ( @TuKhoa = ''
                         OR HoTen ILIKE @Like ESCAPE '\'
-                        OR DienThoai LIKE @LikeSo ESCAPE '\'
-                        OR SoGiayTo  LIKE @LikeSo ESCAPE '\'
-                        OR MaKH      LIKE @LikeSo ESCAPE '\' )
+                        OR DienThoai ILIKE @LikeSo ESCAPE '\'
+                        OR SoGiayTo  ILIKE @LikeSo ESCAPE '\'
+                        OR MaKH      ILIKE @LikeSo ESCAPE '\' )
                   AND ( @Nhom = '' OR NhomKhach = @Nhom )
                 ORDER BY COALESCE(LanLuuTruGanNhat, NgayTao) DESC, MaKhachHang DESC
                 LIMIT @Top";
@@ -54,9 +52,7 @@ namespace Quản_Lý_Khách_Sạn.DAL
             return list;
         }
 
-        // ------------------------------------------------------------------
         // 2. ĐẾM TỔNG HỒ SƠ (hiển thị "4.206 hồ sơ")
-        // ------------------------------------------------------------------
         public int DemHoSo()
         {
             using (DataTable dt = LeTanDatPhongDAL.LayBang("SELECT COUNT(*) FROM KhachHang"))
@@ -65,9 +61,7 @@ namespace Quản_Lý_Khách_Sạn.DAL
             }
         }
 
-        // ------------------------------------------------------------------
         // 3. LẤY 1 KHÁCH THEO MÃ
-        // ------------------------------------------------------------------
         public KhachHang LayTheoMa(int maKhachHang)
         {
             const string sql = "SELECT * FROM vw_LeTanKhachHangTongQuan WHERE MaKhachHang = @Ma";
@@ -77,16 +71,14 @@ namespace Quản_Lý_Khách_Sạn.DAL
             }
         }
 
-        // ------------------------------------------------------------------
         // 4. KIỂM TRA TRÙNG SỐ GIẤY TỜ
         //    maLoaiTru: khi SỬA hồ sơ, bỏ qua chính hồ sơ đó (không tự báo trùng với mình).
-        // ------------------------------------------------------------------
         public bool TonTaiSoGiayTo(string soGiayTo, int? maLoaiTru)
         {
             if (string.IsNullOrEmpty(soGiayTo)) return false;
 
             const string sql = @"SELECT COUNT(1) FROM KhachHang
-                                 WHERE CCCD = @So AND (@MaTru IS NULL OR MaKH <> @MaTru)";
+                                 WHERE UPPER(btrim(CCCD)) = UPPER(btrim(@So)) AND (@MaTru IS NULL OR MaKH <> @MaTru)";
             NpgsqlParameter[] p =
             {
                 new NpgsqlParameter("@So", NpgsqlDbType.Varchar, 30) { Value = soGiayTo },
@@ -98,9 +90,24 @@ namespace Quản_Lý_Khách_Sạn.DAL
             }
         }
 
-        // ------------------------------------------------------------------
+        public bool TonTaiSoDienThoai(string dienThoai, int? maLoaiTru)
+        {
+            if (string.IsNullOrEmpty(dienThoai)) return false;
+
+            const string sql = @"SELECT COUNT(1) FROM KhachHang
+                                 WHERE btrim(SoDienThoai) = btrim(@Sdt) AND (@MaTru IS NULL OR MaKH <> @MaTru)";
+            NpgsqlParameter[] p =
+            {
+                new NpgsqlParameter("@Sdt", NpgsqlDbType.Varchar, 20) { Value = dienThoai },
+                new NpgsqlParameter("@MaTru", NpgsqlDbType.Integer) { Value = (object)maLoaiTru ?? DBNull.Value }
+            };
+            using (DataTable dt = LeTanDatPhongDAL.LayBang(sql, p))
+            {
+                return Convert.ToInt32(dt.Rows[0][0]) > 0;
+            }
+        }
+
         // 5. THÊM MỚI – trả về MaKhachHang vừa sinh
-        // ------------------------------------------------------------------
         public int Them(KhachHang kh)
         {
             const string sql = @"
@@ -116,9 +123,7 @@ namespace Quản_Lý_Khách_Sạn.DAL
             }
         }
 
-        // ------------------------------------------------------------------
         // 6. CẬP NHẬT
-        // ------------------------------------------------------------------
         public bool CapNhat(KhachHang kh)
         {
             const string sql = @"
@@ -135,10 +140,8 @@ namespace Quản_Lý_Khách_Sạn.DAL
             return ChayCapNhat(sql, p.ToArray()) > 0;
         }
 
-        // ------------------------------------------------------------------
         // 7. LỊCH SỬ LƯU TRÚ của 1 khách
         //    Chỉ lấy lượt ĐÃ nhận / ĐÃ trả (khớp với SoLanLuuTru trong view).
-        // ------------------------------------------------------------------
         public List<LichSuLuuTru> LayLichSuLuuTru(int maKhachHang)
         {
             const string sql = @"
@@ -177,9 +180,7 @@ namespace Quản_Lý_Khách_Sạn.DAL
             return list;
         }
 
-        // ==================================================================
         // HÀM PHỤ
-        // ==================================================================
 
         /// <summary>Tham số dùng chung cho INSERT và UPDATE (tránh viết trùng 2 lần).</summary>
         private static NpgsqlParameter[] ThamSoGhi(KhachHang kh)
