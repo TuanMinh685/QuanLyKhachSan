@@ -15,6 +15,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
         private bool vaiTroGocLaAdmin = false;   // vai trò trong DB trước khi sửa
         private bool laChinhMinh = false;        // đang sửa chính tài khoản đang đăng nhập
         private ComboBox cboLienKetNV;
+        private ComboBox cboTrangThai;
         private readonly System.Collections.Generic.List<(int MaNV, string HoTen, string ChucVu, string SDT)> _nvChuaCoTK = new();
 
         public frmTaiKhoanModal(int idTK = 0, int idNV = 0)
@@ -49,7 +50,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
         private void InitializeComponentCustom()
         {
             Text = "Thông tin nhân sự & Phân quyền";
-            Size = new Size(580, maTaiKhoan == 0 ? 620 : 560);
+            Size = new Size(580, maTaiKhoan == 0 ? 620 : 620);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -183,9 +184,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
             cboChucVu.SelectedIndex = 1;
             pnlChucVu.Controls.Add(cboChucVu);
 
-            TaoNhan(pnlBody, "Số điện thoại", 291, y);
+            TaoNhan(pnlBody, "Số điện thoại *", 291, y);
             var pnlSDT = TaoBox(pnlBody, 291, y + 20, 245, 36);
-            txtSDT = new TextBox { BorderStyle = BorderStyle.None, Font = new Font("Segoe UI", 9.5F), Dock = DockStyle.Fill, PlaceholderText = "09xxxxxxxx" };
+            txtSDT = new TextBox { BorderStyle = BorderStyle.None, Font = new Font("Segoe UI", 9.5F), Dock = DockStyle.Fill, MaxLength = 15, PlaceholderText = "09xxxxxxxx" };
             pnlSDT.Controls.Add(txtSDT);
 
             // Tên đăng nhập
@@ -222,6 +223,17 @@ namespace Quản_Lý_Khách_Sạn.Forms
             cboVaiTro.Items.AddRange(new object[] { "Admin - Quản trị viên (Toàn quyền hệ thống)", "LeTan - Lễ tân thu ngân (Nghiệp vụ phòng & hóa đơn)" });
             cboVaiTro.SelectedIndex = 1;
             pnlRole.Controls.Add(cboVaiTro);
+
+            if (maTaiKhoan > 0)
+            {
+                y += gap;
+                TaoNhan(pnlBody, "Trạng thái làm việc *", 28, y);
+                var pnlTT = TaoBox(pnlBody, 28, y + 20, 508, 36);
+                cboTrangThai = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5F) };
+                cboTrangThai.Items.AddRange(new object[] { "Đang làm việc", "Đã nghỉ việc" });
+                cboTrangThai.SelectedIndex = 0;
+                pnlTT.Controls.Add(cboTrangThai);
+            }
 
             Controls.Add(pnlBody);
             // QUAN TRỌNG: WinForms xếp control Dock theo z-order từ DƯỚI lên. Nếu body (Fill) nằm dưới
@@ -327,7 +339,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             try
             {
                 string sql = @"
-                    SELECT t.TenDangNhap, t.VaiTro, n.HoTen, n.ChucVu, n.SoDienThoai
+                    SELECT t.TenDangNhap, t.VaiTro, n.HoTen, n.ChucVu, n.SoDienThoai, n.TrangThai
                     FROM TaiKhoan t
                     JOIN NhanVien n ON n.MaNhanVien = t.MaNhanVien
                     WHERE t.MaTaiKhoan = @id";
@@ -352,14 +364,22 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     vaiTroGocLaAdmin = vaiTro.Equals("Admin", StringComparison.OrdinalIgnoreCase);
                     cboVaiTro.SelectedIndex = vaiTroGocLaAdmin ? 0 : 1;
 
-                    // Sửa chính tài khoản đang đăng nhập: khóa vai trò và tên đăng nhập.
-                    // Tránh tự hạ quyền (mất quyền Admin) hoặc đổi tên làm phiên đăng nhập bị lệch.
+                    if (cboTrangThai != null)
+                    {
+                        string trangThai = r["TrangThai"] == DBNull.Value ? "Đang làm việc" : r["TrangThai"].ToString();
+                        int idxTT = cboTrangThai.FindStringExact(trangThai);
+                        cboTrangThai.SelectedIndex = idxTT >= 0 ? idxTT : 0;
+                    }
+
+                    // Sửa chính tài khoản đang đăng nhập: khóa vai trò, trạng thái và tên đăng nhập.
+                    // Tránh tự hạ quyền (mất quyền Admin), tự cho mình nghỉ việc hoặc đổi tên làm phiên đăng nhập bị lệch.
                     laChinhMinh = txtTenDangNhap.Text.Equals(Session.TenDangNhap, StringComparison.OrdinalIgnoreCase);
                     if (laChinhMinh)
                     {
                         cboVaiTro.Enabled = false;
+                        if (cboTrangThai != null) cboTrangThai.Enabled = false;
                         txtTenDangNhap.ReadOnly = true;
-                        lblSubtitle.Text = "Đây là tài khoản của bạn: không đổi được vai trò và tên đăng nhập";
+                        lblSubtitle.Text = "Đây là tài khoản của bạn: không đổi được vai trò, trạng thái và tên đăng nhập";
                     }
                 }
             }
@@ -390,8 +410,21 @@ namespace Quản_Lý_Khách_Sạn.Forms
             string vaiTro = cboVaiTro.SelectedIndex == 0 ? "Admin" : "LeTan";
             string chucVu = cboChucVu.Text;
             string hoTen = txtHoTen.Text.Trim();
-            string sdt = string.IsNullOrWhiteSpace(txtSDT.Text) ? null : txtSDT.Text.Trim();
+            string sdt = txtSDT.Text.Trim();
             string user = txtTenDangNhap.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(sdt))
+            {
+                MessageBox.Show("Vui lòng nhập số điện thoại nhân viên.", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtSDT.Focus();
+                return;
+            }
+            if (!System.Text.RegularExpressions.Regex.IsMatch(sdt, @"^(0|\+84)\d{8,10}$"))
+            {
+                MessageBox.Show("Số điện thoại không hợp lệ (ví dụ: 0901234567 hoặc +84901234567).", "Sai định dạng", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtSDT.Focus();
+                return;
+            }
 
             if (maTaiKhoan == 0)
             {
@@ -494,12 +527,22 @@ namespace Quản_Lý_Khách_Sạn.Forms
                         }
                     }
 
-                    string sqlNV = "UPDATE NhanVien SET HoTen = @ten, ChucVu = @cv, SoDienThoai = COALESCE(@sdt, SoDienThoai, '') WHERE MaNhanVien = @nv";
+                    string trangThai = cboTrangThai?.Text ?? "Đang làm việc";
+                    if (laChinhMinh && trangThai != "Đang làm việc")
+                    {
+                        tx.Rollback();
+                        MessageBox.Show("Bạn không thể tự chuyển tài khoản đang đăng nhập sang trạng thái 'Đã nghỉ việc'.",
+                            "Không thể đổi trạng thái", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    string sqlNV = "UPDATE NhanVien SET HoTen = @ten, ChucVu = @cv, SoDienThoai = @sdt, TrangThai = @tt WHERE MaNhanVien = @nv";
                     using (var cmd = new SqlCommand(sqlNV, conn, tx))
                     {
                         cmd.Parameters.AddWithValue("@ten", hoTen);
                         cmd.Parameters.AddWithValue("@cv", chucVu);
-                        cmd.Parameters.AddWithValue("@sdt", (object)sdt ?? DBNull.Value);
+                        cmd.Parameters.AddWithValue("@sdt", sdt);
+                        cmd.Parameters.AddWithValue("@tt", trangThai);
                         cmd.Parameters.AddWithValue("@nv", maNhanVien);
                         cmd.ExecuteNonQuery();
                     }

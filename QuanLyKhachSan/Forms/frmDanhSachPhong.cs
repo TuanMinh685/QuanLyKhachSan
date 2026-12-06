@@ -442,7 +442,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             if (grid.Columns["MaPhong"] != null) grid.Columns["MaPhong"].Visible = false;
             if (grid.Columns["HinhAnh"] != null) grid.Columns["HinhAnh"].Visible = false;
             if (grid.Columns["MaLoai"] != null) grid.Columns["MaLoai"].Visible = false;
-            if (grid.Columns["GhiChu"] != null) grid.Columns["GhiChu"].Visible = false;
+            if (grid.Columns["Ghi chú"] != null) grid.Columns["Ghi chú"].Visible = false;
 
             // Định dạng các cột hiển thị theo tỷ lệ FillWeight
             if (grid.Columns["Số phòng"] != null)

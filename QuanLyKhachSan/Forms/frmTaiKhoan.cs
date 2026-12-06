@@ -221,6 +221,26 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnLamMoi.FlatAppearance.BorderColor = UITheme.BorderColor;
             btnLamMoi.Click += (_, __) => { txtTim.Clear(); LoadTaiKhoan(); };
 
+            // Nút Nhật ký bảo mật & hệ thống (Admin)
+            var btnNhatKy = new Button
+            {
+                Text = "Nhật ký",
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                MinimumSize = new Size(105, 40),
+                Padding = new Padding(10, 0, 10, 0),
+                Margin = new Padding(8, 0, 0, 0),
+                UseMnemonic = false,
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(241, 245, 249),
+                ForeColor = UITheme.DarkNavy,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btnNhatKy.FlatAppearance.BorderColor = UITheme.BorderColor;
+            btnNhatKy.Click += (_, __) => MoModalNhatKy();
+            SvgIconHelper.SetButton(btnNhatKy, "shield", null, 15, UITheme.PrimaryOrange);
+
             // Nhóm nút bám mép phải, tự giãn theo chữ. Thêm SAU pnlSearch để được xếp bố cục trước,
             // phần còn lại bên trái mới thuộc về ô tìm kiếm (trước đây ô tìm kiếm tràn đè lên các nút Sửa/Xóa/Làm mới).
             var flowNut = new FlowLayoutPanel
@@ -235,6 +255,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             flowNut.Controls.Add(btnThem);     // ngoài cùng bên phải
             flowNut.Controls.Add(btnSua);
             flowNut.Controls.Add(btnXoa);
+            flowNut.Controls.Add(btnNhatKy);
             flowNut.Controls.Add(btnLamMoi);
             pnlToolbar.Controls.Add(flowNut);
             cardMain.Controls.Add(pnlToolbar);
@@ -506,6 +527,70 @@ namespace Quản_Lý_Khách_Sạn.Forms
             {
                 MessageBox.Show("Không thể xóa tài khoản: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void MoModalNhatKy()
+        {
+            if (!Session.LaAdmin) return;
+            using var dlg = new Form
+            {
+                Text = "Nhật ký bảo mật & hệ thống (100 dòng mới nhất)",
+                Size = new Size(920, 560),
+                StartPosition = FormStartPosition.CenterParent,
+                BackColor = Color.White,
+                Font = UITheme.MainFont
+            };
+
+            var tabs = new TabControl { Dock = DockStyle.Fill };
+            var tabBaoMat = new TabPage("Nhật ký bảo mật (NhatKyBaoMat)");
+            var tabHeThong = new TabPage("Nhật ký hệ thống (NhatKyHeThong)");
+
+            static DataGridView TaoGrid(DataTable dt)
+            {
+                var g = new DataGridView
+                {
+                    Dock = DockStyle.Fill,
+                    DataSource = dt,
+                    ReadOnly = true,
+                    AllowUserToAddRows = false,
+                    AllowUserToDeleteRows = false,
+                    SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                    AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                    BackgroundColor = Color.White,
+                    BorderStyle = BorderStyle.None,
+                    RowHeadersVisible = false
+                };
+                return g;
+            }
+
+            try
+            {
+                var dtBm = DatabaseHelper.ExecuteQuery(@"
+                    SELECT ThoiGian AS ""Thời gian"", TaiKhoan AS ""Tài khoản"", HanhDong AS ""Hành động"",
+                           ChiTiet AS ""Chi tiết"", MayTram AS ""Máy trạm""
+                    FROM NhatKyBaoMat
+                    ORDER BY ThoiGian DESC
+                    LIMIT 100");
+                tabBaoMat.Controls.Add(TaoGrid(dtBm));
+
+                var dtHt = DatabaseHelper.ExecuteQuery(@"
+                    SELECT ThoiGian AS ""Thời gian"", NguoiThucHien AS ""Người thực hiện"", BangTacDong AS ""Bảng"",
+                           HanhDong AS ""Hành động"", NoiDung AS ""Nội dung""
+                    FROM NhatKyHeThong
+                    ORDER BY ThoiGian DESC
+                    LIMIT 100");
+                tabHeThong.Controls.Add(TaoGrid(dtHt));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Không tải được nhật ký từ CSDL: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            tabs.TabPages.Add(tabBaoMat);
+            tabs.TabPages.Add(tabHeThong);
+            dlg.Controls.Add(tabs);
+            dlg.ShowDialog(this);
         }
     }
 }

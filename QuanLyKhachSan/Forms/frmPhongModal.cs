@@ -161,7 +161,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             // Số phòng & Tầng
             TaoNhan(pnlBody, "Số phòng *", 28, y);
             var pnlSo = TaoBox(pnlBody, 28, y + 20, 260, 36);
-            txtSoPhong = new TextBox { BorderStyle = BorderStyle.None, Font = new Font("Segoe UI", 9.5F), Dock = DockStyle.Fill, PlaceholderText = "Ví dụ: P101, P202..." };
+            txtSoPhong = new TextBox { BorderStyle = BorderStyle.None, Font = new Font("Segoe UI", 9.5F), Dock = DockStyle.Fill, MaxLength = 20, PlaceholderText = "Ví dụ: P101, P202..." };
             pnlSo.Controls.Add(txtSoPhong);
 
             TaoNhan(pnlBody, "Tầng *", 308, y);
@@ -354,9 +354,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 return;
             }
 
-            if (!int.TryParse(txtTang.Text.Trim(), out int tang))
+            if (!int.TryParse(txtTang.Text.Trim(), out int tang) || tang <= 0)
             {
-                MessageBox.Show("Tầng phải là số nguyên.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Tầng phải là số nguyên dương lớn hơn 0.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtTang.Focus();
                 return;
             }

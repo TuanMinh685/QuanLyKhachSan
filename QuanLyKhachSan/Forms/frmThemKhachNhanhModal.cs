@@ -150,7 +150,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             pnlHoTen.Controls.Add(txtHoTen);
 
-            // Dòng 2: Số điện thoại * & Số CCCD / Hộ chiếu *
+            // Dòng 2: Số điện thoại * & Số CCCD / Hộ chiếu (tùy chọn khi đặt giữ chỗ)
             y += gap;
             TaoNhan(pnlBody, "Số điện thoại *", 28, y);
             var pnlSDT = TaoBox(pnlBody, 28, y + 20, halfW, 36);
@@ -163,7 +163,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             pnlSDT.Controls.Add(txtSDT);
 
-            TaoNhan(pnlBody, "Số CCCD / CMND / Hộ chiếu *", col2X, y);
+            TaoNhan(pnlBody, "Số CCCD / CMND / Hộ chiếu (có thể bổ sung khi nhận phòng)", col2X, y);
             var pnlCCCD = TaoBox(pnlBody, col2X, y + 20, halfW, 36);
             txtCCCD = new TextBox
             {

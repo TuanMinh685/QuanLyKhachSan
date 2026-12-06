@@ -376,13 +376,24 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
                 // Tiện nghi chips
                 pnlTienNghiChips.Controls.Clear();
-                string defaultTienNghi = "Wifi 6 tốc độ cao, Điều hòa 2 chiều, Smart TV 4K, Bồn tắm nằm, Ban công thoáng mát, Minibar, Bình đun siêu tốc, Két sắt an toàn";
-                string finalTienNghi = string.IsNullOrWhiteSpace(tienNghi) ? defaultTienNghi : tienNghi;
-
-                string[] chips = finalTienNghi.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
-                foreach (string chip in chips)
+                if (string.IsNullOrWhiteSpace(tienNghi))
                 {
-                    pnlTienNghiChips.Controls.Add(TaoChipTiTienNghi(chip.Trim()));
+                    pnlTienNghiChips.Controls.Add(new Label
+                    {
+                        Text = "Chưa cập nhật tiện nghi",
+                        Font = new Font("Segoe UI", 9F, FontStyle.Italic),
+                        ForeColor = UITheme.TextMuted,
+                        AutoSize = true,
+                        Padding = new Padding(0, 4, 0, 4)
+                    });
+                }
+                else
+                {
+                    string[] chips = tienNghi.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
+                    foreach (string chip in chips)
+                    {
+                        pnlTienNghiChips.Controls.Add(TaoChipTiTienNghi(chip.Trim()));
+                    }
                 }
 
                 // Tải hình ảnh

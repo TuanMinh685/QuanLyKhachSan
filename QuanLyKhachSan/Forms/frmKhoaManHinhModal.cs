@@ -361,7 +361,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 if (hopLe)
                 {
                     BaoMatHelper.XoaVepKhoaDangNhap(Session.TenDangNhap);
-                    BaoMatHelper.GhiNhatKy(Session.TenDangNhap, "MO_KHOA_MAN_HINH", "Mở khóa màn hình lễ tân thành công");
+                    BaoMatHelper.GhiNhatKy(Session.TenDangNhap, "MO_KHOA_CA_TRUC", "Mở khóa màn hình lễ tân thành công");
                     DialogResult = DialogResult.OK;
                     Close();
                 }

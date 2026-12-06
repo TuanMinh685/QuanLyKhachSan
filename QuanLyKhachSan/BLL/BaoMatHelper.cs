@@ -79,7 +79,10 @@ namespace Quản_Lý_Khách_Sạn.BLL
                     NangCapMatKhauDatabase(tenDangNhap, hashMoi);
                     daNangCap = true;
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine("[BaoMatHelper.NangCapMatKhau] " + ex.Message);
+                }
 
                 return true;
             }
@@ -136,11 +139,36 @@ namespace Quản_Lý_Khách_Sạn.BLL
         }
 
         /// <summary>
-        /// Kiểm tra tạm khóa khi đăng nhập sai nhiều lần liên tiếp
+        /// Kiểm tra tạm khóa khi đăng nhập sai nhiều lần liên tiếp (đồng bộ DB qua fn_KiemTraKhoaTaiKhoan + fallback RAM)
         /// </summary>
         public static (bool BiKhoa, int GiayConLai) KiemTraKhoaDangNhap(string username)
         {
             string key = (username ?? "").Trim().ToLower();
+            if (string.IsNullOrEmpty(key)) return (false, 0);
+
+            try
+            {
+                using var conn = DatabaseHelper.GetConnection();
+                conn.Open();
+                using var cmd = new SqlCommand("SELECT bikhoa, conlaigiay FROM fn_kiemtrakhoataikhoan(@user)", conn);
+                cmd.Parameters.AddWithValue("@user", key);
+                using var r = cmd.ExecuteReader();
+                if (r.Read())
+                {
+                    bool biKhoaDb = r["bikhoa"] != DBNull.Value && Convert.ToBoolean(r["bikhoa"]);
+                    int giayDb = r["conlaigiay"] == DBNull.Value ? 0 : Convert.ToInt32(r["conlaigiay"]);
+                    if (biKhoaDb && giayDb > 0)
+                    {
+                        DanhSachKhoa[key] = (SoLanSaiToiDa, DateTime.Now.AddSeconds(giayDb));
+                        return (true, giayDb);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("[BaoMatHelper.KiemTraKhoaDangNhap] DB fallback RAM: " + ex.Message);
+            }
+
             if (DanhSachKhoa.TryGetValue(key, out var record))
             {
                 if (DateTime.Now < record.KhoaDen)
@@ -217,8 +245,9 @@ namespace Quản_Lý_Khách_Sạn.BLL
                         new SqlParameter("@mt", mayTram)
                     });
                 }
-                catch
+                catch (Exception exDb)
                 {
+                    System.Diagnostics.Debug.WriteLine("[BaoMatHelper.GhiNhatKy] DB error, fallback file log: " + exDb.Message);
                     // Nếu chưa ghi được vào CSDL thì lưu ra file log cục bộ
                     string logDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logs");
                     if (!Directory.Exists(logDir)) Directory.CreateDirectory(logDir);
@@ -227,7 +256,10 @@ namespace Quản_Lý_Khách_Sạn.BLL
                     File.AppendAllText(logFile, dong, Encoding.UTF8);
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("[BaoMatHelper.GhiNhatKy] Fallback error: " + ex.Message);
+            }
         }
     }
 }
