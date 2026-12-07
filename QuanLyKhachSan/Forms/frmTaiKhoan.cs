@@ -575,7 +575,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
                 var dtHt = DatabaseHelper.ExecuteQuery(@"
                     SELECT ThoiGian AS ""Thời gian"", NguoiThucHien AS ""Người thực hiện"", BangTacDong AS ""Bảng"",
-                           HanhDong AS ""Hành động"", NoiDung AS ""Nội dung""
+                           LoaiHanhDong AS ""Hành động"", KhoaChinh AS ""Khóa chính"",
+                           COALESCE(MoTaChiTiet, '') AS ""Chi tiết""
                     FROM NhatKyHeThong
                     ORDER BY ThoiGian DESC
                     LIMIT 100");

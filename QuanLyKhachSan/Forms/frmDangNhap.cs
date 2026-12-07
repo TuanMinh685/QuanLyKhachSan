@@ -166,12 +166,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             var lblBaoMat = new Nhan
             {
-                Text = "Bảo mật PBKDF2-SHA256  •  Chống dò quét Brute-Force",
-                Font = new Font("Segoe UI", 8F),
+                Text = "Bảo mật PBKDF2-SHA256 • Chống dò quét Brute-Force",
+                Font = new Font("Segoe UI", 7.8F),
                 ForeColor = Color.FromArgb(148, 163, 184),
                 AutoSize = false,
-                Size = new Size(rongND, 22),
-                TextAlign = ContentAlignment.MiddleCenter,
+                Size = new Size(rongND, 34),
+                TextAlign = ContentAlignment.TopCenter,
+                NhieuDong = true,
                 UseMnemonic = false,
                 Margin = new Padding(0, 4, 0, 0)
             };
