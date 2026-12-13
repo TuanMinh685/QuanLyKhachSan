@@ -120,7 +120,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnInHoaDon = new Button
             {
                 Text = "In hóa đơn / Xuất biên lai",
-                Size = new Size(225, 38),
+                Size = new Size(252, 38),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 BackColor = UITheme.PrimaryOrange,
                 ForeColor = Color.White,
@@ -442,139 +442,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
             if (_drHoaDon == null) return;
             try
             {
-                using var printDoc = new PrintDocument();
-                printDoc.PrintPage += PrintDoc_PrintPage;
-                using var previewDlg = new PrintPreviewDialog
-                {
-                    Document = printDoc,
-                    Width = 800,
-                    Height = 650,
-                    StartPosition = FormStartPosition.CenterParent
-                };
-                previewDlg.ShowDialog(this);
+                InvoicePrintHelper.ShowPreviewByMaHoaDon(this, _maHoaDon);
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Lỗi in hóa đơn: " + ex.Message, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-        }
-
-        private void PrintDoc_PrintPage(object sender, PrintPageEventArgs e)
-        {
-            if (_drHoaDon == null) return;
-
-            Graphics g = e.Graphics;
-            Font fHeader = new Font("Segoe UI", 14F, FontStyle.Bold);
-            Font fBold = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            Font fRegular = new Font("Segoe UI", 9F, FontStyle.Regular);
-            Font fSmall = new Font("Segoe UI", 8.5F, FontStyle.Italic);
-
-            Brush b = Brushes.Black;
-            Pen pDash = new Pen(Color.Black, 1) { DashStyle = DashStyle.Dash };
-
-            int y = 20;
-            int w = 290;
-            StringFormat sfCenter = new StringFormat { Alignment = StringAlignment.Center };
-            StringFormat sfRight = new StringFormat { Alignment = StringAlignment.Far };
-
-            g.DrawString("AN NHIÊN HOTEL", fHeader, b, new RectangleF(0, y, w, 24), sfCenter);
-            y += 24;
-            g.DrawString("615 Âu Cơ, Phường Tân Phú, TP. HCM", fSmall, b, new RectangleF(0, y, w, 18), sfCenter);
-            y += 18;
-            g.DrawString("Hotline: 028 3849 5555", fSmall, b, new RectangleF(0, y, w, 18), sfCenter);
-            y += 24;
-
-            g.DrawLine(pDash, 0, y, w, y);
-            y += 10;
-            g.DrawString("PHIẾU THANH TOÁN DỊCH VỤ", fBold, b, new RectangleF(0, y, w, 20), sfCenter);
-            y += 20;
-            g.DrawString($"Số HĐ: {_maHoaDon}", fSmall, b, new RectangleF(0, y, w, 18), sfCenter);
-            y += 24;
-
-            DateTime ngayTT = DbSafeConvert.ToDateTimeNullable(_drHoaDon["NgayThanhToan"])
-                ?? DbSafeConvert.ToDateTimeNullable(_drHoaDon["NgayLap"])
-                ?? DateTime.Now;
-            g.DrawString($"Ngày: {ngayTT:dd/MM/yyyy HH:mm}", fRegular, b, 0, y);
-            y += 18;
-            g.DrawString($"Khách hàng: {_drHoaDon["TenKhach"]}", fRegular, b, 0, y);
-            y += 18;
-            g.DrawString($"Phòng: {_drHoaDon["SoPhong"]} ({_drHoaDon["TenLoai"]})", fRegular, b, 0, y);
-            y += 22;
-
-            g.DrawLine(pDash, 0, y, w, y);
-            y += 6;
-            g.DrawString("Mục thanh toán", fBold, b, 0, y);
-            g.DrawString("T.Tiền", fBold, b, new RectangleF(0, y, w, 18), sfRight);
-            y += 20;
-            g.DrawLine(pDash, 0, y, w, y);
-            y += 8;
-
-            decimal tienPhong = Convert.ToDecimal(_drHoaDon["TienPhong"]);
-            int soDem = Convert.ToInt32(_drHoaDon["SoDem"]);
-            string loaiHD = Convert.ToString(_drHoaDon["LoaiHoaDon"]) ?? "ThanhToanPhong";
-            if (loaiHD != "DichVuRieng" || tienPhong > 0)
-            {
-                g.DrawString($"Tiền phòng ({soDem} đêm)", fRegular, b, 0, y);
-                g.DrawString(tienPhong.ToString("N0", Vi), fRegular, b, new RectangleF(0, y, w, 18), sfRight);
-                y += 18;
-            }
-
-            if (_dtChiTietDV != null && _dtChiTietDV.Rows.Count > 0)
-            {
-                foreach (DataRow r in _dtChiTietDV.Rows)
-                {
-                    string ten = r["Tên Dịch Vụ"].ToString();
-                    decimal sl = Convert.ToDecimal(r["SL"]);
-                    decimal tt = Convert.ToDecimal(r["Thành Tiền"]);
-                    g.DrawString($"{ten} x{sl.ToString("0.##", Vi)}", fRegular, b, 0, y);
-                    g.DrawString(tt.ToString("N0", Vi), fRegular, b, new RectangleF(0, y, w, 18), sfRight);
-                    y += 18;
-                }
-            }
-
-            y += 6;
-            g.DrawLine(pDash, 0, y, w, y);
-            y += 8;
-
-            decimal tienCoc = Convert.ToDecimal(_drHoaDon["TienDatCoc"]);
-            if (tienCoc > 0)
-            {
-                g.DrawString("Trừ tiền cọc:", fRegular, b, 0, y);
-                g.DrawString("-" + tienCoc.ToString("N0", Vi), fRegular, b, new RectangleF(0, y, w, 18), sfRight);
-                y += 18;
-            }
-
-            decimal tienGiam = Convert.ToDecimal(_drHoaDon["TienGiamGia"]);
-            if (tienGiam > 0)
-            {
-                g.DrawString("Giảm giá voucher:", fRegular, b, 0, y);
-                g.DrawString("-" + tienGiam.ToString("N0", Vi), fRegular, b, new RectangleF(0, y, w, 18), sfRight);
-                y += 18;
-            }
-
-            decimal tienDV = Convert.ToDecimal(_drHoaDon["TienDichVu"]);
-            decimal hoanDu = Math.Max(0, tienCoc - Math.Max(0, tienPhong + tienDV - tienGiam));
-            decimal tong = Convert.ToDecimal(_drHoaDon["TongTien"]);
-            g.DrawString("TỔNG CỘNG:", fBold, b, 0, y);
-            g.DrawString(tong.ToString("N0", Vi) + " đ", fBold, b, new RectangleF(0, y, w, 18), sfRight);
-            y += 20;
-            if (hoanDu > 0)
-            {
-                g.DrawString("HOÀN CỌC DƯ:", fBold, b, 0, y);
-                g.DrawString(hoanDu.ToString("N0", Vi) + " đ", fBold, b, new RectangleF(0, y, w, 18), sfRight);
-                y += 20;
-            }
-            else
-            {
-                y += 4;
-            }
-
-            g.DrawString($"Phương thức: {_drHoaDon["TenPhuongThuc"]}", fSmall, b, 0, y);
-            y += 26;
-
-            g.DrawLine(pDash, 0, y, w, y);
-            y += 12;
-            g.DrawString("Cảm ơn Quý khách & Hẹn gặp lại!", fSmall, b, new RectangleF(0, y, w, 18), sfCenter);
         }
     }
 }

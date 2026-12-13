@@ -999,92 +999,60 @@ namespace Quản_Lý_Khách_Sạn.Forms
         {
             try
             {
-                using PrintDocument pd = new PrintDocument();
-                pd.PrintPage += InBienLai_PrintPage;
-                using PrintPreviewDialog dlg = new PrintPreviewDialog { Document = pd, Width = 800, Height = 600 };
-                dlg.ShowDialog(this);
+                decimal tienPhong = ParseMoney(txtTienPhong.Text);
+                decimal tienDV = ParseMoney(txtTienDV.Text);
+                decimal tienCoc = ParseMoney(txtTienCoc.Text);
+                decimal tienGiam = ParseMoney(txtTienGiamGia.Text);
+                decimal canThu = Math.Max(0, tienPhong + tienDV - tienGiam - tienCoc);
+
+                var items = new List<InvoiceLineItem>();
+                var dp = cboDatPhong.SelectedItem as ThongTinDatPhongThanhToan;
+                if (tienPhong > 0)
+                {
+                    items.Add(new InvoiceLineItem
+                    {
+                        TenHangMuc = dp != null ? $"Tiền thuê phòng {dp.SoPhong}" : "Tiền thuê phòng lưu trú",
+                        SoLuong = 1,
+                        DonGia = tienPhong,
+                        ThanhTien = tienPhong
+                    });
+                }
+
+                foreach (DataRow r in dtChiTietTam.Rows)
+                {
+                    items.Add(new InvoiceLineItem
+                    {
+                        TenHangMuc = Convert.ToString(r["Tên Dịch Vụ"]) ?? "Dịch vụ",
+                        SoLuong = Convert.ToDecimal(r["SL"]),
+                        DonGia = Convert.ToDecimal(r["Đơn Giá"]),
+                        ThanhTien = Convert.ToDecimal(r["Thành Tiền"])
+                    });
+                }
+
+                var data = new InvoicePrintData
+                {
+                    MaHoaDon = txtMaHD.Text.Trim(),
+                    LoaiHoaDon = "ThanhToanPhong",
+                    TrangThai = "Phiếu tạm tính",
+                    NgayLap = DateTime.Now,
+                    TenKhachHang = dp?.TenKhachHang ?? "Khách lưu trú",
+                    SoPhong = dp?.SoPhong ?? "—",
+                    MaDatPhong = dp?.MaHienThi ?? "—",
+                    PhuongThucTT = string.IsNullOrWhiteSpace(cboPTTT.Text) ? "Tiền mặt" : cboPTTT.Text,
+                    TienPhong = tienPhong,
+                    TienDichVu = tienDV,
+                    TienDatCoc = tienCoc,
+                    TienGiamGia = tienGiam,
+                    TongThucThu = canThu,
+                    Items = items
+                };
+
+                InvoicePrintHelper.ShowPreview(this, data);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi in hóa đơn: " + ex.Message);
+                MessageBox.Show("Lỗi xem trước hóa đơn: " + ex.Message);
             }
-        }
-
-        private void InBienLai_PrintPage(object sender, PrintPageEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            using Font fTitle = new Font("Segoe UI", 16F, FontStyle.Bold);
-            using Font fSub = new Font("Segoe UI", 9F, FontStyle.Regular);
-            using Font fBold = new Font("Segoe UI", 10F, FontStyle.Bold);
-            using Font fRegular = new Font("Segoe UI", 10F, FontStyle.Regular);
-            using Font fTotal = new Font("Segoe UI", 12F, FontStyle.Bold);
-            using Font fItalic = new Font("Segoe UI", 10F, FontStyle.Italic);
-
-            int x = 50;
-            int y = 40;
-
-            g.DrawString("AN NHIÊN HOTEL", fTitle, Brushes.Black, x, y);
-            y += 30;
-            g.DrawString("Địa chỉ: 615 Âu Cơ, Phường Tân Phú, TP. Hồ Chí Minh", fSub, Brushes.Gray, x, y);
-            y += 20;
-            g.DrawString("Hotline: 028 3849 5555 | Hóa đơn quyết toán trả phòng", fSub, Brushes.Gray, x, y);
-            y += 35;
-            g.DrawLine(Pens.Black, x, y, 700, y);
-            y += 15;
-
-            g.DrawString($"Mã HĐ: {txtMaHD.Text}", fBold, Brushes.Black, x, y);
-            g.DrawString($"Ngày lập: {DateTime.Now:dd/MM/yyyy HH:mm}", fRegular, Brushes.Black, 400, y);
-            y += 25;
-
-            if (cboDatPhong.SelectedItem is ThongTinDatPhongThanhToan dp)
-            {
-                g.DrawString($"Khách hàng: {dp.TenKhachHang}", fRegular, Brushes.Black, x, y);
-                g.DrawString($"Phòng: {dp.SoPhong} ({dp.MaHienThi})", fRegular, Brushes.Black, 400, y);
-                y += 25;
-            }
-
-            g.DrawLine(Pens.Gray, x, y, 700, y);
-            y += 15;
-
-            // Bảng dịch vụ
-            g.DrawString("DỊCH VỤ SỬ DỤNG", fBold, Brushes.Black, x, y);
-            y += 25;
-            g.DrawString("Tên DV", fBold, Brushes.Black, x, y);
-            g.DrawString("SL", fBold, Brushes.Black, 380, y);
-            g.DrawString("Đơn giá", fBold, Brushes.Black, 460, y);
-            g.DrawString("Thành tiền", fBold, Brushes.Black, 580, y);
-            y += 20;
-
-            foreach (DataRow r in dtChiTietTam.Rows)
-            {
-                g.DrawString(r["Tên Dịch Vụ"].ToString(), fRegular, Brushes.Black, x, y);
-                g.DrawString(Convert.ToDecimal(r["SL"]).ToString("0.##"), fRegular, Brushes.Black, 380, y);
-                g.DrawString(Convert.ToDecimal(r["Đơn Giá"]).ToString("N0"), fRegular, Brushes.Black, 460, y);
-                g.DrawString(Convert.ToDecimal(r["Thành Tiền"]).ToString("N0"), fRegular, Brushes.Black, 580, y);
-                y += 20;
-            }
-
-            y += 15;
-            g.DrawLine(Pens.Black, x, y, 700, y);
-            y += 15;
-
-            decimal tienPhong = ParseMoney(txtTienPhong.Text);
-            decimal tienDV = ParseMoney(txtTienDV.Text);
-            decimal tienCoc = ParseMoney(txtTienCoc.Text);
-            decimal tienGiam = ParseMoney(txtTienGiamGia.Text);
-            decimal chenhLech = tienPhong + tienDV - tienGiam - tienCoc;
-
-            g.DrawString($"Tiền thuê phòng: {txtTienPhong.Text} đ", fRegular, Brushes.Black, 400, y); y += 22;
-            g.DrawString($"Tiền dịch vụ: +{txtTienDV.Text} đ", fRegular, Brushes.Black, 400, y); y += 22;
-            g.DrawString($"Tiền đặt cọc: -{txtTienCoc.Text} đ", fRegular, Brushes.Black, 400, y); y += 22;
-            g.DrawString($"Giảm giá voucher: -{txtTienGiamGia.Text} đ", fRegular, Brushes.Black, 400, y); y += 25;
-
-            string dongKet = chenhLech < 0
-                ? $"HOÀN CỌC DƯ: {(-chenhLech):N0} đ"
-                : $"THỰC THU TẠI QUẦY: {chenhLech:N0} đ";
-            g.DrawString(dongKet, fTotal, Brushes.DarkOrange, 400, y);
-            y += 40;
-            g.DrawString("Cảm ơn Quý khách & Hẹn gặp lại!", fItalic, Brushes.Black, 250, y);
         }
 
         private void btnXacNhan_Click(object sender, EventArgs e)

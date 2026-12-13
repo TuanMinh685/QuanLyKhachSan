@@ -106,7 +106,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             // 2. Bố trí lại các nút chức năng trên cardLeft
             btnThanhToan.Parent = cardLeft;
-            btnThanhToan.Size = new Size(225, 40);
+            btnThanhToan.Size = new Size(256, 40);
             btnThanhToan.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnThanhToan.BackColor = UITheme.PrimaryOrange;
             btnThanhToan.ForeColor = Color.White;
@@ -754,33 +754,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             try
             {
-                txtMaHD.Text = hd.MaHoaDon;
-                cboDatPhong.Text = hd.MaDatPhong;
-                txtTienPhong.Text = hd.TienPhong.ToString("N0");
-                txtTienDV.Text = hd.TienDichVu.ToString("N0");
-                txtTienGiamGia.Text = hd.TienGiamGia.ToString("N0");
-                txtTienDatCoc.Text = hd.TienDatCoc.ToString("N0");
-                lblTongTienValue.Text = hd.TongTien.ToString("N0") + " đ";
-                ngayInHoaDon = hd.NgayThanhToan;
-                maDatPhongInHoaDon = hd.MaDatPhong;
-
-                DataTable dtChiTiet = chiTietDAL.LayChiTietTheoHoaDon(hd.MaHoaDon);
-                dtChiTietTam.Rows.Clear();
-                foreach (DataRow r in dtChiTiet.Rows)
-                {
-                    dtChiTietTam.Rows.Add(
-                        r["Mã DV"],
-                        r["Tên Dịch Vụ"],
-                        Convert.ToDecimal(r["SL"]),
-                        Convert.ToDecimal(r["Đơn Giá"]),
-                        Convert.ToDecimal(r["Thành Tiền"]));
-                }
-
-                printDoc.DefaultPageSettings.PaperSize = new PaperSize("Bill80mm", 315, 780);
-                printPreviewDlg.StartPosition = FormStartPosition.CenterScreen;
-                printPreviewDlg.Width = 480;
-                printPreviewDlg.Height = 700;
-                printPreviewDlg.ShowDialog(this);
+                InvoicePrintHelper.ShowPreviewByMaHoaDon(this, hd.MaHoaDon);
             }
             catch (Exception ex)
             {
