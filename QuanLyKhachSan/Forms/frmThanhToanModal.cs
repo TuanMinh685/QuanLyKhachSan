@@ -42,8 +42,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
         private void InitializeComponentCustom()
         {
-            Text = "Lập hóa đơn & Thanh toán trả phòng";
-            Size = new Size(880, 720);
+            AutoScaleMode = AutoScaleMode.None;
+            Text = "Lập hóa đơn & Quyết toán trả phòng";
+            ClientSize = new Size(920, 668);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -51,31 +52,39 @@ namespace Quản_Lý_Khách_Sạn.Forms
             BackColor = Color.White;
             Font = UITheme.MainFont;
 
-            // 1. Tiêu đề
+            // 1. Tiêu đề kèm dải nhấn màu cam - xanh đặc trưng
             pnlHeader = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 72,
+                Height = 74,
                 BackColor = Color.White,
                 Padding = new Padding(24, 16, 24, 8)
+            };
+            pnlHeader.Paint += (s, e) =>
+            {
+                if (pnlHeader.Width <= 0) return;
+                using var topBrush = new LinearGradientBrush(
+                    new Rectangle(0, 0, Math.Max(1, pnlHeader.Width), 4),
+                    UITheme.PrimaryOrange, UITheme.DarkNavy, LinearGradientMode.Horizontal);
+                e.Graphics.FillRectangle(topBrush, 0, 0, pnlHeader.Width, 3);
             };
 
             lblTitle = new Label
             {
-                Text = "LẬP HÓA ĐƠN & THANH TOÁN TRẢ PHÒNG",
+                Text = "LẬP HÓA ĐƠN & QUYẾT TOÁN TRẢ PHÒNG",
                 Font = new Font("Segoe UI", 13F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
-                Location = new Point(24, 14),
+                Location = new Point(24, 15),
                 AutoSize = true
             };
             SvgIconHelper.SetLabel(lblTitle, "credit-card", null, 18, UITheme.PrimaryOrange);
 
             lblSubtitle = new Label
             {
-                Text = "Chọn lượt đặt phòng đang ở, cộng dịch vụ phát sinh, áp dụng mã ưu đãi và chốt hóa đơn",
+                Text = "Chọn lượt đặt phòng đang lưu trú, kiểm tra dịch vụ phát sinh, áp dụng mã ưu đãi và thu tiền trả phòng",
                 Font = new Font("Segoe UI", 9F),
                 ForeColor = UITheme.TextMuted,
-                Location = new Point(24, 40),
+                Location = new Point(24, 42),
                 AutoSize = true
             };
 
@@ -91,11 +100,11 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlHeader.Controls.Add(pnlDivider);
             Controls.Add(pnlHeader);
 
-            // 2. Chân trang
+            // 2. Chân trang (thoáng rộng, không cắt chữ ở mọi mức DPI)
             pnlFooter = new Panel
             {
                 Dock = DockStyle.Bottom,
-                Height = 68,
+                Height = 70,
                 BackColor = Color.FromArgb(248, 250, 252),
                 Padding = new Padding(24, 14, 24, 14)
             };
@@ -108,7 +117,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnVNPAYQR = new Button
             {
                 Text = "VNPAY-QR",
-                Size = new Size(112, 40),
+                Size = new Size(118, 42),
                 Location = new Point(24, 14),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(0, 91, 170),
@@ -122,9 +131,9 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
             btnMoMo = new Button
             {
-                Text = "MoMo",
-                Size = new Size(96, 40),
-                Location = new Point(142, 14),
+                Text = "Ví MoMo",
+                Size = new Size(106, 42),
+                Location = new Point(150, 14),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(165, 0, 100),
                 ForeColor = Color.White,
@@ -138,8 +147,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnApplePay = new Button
             {
                 Text = "Apple Pay",
-                Size = new Size(114, 40),
-                Location = new Point(244, 14),
+                Size = new Size(116, 42),
+                Location = new Point(264, 14),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(28, 28, 30),
                 ForeColor = Color.White,
@@ -153,12 +162,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnInHoaDon = new Button
             {
                 Text = "In biên lai",
-                Size = new Size(114, 40),
-                Location = new Point(364, 14),
+                Size = new Size(114, 42),
+                Location = new Point(388, 14),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.White,
                 ForeColor = UITheme.DarkNavy,
-                Font = new Font("Segoe UI", 9F),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
             btnInHoaDon.FlatAppearance.BorderColor = UITheme.BorderColor;
@@ -168,9 +177,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnXacNhan = new Button
             {
                 Text = "Xác nhận thu & Trả phòng",
-                Size = new Size(225, 40),
-                Location = new Point(pnlFooter.Width - 370, 14),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Size = new Size(256, 42),
+                Location = new Point(536, 14),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = UITheme.PrimaryOrange,
                 ForeColor = Color.White,
@@ -184,13 +192,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnHuy = new Button
             {
                 Text = "Đóng",
-                Size = new Size(98, 40),
-                Location = new Point(pnlFooter.Width - 132, 14),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Size = new Size(96, 42),
+                Location = new Point(800, 14),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.White,
                 ForeColor = UITheme.TextMuted,
-                Font = new Font("Segoe UI", 9.5F),
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
             btnHuy.FlatAppearance.BorderColor = UITheme.BorderColor;
@@ -205,32 +212,33 @@ namespace Quản_Lý_Khách_Sạn.Forms
             pnlFooter.Controls.Add(btnHuy);
             Controls.Add(pnlFooter);
 
-            // 3. Khung nội dung chính
+            // 3. Khung nội dung chính (bề rộng chuẩn 872px từ x=24 đến x=896)
             Panel pnlBody = new Panel
             {
                 Dock = DockStyle.Fill,
-                AutoScroll = true,
-                Padding = new Padding(24, 16, 24, 16),
+                AutoScroll = false,
+                Padding = new Padding(24, 14, 24, 14),
                 BackColor = Color.White
             };
 
             // Dòng 1: Mã HĐ + Lựa chọn Đặt phòng
-            lblMaHD = TaoNhan(pnlBody, "Mã hóa đơn", 24, 14);
-            var pnlMaHDWrap = TaoBox(pnlBody, 24, 36, 180, 36);
+            lblMaHD = TaoNhan(pnlBody, "Mã hóa đơn", 24, 12);
+            var pnlMaHDWrap = TaoBox(pnlBody, 24, 33, 224, 36);
+            pnlMaHDWrap.BackColor = Color.FromArgb(248, 250, 252);
             txtMaHD = new TextBox
             {
                 BorderStyle = BorderStyle.None,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Font = new Font("Consolas", 9.8F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
                 ReadOnly = true,
-                BackColor = Color.White,
+                BackColor = Color.FromArgb(248, 250, 252),
                 Dock = DockStyle.Fill,
-                Text = "HD" + DateTime.Now.ToString("yyMMddHHmmssfff") + Guid.NewGuid().ToString("N").Substring(0, 3)
+                Text = "HD" + DateTime.Now.ToString("yyMMddHHmmss") + Random.Shared.Next(10, 99)
             };
             pnlMaHDWrap.Controls.Add(txtMaHD);
 
-            lblDatPhong = TaoNhan(pnlBody, "Lượt đặt phòng đang ở (Cần thanh toán) *", 218, 14);
-            var pnlDatPhongWrap = TaoBox(pnlBody, 218, 36, 598, 36);
+            lblDatPhong = TaoNhan(pnlBody, "Lượt đặt phòng đang ở (Cần thanh toán) *", 262, 12);
+            var pnlDatPhongWrap = TaoBox(pnlBody, 262, 33, 634, 36);
             cboDatPhong = new ComboBox
             {
                 Dock = DockStyle.Fill,
@@ -241,103 +249,98 @@ namespace Quản_Lý_Khách_Sạn.Forms
             cboDatPhong.SelectedIndexChanged += cboDatPhong_SelectedIndexChanged;
             pnlDatPhongWrap.Controls.Add(cboDatPhong);
 
-            // Dòng 2: Tiền phòng & Tiền cọc
-            lblTienPhong = TaoNhan(pnlBody, "Tiền thuê phòng (VNĐ)", 24, 82);
-            var pnlTienPhongWrap = TaoBox(pnlBody, 24, 104, 270, 36);
-            txtTienPhong = new TextBox
-            {
-                BorderStyle = BorderStyle.None,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                ForeColor = UITheme.TextMain,
-                ReadOnly = true,
-                BackColor = Color.White,
-                Dock = DockStyle.Fill,
-                Text = "0",
-                TextAlign = HorizontalAlignment.Right
-            };
-            pnlTienPhongWrap.Controls.Add(txtTienPhong);
+            // Dòng 2: 3 thẻ tóm tắt tiền phòng / tiền cọc / tiền dịch vụ
+            var cardPhong = TaoTheTien(pnlBody, 24, 80, 280, 56,
+                Color.FromArgb(248, 250, 252), Color.FromArgb(203, 213, 225), UITheme.DarkNavy,
+                "TIỀN THUÊ PHÒNG (VNĐ)", out lblTienPhong, out txtTienPhong, UITheme.DarkNavy);
 
-            lblTienCoc = TaoNhan(pnlBody, "Tiền đã đặt cọc / tạm ứng (- VNĐ)", 310, 82);
-            var pnlTienCocWrap = TaoBox(pnlBody, 310, 104, 250, 36);
-            txtTienCoc = new TextBox
-            {
-                BorderStyle = BorderStyle.None,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(22, 163, 74),
-                ReadOnly = true,
-                BackColor = Color.White,
-                Dock = DockStyle.Fill,
-                Text = "0",
-                TextAlign = HorizontalAlignment.Right
-            };
-            pnlTienCocWrap.Controls.Add(txtTienCoc);
+            var cardCoc = TaoTheTien(pnlBody, 320, 80, 280, 56,
+                Color.FromArgb(240, 253, 244), Color.FromArgb(187, 247, 208), Color.FromArgb(22, 163, 74),
+                "ĐÃ ĐẶT CỌC / TẠM ỨNG (- VNĐ)", out lblTienCoc, out txtTienCoc, Color.FromArgb(22, 163, 74));
 
-            lblTienDV = TaoNhan(pnlBody, "Tiền dịch vụ (+ VNĐ)", 576, 82);
-            var pnlTienDVWrap = TaoBox(pnlBody, 576, 104, 240, 36);
-            txtTienDV = new TextBox
-            {
-                BorderStyle = BorderStyle.None,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                ForeColor = UITheme.PrimaryOrange,
-                ReadOnly = true,
-                BackColor = Color.White,
-                Dock = DockStyle.Fill,
-                Text = "0",
-                TextAlign = HorizontalAlignment.Right
-            };
-            pnlTienDVWrap.Controls.Add(txtTienDV);
+            var cardDV = TaoTheTien(pnlBody, 616, 80, 280, 56,
+                Color.FromArgb(255, 247, 237), Color.FromArgb(254, 215, 170), UITheme.PrimaryOrange,
+                "TIỀN DỊCH VỤ PHÁT SINH (+ VNĐ)", out lblTienDV, out txtTienDV, UITheme.PrimaryOrange);
 
             // Dòng 3: Bảng dịch vụ phát sinh
-            lblDichVuSection = TaoNhan(pnlBody, "THÊM DỊCH VỤ SỬ DỤNG (Ăn uống, giặt ủi, đưa đón...):", 24, 150);
-            lblDichVuSection.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            lblDichVuSection = TaoNhan(pnlBody, "DỊCH VỤ SỬ DỤNG PHÁT SINH (Ăn uống, giặt ủi, đưa đón...):", 24, 148);
+            lblDichVuSection.Font = new Font("Segoe UI", 9.2F, FontStyle.Bold);
             lblDichVuSection.ForeColor = UITheme.DarkNavy;
             SvgIconHelper.SetLabel(lblDichVuSection, "bell", null, 15, UITheme.PrimaryOrange);
 
-            var pnlDvWrap = TaoBox(pnlBody, 24, 174, 340, 36);
+            var pnlDvWrap = TaoBox(pnlBody, 24, 170, 404, 36);
             cboDichVu = new ComboBox
             {
                 Dock = DockStyle.Fill,
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9.5F)
+                Font = new Font("Segoe UI", 9.5F),
+                FormattingEnabled = true
+            };
+            cboDichVu.Format += (s, e) =>
+            {
+                if (e.ListItem is DichVu dv)
+                    e.Value = $"{dv.TenDichVu}  ({dv.DonGia:N0} đ/{dv.DonViTinh})";
             };
             pnlDvWrap.Controls.Add(cboDichVu);
 
             nudSoLuongDV = new NumericUpDown
             {
-                Location = new Point(374, 176),
-                Size = new Size(64, 32),
+                Location = new Point(438, 173),
+                Size = new Size(76, 32),
                 DecimalPlaces = 1,
                 Increment = 0.5M,
                 Minimum = 0.5M,
                 Maximum = 100,
                 Value = 1,
-                Font = new Font("Segoe UI", 10F),
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 TextAlign = HorizontalAlignment.Center
             };
             pnlBody.Controls.Add(nudSoLuongDV);
 
             btnThemDV = new Button
             {
-                Text = "Thêm DV",
-                Location = new Point(444, 174),
-                Size = new Size(112, 36),
+                Text = "Thêm dịch vụ",
+                Location = new Point(524, 170),
+                Size = new Size(132, 36),
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(241, 245, 249),
-                ForeColor = UITheme.DarkNavy,
+                BackColor = UITheme.PrimaryBlue,
+                ForeColor = Color.White,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
-            btnThemDV.FlatAppearance.BorderColor = UITheme.BorderColor;
+            btnThemDV.FlatAppearance.BorderSize = 0;
             btnThemDV.Click += btnThemDV_Click;
-            SvgIconHelper.SetButton(btnThemDV, "plus", null, 14, UITheme.DarkNavy);
+            SvgIconHelper.SetButton(btnThemDV, "plus", null, 14, Color.White);
             pnlBody.Controls.Add(btnThemDV);
+
+            var btnXoaDV = new Button
+            {
+                Text = "Xóa dòng chọn",
+                Location = new Point(664, 170),
+                Size = new Size(134, 36),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(254, 242, 242),
+                ForeColor = Color.FromArgb(220, 38, 38),
+                Font = new Font("Segoe UI", 8.8F, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btnXoaDV.FlatAppearance.BorderColor = Color.FromArgb(254, 202, 202);
+            SvgIconHelper.SetButton(btnXoaDV, "trash", null, 14, Color.FromArgb(220, 38, 38));
+            btnXoaDV.Click += (s, e) =>
+            {
+                if (dgvChiTietDV.CurrentRow != null && dgvChiTietDV.CurrentRow.Index >= 0 && dgvChiTietDV.CurrentRow.Index < dtChiTietTam.Rows.Count)
+                {
+                    XoaDongDichVuTai(dgvChiTietDV.CurrentRow.Index);
+                }
+            };
+            pnlBody.Controls.Add(btnXoaDV);
 
             // Grid chi tiết dịch vụ
             dgvChiTietDV = new DataGridView
             {
-                Location = new Point(24, 218),
-                Size = new Size(792, 130),
+                Location = new Point(24, 214),
+                Size = new Size(872, 146),
                 BackgroundColor = Color.White,
                 BorderStyle = BorderStyle.FixedSingle,
                 AllowUserToAddRows = false,
@@ -353,39 +356,28 @@ namespace Quản_Lý_Khách_Sạn.Forms
             dgvChiTietDV.CellDoubleClick += dgvChiTietDV_CellDoubleClick;
             pnlBody.Controls.Add(dgvChiTietDV);
 
-            Label lblHintXoaDV = new Label
-            {
-                Text = "Nhấp đúp chuột vào 1 dòng dịch vụ trong bảng trên để hủy/xóa bớt",
-                Font = new Font("Segoe UI", 8F, FontStyle.Italic),
-                ForeColor = UITheme.TextMuted,
-                Location = new Point(24, 352),
-                AutoSize = true
-            };
-            SvgIconHelper.SetLabel(lblHintXoaDV, "lightbulb", null, 13, UITheme.PrimaryOrange);
-            pnlBody.Controls.Add(lblHintXoaDV);
-
-            // Dòng 4: Voucher & PTTT
-            lblVoucherSection = TaoNhan(pnlBody, "MÃ ƯU ĐÃI (VOUCHER):", 24, 380);
-            lblVoucherSection.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            // Dòng 4: Voucher & PTTT (trải đều 872px, không cắt chữ)
+            lblVoucherSection = TaoNhan(pnlBody, "MÃ ƯU ĐÃI (VOUCHER)", 24, 372);
+            lblVoucherSection.Font = new Font("Segoe UI", 8.8F, FontStyle.Bold);
             lblVoucherSection.ForeColor = UITheme.DarkNavy;
-            SvgIconHelper.SetLabel(lblVoucherSection, "tag", null, 15, UITheme.PrimaryOrange);
+            SvgIconHelper.SetLabel(lblVoucherSection, "tag", null, 14, UITheme.PrimaryOrange);
 
-            var pnlVoucherWrap = TaoBox(pnlBody, 24, 404, 210, 36);
+            var pnlVoucherWrap = TaoBox(pnlBody, 24, 394, 178, 36);
             txtVoucherCode = new TextBox
             {
                 BorderStyle = BorderStyle.None,
-                Font = new Font("Segoe UI", 9.5F),
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 CharacterCasing = CharacterCasing.Upper,
                 Dock = DockStyle.Fill,
-                PlaceholderText = "Nhập mã..."
+                PlaceholderText = "Nhập mã ưu đãi..."
             };
             pnlVoucherWrap.Controls.Add(txtVoucherCode);
 
             btnGoiYVoucher = new Button
             {
                 Text = "Gợi ý",
-                Location = new Point(240, 404),
-                Size = new Size(84, 36),
+                Location = new Point(210, 394),
+                Size = new Size(88, 36),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(254, 243, 199),
                 ForeColor = Color.FromArgb(180, 83, 9),
@@ -402,8 +394,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
             btnApDungVoucher = new Button
             {
                 Text = "Áp dụng",
-                Location = new Point(330, 404),
-                Size = new Size(98, 36),
+                Location = new Point(306, 394),
+                Size = new Size(106, 36),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(220, 252, 231),
                 ForeColor = Color.FromArgb(22, 163, 74),
@@ -415,12 +407,12 @@ namespace Quản_Lý_Khách_Sạn.Forms
             SvgIconHelper.SetButton(btnApDungVoucher, "check", null, 14, Color.FromArgb(22, 163, 74));
             pnlBody.Controls.Add(btnApDungVoucher);
 
-            TaoNhan(pnlBody, "Tiền giảm voucher (- VNĐ)", 435, 380);
-            var pnlGiamGiaWrap = TaoBox(pnlBody, 435, 404, 180, 36);
+            TaoNhan(pnlBody, "Tiền giảm ưu đãi (- VNĐ)", 426, 372);
+            var pnlGiamGiaWrap = TaoBox(pnlBody, 426, 394, 180, 36);
             txtTienGiamGia = new TextBox
             {
                 BorderStyle = BorderStyle.None,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Font = new Font("Segoe UI", 9.8F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(22, 163, 74),
                 ReadOnly = true,
                 BackColor = Color.White,
@@ -430,8 +422,8 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             pnlGiamGiaWrap.Controls.Add(txtTienGiamGia);
 
-            lblPTTT = TaoNhan(pnlBody, "Phương thức TT *", 630, 380);
-            var pnlPTTTWrap = TaoBox(pnlBody, 630, 404, 186, 36);
+            lblPTTT = TaoNhan(pnlBody, "Phương thức thanh toán *", 620, 372);
+            var pnlPTTTWrap = TaoBox(pnlBody, 620, 394, 276, 36);
             cboPTTT = new ComboBox
             {
                 Dock = DockStyle.Fill,
@@ -441,11 +433,11 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
             pnlPTTTWrap.Controls.Add(cboPTTT);
 
-            // Dòng 5: Khung tổng tiền to
+            // Dòng 5: Khung tổng tiền nổi bật
             pnlTongTienBox = new Panel
             {
-                Location = new Point(24, 460),
-                Size = new Size(792, 60),
+                Location = new Point(24, 444),
+                Size = new Size(872, 64),
                 BackColor = Color.FromArgb(255, 247, 237),
                 Padding = new Padding(20, 10, 20, 10)
             };
@@ -453,37 +445,91 @@ namespace Quản_Lý_Khách_Sạn.Forms
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 Rectangle rect = new Rectangle(0, 0, pnlTongTienBox.Width - 1, pnlTongTienBox.Height - 1);
-                using GraphicsPath path = UITheme.GetRoundedRectPath(rect, 8);
-                using Pen pen = new Pen(ColorTranslator.FromHtml("#FDBA74"), 1.2F);
+                using GraphicsPath path = UITheme.GetRoundedRectPath(rect, 10);
+                using Pen pen = new Pen(ColorTranslator.FromHtml("#FB923C"), 1.4F);
                 e.Graphics.DrawPath(pen, path);
             };
 
             lblTongTienTieuDe = new Label
             {
-                Text = "TỔNG TIỀN THỰC THU (CẦN THANH TOÁN):",
-                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
+                Text = "TỔNG TIỀN THỰC THU TẠI QUẦY:",
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 ForeColor = UITheme.DarkNavy,
-                Location = new Point(16, 18),
+                Location = new Point(18, 11),
+                AutoSize = true
+            };
+            var lblCongThuc = new Label
+            {
+                Text = "Công thức: Tiền phòng + Dịch vụ phát sinh − Giảm giá Voucher − Tiền đã đặt cọc",
+                Font = new Font("Segoe UI", 8.2F),
+                ForeColor = UITheme.TextMuted,
+                Location = new Point(18, 36),
                 AutoSize = true
             };
 
             lblTongTienHienThi = new Label
             {
                 Text = "0 đ",
-                Font = new Font("Segoe UI", 16F, FontStyle.Bold),
+                Font = new Font("Segoe UI", 18F, FontStyle.Bold),
                 ForeColor = UITheme.PrimaryOrange,
-                Location = new Point(pnlTongTienBox.Width - 320, 12),
-                Size = new Size(300, 36),
+                Location = new Point(pnlTongTienBox.Width - 360, 12),
+                Size = new Size(340, 40),
                 TextAlign = ContentAlignment.MiddleRight,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
 
             pnlTongTienBox.Controls.Add(lblTongTienTieuDe);
+            pnlTongTienBox.Controls.Add(lblCongThuc);
             pnlTongTienBox.Controls.Add(lblTongTienHienThi);
             pnlBody.Controls.Add(pnlTongTienBox);
 
             Controls.Add(pnlBody);
             pnlBody.BringToFront();
+        }
+
+        private static Panel TaoTheTien(Control parent, int x, int y, int w, int h,
+            Color bg, Color border, Color accent, string caption, out Label lblOut, out TextBox txtOut, Color valColor)
+        {
+            var card = new Panel
+            {
+                Location = new Point(x, y),
+                Size = new Size(w, h),
+                BackColor = bg
+            };
+            card.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                var rect = new Rectangle(0, 0, card.Width - 1, card.Height - 1);
+                using var path = UITheme.GetRoundedRectPath(rect, 8);
+                using var pen = new Pen(border, 1.1f);
+                e.Graphics.DrawPath(pen, path);
+                using var leftBar = new SolidBrush(accent);
+                e.Graphics.FillRectangle(leftBar, 0, 10, 3, card.Height - 20);
+            };
+            lblOut = new Label
+            {
+                Text = caption,
+                Font = new Font("Segoe UI", 7.8F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(100, 116, 139),
+                Location = new Point(12, 7),
+                AutoSize = true
+            };
+            txtOut = new TextBox
+            {
+                BorderStyle = BorderStyle.None,
+                Font = new Font("Segoe UI", 11.5F, FontStyle.Bold),
+                ForeColor = valColor,
+                ReadOnly = true,
+                BackColor = bg,
+                Location = new Point(12, 26),
+                Size = new Size(w - 24, 24),
+                Text = "0",
+                TextAlign = HorizontalAlignment.Right
+            };
+            card.Controls.Add(lblOut);
+            card.Controls.Add(txtOut);
+            parent.Controls.Add(card);
+            return card;
         }
 
         private static Label TaoNhan(Control parent, string text, int x, int y)
@@ -523,6 +569,39 @@ namespace Quản_Lý_Khách_Sạn.Forms
             dtChiTietTam.Columns.Add("Đơn Giá", typeof(decimal));
             dtChiTietTam.Columns.Add("Thành Tiền", typeof(decimal));
             dgvChiTietDV.DataSource = dtChiTietTam;
+
+            if (dgvChiTietDV.Columns["Mã DV"] != null)
+            {
+                dgvChiTietDV.Columns["Mã DV"].FillWeight = 13;
+                dgvChiTietDV.Columns["Mã DV"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                dgvChiTietDV.Columns["Mã DV"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            }
+            if (dgvChiTietDV.Columns["Tên Dịch Vụ"] != null)
+            {
+                dgvChiTietDV.Columns["Tên Dịch Vụ"].FillWeight = 41;
+            }
+            if (dgvChiTietDV.Columns["SL"] != null)
+            {
+                dgvChiTietDV.Columns["SL"].FillWeight = 12;
+                dgvChiTietDV.Columns["SL"].DefaultCellStyle.Format = "0.##";
+                dgvChiTietDV.Columns["SL"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                dgvChiTietDV.Columns["SL"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            }
+            if (dgvChiTietDV.Columns["Đơn Giá"] != null)
+            {
+                dgvChiTietDV.Columns["Đơn Giá"].FillWeight = 17;
+                dgvChiTietDV.Columns["Đơn Giá"].DefaultCellStyle.Format = "N0";
+                dgvChiTietDV.Columns["Đơn Giá"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                dgvChiTietDV.Columns["Đơn Giá"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
+            if (dgvChiTietDV.Columns["Thành Tiền"] != null)
+            {
+                dgvChiTietDV.Columns["Thành Tiền"].FillWeight = 17;
+                dgvChiTietDV.Columns["Thành Tiền"].DefaultCellStyle.Format = "N0";
+                dgvChiTietDV.Columns["Thành Tiền"].DefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+                dgvChiTietDV.Columns["Thành Tiền"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                dgvChiTietDV.Columns["Thành Tiền"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
         }
 
         private void TaiDanhSachPhuongThucTT()
@@ -541,7 +620,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
         {
             try
             {
-                danhSachDichVu = dichVuDAL.GetAll();
+                danhSachDichVu = dichVuDAL.GetAll().FindAll(x => x.TrangThai);
                 cboDichVu.DataSource = danhSachDichVu;
                 cboDichVu.DisplayMember = "TenDichVu";
                 cboDichVu.ValueMember = "MaDichVu";
@@ -612,7 +691,25 @@ namespace Quản_Lý_Khách_Sạn.Forms
                             decimal sl = Convert.ToDecimal(r["SoLuong"]);
                             decimal dg = Convert.ToDecimal(r["DonGia"]);
                             decimal tt = Convert.ToDecimal(r["ThanhTien"]);
-                            dtChiTietTam.Rows.Add(maDV, tenDV, sl, dg, tt);
+
+                            DataRow existing = null;
+                            foreach (DataRow row in dtChiTietTam.Rows)
+                            {
+                                if (row["Mã DV"].ToString() == maDV && Convert.ToDecimal(row["Đơn Giá"]) == dg)
+                                {
+                                    existing = row;
+                                    break;
+                                }
+                            }
+                            if (existing != null)
+                            {
+                                existing["SL"] = Convert.ToDecimal(existing["SL"]) + sl;
+                                existing["Thành Tiền"] = Convert.ToDecimal(existing["Thành Tiền"]) + tt;
+                            }
+                            else
+                            {
+                                dtChiTietTam.Rows.Add(maDV, tenDV, sl, dg, tt);
+                            }
                         }
                     }
                 }
@@ -687,9 +784,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
 
         private void dgvChiTietDV_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0 && e.RowIndex < dtChiTietTam.Rows.Count)
+            XoaDongDichVuTai(e.RowIndex);
+        }
+
+        private void XoaDongDichVuTai(int rowIndex)
+        {
+            if (rowIndex >= 0 && rowIndex < dtChiTietTam.Rows.Count)
             {
-                dtChiTietTam.Rows.RemoveAt(e.RowIndex);
+                dtChiTietTam.Rows.RemoveAt(rowIndex);
                 decimal tongDV = 0;
                 foreach (DataRow r in dtChiTietTam.Rows)
                 {
