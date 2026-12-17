@@ -16,6 +16,11 @@
     <PackageReference Include="Npgsql" Version="10.0.3" />
     <!-- Ảnh nền màn hình đăng nhập (thay bằng ảnh khách sạn thật: chép đè file này, giữ nguyên tên) -->
     <EmbeddedResource Include="Resources\login_hero.jpg" LogicalName="login_hero.jpg" />
+    <!-- Bộ ảnh thực tế các hạng buồng phòng nhúng sẵn trong ứng dụng (tải tức thì 0ms, hoạt động cả offline) -->
+    <EmbeddedResource Include="Resources\Rooms\*.jpg" />
+    <Content Include="RoomImages\*.jpg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <!-- Bộ biểu tượng vector SVG dùng chung cho toàn bộ giao diện -->
     <EmbeddedResource Include="Resources\Icons\*.svg" />
   </ItemGroup>

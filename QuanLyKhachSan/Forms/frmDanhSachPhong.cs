@@ -278,6 +278,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 BorderStyle = BorderStyle.None
             };
             UITheme.FormatDataGridView(grid);
+            grid.RowTemplate.Height = 54;
 
             // Menu ngữ cảnh chuột phải trên dòng
             contextMenuGrid = new ContextMenuStrip();
@@ -314,7 +315,22 @@ namespace Quản_Lý_Khách_Sạn.Forms
             grid.CellPainting += (_, e) =>
             {
                 if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
-                if (grid.Columns[e.ColumnIndex].Name == "Trạng thái" && e.Value != null)
+                string colName = grid.Columns[e.ColumnIndex].Name;
+                if (colName == "Ảnh phòng")
+                {
+                    e.PaintBackground(e.CellBounds, true);
+                    string rawAnh = grid.Rows[e.RowIndex].Cells["HinhAnh"]?.Value?.ToString() ?? "";
+                    string loai = grid.Rows[e.RowIndex].Cells["Loại phòng"]?.Value?.ToString() ?? "";
+                    Bitmap thumb = frmChiTietPhongModal.GetRoomListThumbnail(rawAnh, loai, 68, 42);
+                    if (thumb != null)
+                    {
+                        int tx = e.CellBounds.X + (e.CellBounds.Width - thumb.Width) / 2;
+                        int ty = e.CellBounds.Y + (e.CellBounds.Height - thumb.Height) / 2;
+                        e.Graphics.DrawImage(thumb, tx, ty, thumb.Width, thumb.Height);
+                    }
+                    e.Handled = true;
+                }
+                else if (colName == "Trạng thái" && e.Value != null)
                 {
                     bool active = e.Value.ToString().Equals("Hoạt động", StringComparison.OrdinalIgnoreCase);
                     SvgIconHelper.PaintGridIconCell(
@@ -334,6 +350,13 @@ namespace Quản_Lý_Khách_Sạn.Forms
             };
 
             grid.CellFormatting += Grid_CellFormatting;
+            grid.DataBindingComplete += (_, __) =>
+            {
+                foreach (DataGridViewRow r in grid.Rows)
+                {
+                    if (r.Height < 54) r.Height = 54;
+                }
+            };
 
             pnlGridContainer.Controls.Add(grid);
 
@@ -404,6 +427,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
                 string sql = @"
                     SELECT 
                         p.MaPhong,
+                        '' AS ""Ảnh phòng"",
                         p.SoPhong AS ""Số phòng"",
                         p.Tang AS ""Tầng"",
                         l.TenLoai AS ""Loại phòng"",
@@ -421,6 +445,38 @@ namespace Quản_Lý_Khách_Sạn.Forms
                     ORDER BY p.SoPhong";
 
                 dtPhong = DatabaseHelper.ExecuteQuery(sql);
+                foreach (DataRow row in dtPhong.Rows)
+                {
+                    string loai = row["Loại phòng"]?.ToString() ?? "";
+                    string curAnh = row["HinhAnh"]?.ToString() ?? "";
+                    string curTn = row["Tiện nghi"]?.ToString() ?? "";
+
+                    bool needAnh = string.IsNullOrWhiteSpace(curAnh) || curAnh.Contains("images.unsplash.com", StringComparison.OrdinalIgnoreCase);
+                    bool needTn = string.IsNullOrWhiteSpace(curTn);
+
+                    string stdAnh = string.Join("; ", frmChiTietPhongModal.LayBoAnhChuanTheoLoai(loai));
+                    string stdTn = frmChiTietPhongModal.LayTienNghiMacDinhTheoLoai(loai);
+
+                    if (needAnh) row["HinhAnh"] = stdAnh;
+                    if (needTn) row["Tiện nghi"] = stdTn;
+
+                    if (Session.LaAdmin && (needAnh || needTn))
+                    {
+                        try
+                        {
+                            int idPhong = Convert.ToInt32(row["MaPhong"]);
+                            DatabaseHelper.ExecuteNonQuery(
+                                "UPDATE Phong SET HinhAnh = @anh, TienNghi = @tn WHERE MaPhong = @id",
+                                new[]
+                                {
+                                    new SqlParameter("@anh", row["HinhAnh"].ToString()),
+                                    new SqlParameter("@tn", row["Tiện nghi"].ToString()),
+                                    new SqlParameter("@id", idPhong)
+                                });
+                        }
+                        catch { }
+                    }
+                }
                 dvPhong = dtPhong.DefaultView;
                 grid.DataSource = dvPhong;
 
@@ -443,6 +499,14 @@ namespace Quản_Lý_Khách_Sạn.Forms
             if (grid.Columns["HinhAnh"] != null) grid.Columns["HinhAnh"].Visible = false;
             if (grid.Columns["MaLoai"] != null) grid.Columns["MaLoai"].Visible = false;
             if (grid.Columns["Ghi chú"] != null) grid.Columns["Ghi chú"].Visible = false;
+
+            if (grid.Columns["Ảnh phòng"] != null)
+            {
+                var col = grid.Columns["Ảnh phòng"];
+                col.HeaderText = "HÌNH ẢNH";
+                col.FillWeight = 78;
+                col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            }
 
             // Định dạng các cột hiển thị theo tỷ lệ FillWeight
             if (grid.Columns["Số phòng"] != null)
@@ -691,6 +755,7 @@ namespace Quản_Lý_Khách_Sạn.Forms
             using var modal = new frmPhongModal(id, !Session.LaAdmin);
             if (modal.ShowDialog(this) == DialogResult.OK)
             {
+                frmChiTietPhongModal.InvalidateThumbnailCache();
                 LoadPhong();
             }
         }

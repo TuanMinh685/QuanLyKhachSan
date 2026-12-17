@@ -195,35 +195,60 @@ namespace Quản_Lý_Khách_Sạn.Forms
             txtDienTich = new TextBox { BorderStyle = BorderStyle.None, Font = new Font("Segoe UI", 9.5F), Dock = DockStyle.Fill, PlaceholderText = "25.5" };
             pnlDT.Controls.Add(txtDienTich);
 
-            // Hình ảnh phòng
+            // Hình ảnh phòng (cho phép chọn nối tiếp nhiều file hoặc nhập nhiều URL cách nhau dấu ;)
             y += gap;
-            TaoNhan(pnlBody, "Hình ảnh phòng (Đường dẫn file hoặc URL ảnh)", 28, y);
-            var pnlAnh = TaoBox(pnlBody, 28, y + 20, 420, 36);
-            txtHinhAnh = new TextBox { BorderStyle = BorderStyle.None, Font = new Font("Segoe UI", 9.5F), Dock = DockStyle.Fill, PlaceholderText = "https://... hoặc C:\\hotel\\room.jpg" };
+            TaoNhan(pnlBody, "Hình ảnh phòng (Chọn nhiều ảnh từ máy hoặc nhập URL cách nhau dấu ;)", 28, y);
+            var pnlAnh = TaoBox(pnlBody, 28, y + 20, 344, 36);
+            txtHinhAnh = new TextBox { BorderStyle = BorderStyle.None, Font = new Font("Segoe UI", 9.5F), Dock = DockStyle.Fill, PlaceholderText = "https://anh1.jpg; https://anh2.jpg..." };
             pnlAnh.Controls.Add(txtHinhAnh);
 
             btnChonAnh = new Button
             {
-                Text = "Chọn file",
-                Location = new Point(458, y + 20),
-                Size = new Size(112, 36),
+                Text = "Thêm ảnh",
+                Location = new Point(380, y + 20),
+                Size = new Size(106, 36),
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(241, 245, 249),
-                ForeColor = UITheme.DarkNavy,
+                BackColor = Color.FromArgb(239, 246, 255),
+                ForeColor = UITheme.PrimaryBlue,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
-            btnChonAnh.FlatAppearance.BorderColor = UITheme.BorderColor;
-            SvgIconHelper.SetButton(btnChonAnh, "folder", null, 15, UITheme.PrimaryOrange);
+            btnChonAnh.FlatAppearance.BorderColor = Color.FromArgb(191, 219, 254);
+            SvgIconHelper.SetButton(btnChonAnh, "folder", null, 15, UITheme.PrimaryBlue);
             btnChonAnh.Click += (_, __) =>
             {
-                using OpenFileDialog ofd = new OpenFileDialog { Filter = "Hình ảnh|*.jpg;*.jpeg;*.png;*.webp;*.bmp" };
-                if (ofd.ShowDialog() == DialogResult.OK)
+                using OpenFileDialog ofd = new OpenFileDialog
                 {
-                    txtHinhAnh.Text = ofd.FileName;
+                    Filter = "Hình ảnh (*.jpg;*.jpeg;*.png;*.bmp;*.gif)|*.jpg;*.jpeg;*.png;*.bmp;*.gif",
+                    Multiselect = true
+                };
+                if (ofd.ShowDialog() == DialogResult.OK && ofd.FileNames.Length > 0)
+                {
+                    var copied = new System.Collections.Generic.List<string>();
+                    foreach (string fn in ofd.FileNames)
+                        copied.Add(frmChiTietPhongModal.CopyRoomPhotoToLocalLibrary(fn));
+                    string joined = string.Join("; ", copied);
+                    txtHinhAnh.Text = string.IsNullOrWhiteSpace(txtHinhAnh.Text)
+                        ? joined
+                        : txtHinhAnh.Text.Trim().TrimEnd(';') + "; " + joined;
                 }
             };
             pnlBody.Controls.Add(btnChonAnh);
+
+            var btnXoaAnh = new Button
+            {
+                Text = "Xóa ảnh",
+                Location = new Point(492, y + 20),
+                Size = new Size(76, 36),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(254, 242, 242),
+                ForeColor = Color.FromArgb(220, 38, 38),
+                Font = new Font("Segoe UI", 8.8F, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btnXoaAnh.FlatAppearance.BorderColor = Color.FromArgb(254, 202, 202);
+            btnXoaAnh.Click += (_, __) => txtHinhAnh.Clear();
+            pnlBody.Controls.Add(btnXoaAnh);
 
             // Tiện nghi
             y += gap;
